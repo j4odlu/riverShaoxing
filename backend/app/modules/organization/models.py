@@ -13,6 +13,16 @@ Permission = Literal[
     "customers.assign",
     "organization.manage",
     "audit.read",
+    "catalog.read",
+    "catalog.manage",
+    "orders.read",
+    "orders.create",
+    "orders.update",
+    "orders.confirm",
+    "orders.cancel",
+    "orders.price",
+    "tasks.read",
+    "tasks.receive",
 ]
 Scope = Literal["own", "department", "granted", "all"]
 

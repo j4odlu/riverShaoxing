@@ -36,6 +36,16 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "catalog.read": "查看物品",
+  "catalog.manage": "管理物品分类单位",
+  "orders.read": "查看订单",
+  "orders.create": "建立订单",
+  "orders.update": "编辑草稿订单",
+  "orders.confirm": "确认订单",
+  "orders.cancel": "取消订单",
+  "orders.price": "访问订单价格",
+  "tasks.read": "查看本部门任务",
+  "tasks.receive": "接收本部门任务",
   "customers.read": "查看客户",
   "customers.create": "建立客户",
   "customers.update": "编辑客户",

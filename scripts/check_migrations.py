@@ -1,4 +1,4 @@
-"""Validate fresh PostgreSQL migrations and M1 rollback using a disposable database."""
+"""Validate fresh PostgreSQL migrations and milestone rollback in a disposable database."""
 
 import os
 from pathlib import Path
@@ -31,6 +31,9 @@ with psycopg.connect(admin_url, autocommit=True) as admin:
         for args in (
             ["upgrade", "head"],
             ["check"],
+            ["downgrade", "a794719f0ee0"],
+            ["upgrade", "head"],
+            ["check"],
             ["downgrade", "fe56fa70289e"],
             ["upgrade", "head"],
             ["check"],
@@ -42,7 +45,7 @@ with psycopg.connect(admin_url, autocommit=True) as admin:
                 check=True,
             )
         print(
-            "PASS: fresh database upgrade, schema check, M1 downgrade/re-upgrade and schema check"
+            "PASS: fresh upgrade, M2 and M1 downgrade/re-upgrade, all schema checks"
         )
     finally:
         admin.execute(

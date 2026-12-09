@@ -1,7 +1,17 @@
 import type { AuditLog } from "@/client"
 import { formatTime } from "@/lib/enterprise"
+import { decimalText } from "@/lib/sales"
 
 const actions: Record<string, string> = {
+  "order.create": "建立订单",
+  "order.update": "修改草稿订单",
+  "order.confirm": "确认订单并下达任务",
+  "order.cancel": "取消订单",
+  "task.receive": "接收部门任务",
+  "catalog.save": "保存物品",
+  "catalog.dictionary.save": "保存分类或单位",
+  "orders.routing.save": "保存任务部门配置",
+  "attachment.upload": "上传业务附件",
   "customer.create": "建立客户",
   "customer.update": "修改客户",
   "customer.assign": "变更负责人",
@@ -15,6 +25,21 @@ const actions: Record<string, string> = {
   "account.create": "建立登录账号",
 }
 const fields: Record<string, string> = {
+  lines: "订单明细",
+  status: "状态",
+  cancel_reason: "取消原因",
+  recipient: "收货人",
+  recipient_phone: "收货电话",
+  delivery_address: "收货地址",
+  order_date: "下单日期",
+  delivery_date: "计划交付日期",
+  customer_name: "客户名称",
+  total_amount: "订单金额",
+  specification: "规格型号",
+  is_sellable: "允许销售",
+  is_production: "参与生产",
+  is_stocked: "参与库存",
+  filename: "附件名称",
   name: "名称",
   code: "编号",
   category: "客户分类",
@@ -37,6 +62,21 @@ const fields: Record<string, string> = {
   full_name: "账号姓名",
 }
 const values: Record<string, string> = {
+  "catalog.read": "查看物品",
+  "catalog.manage": "管理物品分类单位",
+  "orders.read": "查看订单",
+  "orders.create": "建立订单",
+  "orders.update": "编辑草稿订单",
+  "orders.confirm": "确认订单",
+  "orders.cancel": "取消订单",
+  "orders.price": "访问订单价格",
+  "tasks.read": "查看本部门任务",
+  "tasks.receive": "接收本部门任务",
+  draft: "草稿",
+  confirmed: "已确认",
+  cancelled: "已取消",
+  pending: "待接收",
+  received: "已接收",
   own: "本人负责客户",
   department: "本部门销售负责客户",
   granted: "仅指定授权客户",
@@ -59,7 +99,9 @@ const display = (value: unknown): string =>
         : "停用"
       : Array.isArray(value)
         ? value.map(display).join("、") || "无"
-        : values[String(value)] || String(value)
+        : typeof value === "object" && "item_code" in value
+          ? `${String(value.item_code)} ${String((value as Record<string, unknown>).item_name)} · 数量 ${decimalText(String((value as Record<string, unknown>).quantity))} ${String((value as Record<string, unknown>).unit_name)} · 单价 ¥${decimalText(String((value as Record<string, unknown>).unit_price))} · 金额 ¥${decimalText(String((value as Record<string, unknown>).amount))}`
+          : values[String(value)] || String(value)
 
 export function AuditSummary({
   event,

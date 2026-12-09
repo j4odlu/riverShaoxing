@@ -237,9 +237,23 @@ def create_account(
 @router.get("/audit", response_model=list[AuditLog])
 def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[AuditLog]:
     require(session, user, "audit.read")
+    from sqlalchemy import or_
+
+    from app.modules.sales.models import SalesOrder
+    from app.modules.sales.policy import order_filter
+
+    visible_orders = select(col(SalesOrder.id)).where(
+        order_filter(session, user), order_filter(session, user, "orders.price")
+    )
     return list(
         session.exec(
             select(AuditLog)
+            .where(
+                or_(
+                    col(AuditLog.object_type) != "sales_order",
+                    col(AuditLog.object_id).in_(visible_orders),
+                )
+            )
             .order_by(col(AuditLog.occurred_at).desc())
             .offset(max(offset, 0))
             .limit(100)

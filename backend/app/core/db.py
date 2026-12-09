@@ -4,8 +4,11 @@ from app import crud
 from app.core.config import settings
 from app.models import User, UserCreate
 from app.modules.audit import models as audit_models  # noqa: F401
+from app.modules.catalog import models as catalog_models  # noqa: F401
 from app.modules.customers import models as customer_models  # noqa: F401
+from app.modules.files import models as file_models  # noqa: F401
 from app.modules.organization import models as organization_models  # noqa: F401
+from app.modules.sales import models as sales_models  # noqa: F401
 
 engine = create_engine(str(settings.DATABASE_URL))
 

@@ -16,10 +16,15 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutCatalogRouteImport } from './routes/_layout/catalog'
 import { Route as LayoutCustomersRouteImport } from './routes/_layout/customers'
+import { Route as LayoutDictionariesRouteImport } from './routes/_layout/dictionaries'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
+import { Route as LayoutOrdersRouteImport } from './routes/_layout/orders'
+import { Route as LayoutProductionTasksRouteImport } from './routes/_layout/production-tasks'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 import { Route as LayoutSystemRouteImport } from './routes/_layout/system'
+import { Route as LayoutWarehouseTasksRouteImport } from './routes/_layout/warehouse-tasks'
 import { Route as LayoutWorkbenchRouteImport } from './routes/_layout/workbench'
 
 const LayoutRoute = LayoutRouteImport.update({
@@ -56,14 +61,34 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutCatalogRoute = LayoutCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutCustomersRoute = LayoutCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutDictionariesRoute = LayoutDictionariesRouteImport.update({
+  id: '/dictionaries',
+  path: '/dictionaries',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutItemsRoute = LayoutItemsRouteImport.update({
   id: '/items',
   path: '/items',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutOrdersRoute = LayoutOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutProductionTasksRoute = LayoutProductionTasksRouteImport.update({
+  id: '/production-tasks',
+  path: '/production-tasks',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
@@ -74,6 +99,11 @@ const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
 const LayoutSystemRoute = LayoutSystemRouteImport.update({
   id: '/system',
   path: '/system',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutWarehouseTasksRoute = LayoutWarehouseTasksRouteImport.update({
+  id: '/warehouse-tasks',
+  path: '/warehouse-tasks',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutWorkbenchRoute = LayoutWorkbenchRouteImport.update({
@@ -89,10 +119,15 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/catalog': typeof LayoutCatalogRoute
   '/customers': typeof LayoutCustomersRoute
+  '/dictionaries': typeof LayoutDictionariesRoute
   '/items': typeof LayoutItemsRoute
+  '/orders': typeof LayoutOrdersRoute
+  '/production-tasks': typeof LayoutProductionTasksRoute
   '/settings': typeof LayoutSettingsRoute
   '/system': typeof LayoutSystemRoute
+  '/warehouse-tasks': typeof LayoutWarehouseTasksRoute
   '/workbench': typeof LayoutWorkbenchRoute
 }
 export interface FileRoutesByTo {
@@ -101,10 +136,15 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/catalog': typeof LayoutCatalogRoute
   '/customers': typeof LayoutCustomersRoute
+  '/dictionaries': typeof LayoutDictionariesRoute
   '/items': typeof LayoutItemsRoute
+  '/orders': typeof LayoutOrdersRoute
+  '/production-tasks': typeof LayoutProductionTasksRoute
   '/settings': typeof LayoutSettingsRoute
   '/system': typeof LayoutSystemRoute
+  '/warehouse-tasks': typeof LayoutWarehouseTasksRoute
   '/workbench': typeof LayoutWorkbenchRoute
   '/': typeof LayoutIndexRoute
 }
@@ -116,10 +156,15 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
+  '/_layout/catalog': typeof LayoutCatalogRoute
   '/_layout/customers': typeof LayoutCustomersRoute
+  '/_layout/dictionaries': typeof LayoutDictionariesRoute
   '/_layout/items': typeof LayoutItemsRoute
+  '/_layout/orders': typeof LayoutOrdersRoute
+  '/_layout/production-tasks': typeof LayoutProductionTasksRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/system': typeof LayoutSystemRoute
+  '/_layout/warehouse-tasks': typeof LayoutWarehouseTasksRoute
   '/_layout/workbench': typeof LayoutWorkbenchRoute
   '/_layout/': typeof LayoutIndexRoute
 }
@@ -132,10 +177,15 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/catalog'
     | '/customers'
+    | '/dictionaries'
     | '/items'
+    | '/orders'
+    | '/production-tasks'
     | '/settings'
     | '/system'
+    | '/warehouse-tasks'
     | '/workbench'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -144,10 +194,15 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/catalog'
     | '/customers'
+    | '/dictionaries'
     | '/items'
+    | '/orders'
+    | '/production-tasks'
     | '/settings'
     | '/system'
+    | '/warehouse-tasks'
     | '/workbench'
     | '/'
   id:
@@ -158,10 +213,15 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_layout/admin'
+    | '/_layout/catalog'
     | '/_layout/customers'
+    | '/_layout/dictionaries'
     | '/_layout/items'
+    | '/_layout/orders'
+    | '/_layout/production-tasks'
     | '/_layout/settings'
     | '/_layout/system'
+    | '/_layout/warehouse-tasks'
     | '/_layout/workbench'
     | '/_layout/'
   fileRoutesById: FileRoutesById
@@ -225,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/catalog': {
+      id: '/_layout/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof LayoutCatalogRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/customers': {
       id: '/_layout/customers'
       path: '/customers'
@@ -232,11 +299,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutCustomersRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/dictionaries': {
+      id: '/_layout/dictionaries'
+      path: '/dictionaries'
+      fullPath: '/dictionaries'
+      preLoaderRoute: typeof LayoutDictionariesRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/items': {
       id: '/_layout/items'
       path: '/items'
       fullPath: '/items'
       preLoaderRoute: typeof LayoutItemsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/orders': {
+      id: '/_layout/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof LayoutOrdersRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/production-tasks': {
+      id: '/_layout/production-tasks'
+      path: '/production-tasks'
+      fullPath: '/production-tasks'
+      preLoaderRoute: typeof LayoutProductionTasksRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/settings': {
@@ -253,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutSystemRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/warehouse-tasks': {
+      id: '/_layout/warehouse-tasks'
+      path: '/warehouse-tasks'
+      fullPath: '/warehouse-tasks'
+      preLoaderRoute: typeof LayoutWarehouseTasksRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/workbench': {
       id: '/_layout/workbench'
       path: '/workbench'
@@ -265,20 +360,30 @@ declare module '@tanstack/react-router' {
 
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
+  LayoutCatalogRoute: typeof LayoutCatalogRoute
   LayoutCustomersRoute: typeof LayoutCustomersRoute
+  LayoutDictionariesRoute: typeof LayoutDictionariesRoute
   LayoutItemsRoute: typeof LayoutItemsRoute
+  LayoutOrdersRoute: typeof LayoutOrdersRoute
+  LayoutProductionTasksRoute: typeof LayoutProductionTasksRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutSystemRoute: typeof LayoutSystemRoute
+  LayoutWarehouseTasksRoute: typeof LayoutWarehouseTasksRoute
   LayoutWorkbenchRoute: typeof LayoutWorkbenchRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
+  LayoutCatalogRoute: LayoutCatalogRoute,
   LayoutCustomersRoute: LayoutCustomersRoute,
+  LayoutDictionariesRoute: LayoutDictionariesRoute,
   LayoutItemsRoute: LayoutItemsRoute,
+  LayoutOrdersRoute: LayoutOrdersRoute,
+  LayoutProductionTasksRoute: LayoutProductionTasksRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutSystemRoute: LayoutSystemRoute,
+  LayoutWarehouseTasksRoute: LayoutWarehouseTasksRoute,
   LayoutWorkbenchRoute: LayoutWorkbenchRoute,
   LayoutIndexRoute: LayoutIndexRoute,
 }

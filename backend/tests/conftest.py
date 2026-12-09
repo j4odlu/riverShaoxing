@@ -15,6 +15,12 @@ from tests.utils.utils import get_superuser_token_headers
 @pytest.fixture(scope="session", autouse=True)
 def db() -> Generator[Session]:
     with Session(engine) as session:
+        from tests.m2_support import clear_m2
+
+        assert settings.DATABASE_URL.path == "/river_test", (
+            "Tests require the isolated river_test database"
+        )
+        clear_m2(session)
         init_db(session)
         yield session
         statement = delete(Item)

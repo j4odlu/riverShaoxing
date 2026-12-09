@@ -1,0 +1,125 @@
+import uuid
+from pathlib import Path
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from sqlmodel import col, select
+
+from app.api.deps import CurrentUser, SessionDep
+from app.models import User
+from app.modules.audit.service import record
+from app.modules.catalog.models import CatalogItem
+from app.modules.files.models import BusinessAttachment
+from app.modules.organization.policy import require
+from app.modules.organization.service import commit
+from app.modules.sales.policy import accessible_order
+
+router = APIRouter(prefix="/business-files", tags=["business_files"])
+ROOT = Path(__file__).resolve().parents[4] / ".local/attachments"
+ALLOWED = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".txt", ".csv", ".xlsx", ".docx"}
+
+
+def authorize(
+    session: SessionDep,
+    user: User,
+    kind: str,
+    object_id: uuid.UUID,
+    write: bool = False,
+) -> None:
+    if kind == "catalog_item":
+        require(session, user, "catalog.manage" if write else "catalog.read")
+        if not session.get(CatalogItem, object_id):
+            raise HTTPException(404, "物品不存在")
+    else:
+        # Order files can contain prices; task access never grants file access.
+        order = accessible_order(
+            session,
+            user,
+            object_id,
+            "orders.update" if write else "orders.price",
+            lock=write,
+        )
+        require(session, user, "orders.price")
+        accessible_order(session, user, object_id, "orders.price")
+        if write and order.status != "draft":
+            raise HTTPException(409, "仅草稿订单允许追加附件")
+
+
+@router.get("/{kind}/{object_id}", response_model=list[BusinessAttachment])
+def list_files(
+    kind: Literal["catalog_item", "sales_order"],
+    object_id: uuid.UUID,
+    session: SessionDep,
+    user: CurrentUser,
+) -> list[BusinessAttachment]:
+    authorize(session, user, kind, object_id)
+    return list(
+        session.exec(
+            select(BusinessAttachment).where(
+                col(BusinessAttachment.object_type) == kind,
+                col(BusinessAttachment.object_id) == object_id,
+            )
+        ).all()
+    )
+
+
+@router.post("/{kind}/{object_id}", response_model=BusinessAttachment)
+def upload(
+    kind: Literal["catalog_item", "sales_order"],
+    object_id: uuid.UUID,
+    file: UploadFile,
+    session: SessionDep,
+    user: CurrentUser,
+) -> BusinessAttachment:
+    authorize(session, user, kind, object_id, write=True)
+    filename = Path((file.filename or "").replace("\\", "/")).name
+    if len(filename) > 255 or Path(filename).suffix.lower() not in ALLOWED:
+        raise HTTPException(422, "不支持的附件格式或文件名过长")
+    data = file.file.read(10 * 1024 * 1024 + 1)
+    if not data or len(data) > 10 * 1024 * 1024:
+        raise HTTPException(422, "附件必须大于0且不超过10MB")
+    attachment = BusinessAttachment(
+        object_type=kind,
+        object_id=object_id,
+        filename=filename,
+        size=len(data),
+        created_by=user.id,
+    )
+    ROOT.mkdir(parents=True, exist_ok=True)
+    path = ROOT / attachment.id.hex
+    try:
+        path.write_bytes(data)
+        session.add(attachment)
+        record(
+            session,
+            user,
+            "attachment.upload",
+            kind,
+            object_id,
+            filename,
+            {},
+            {"filename": filename, "size": len(data)},
+        )
+        commit(session)
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    session.refresh(attachment)
+    return attachment
+
+
+@router.get("/download/{attachment_id}/content")
+def download(
+    attachment_id: uuid.UUID, session: SessionDep, user: CurrentUser
+) -> FileResponse:
+    attachment = session.get(BusinessAttachment, attachment_id)
+    if not attachment:
+        raise HTTPException(404, "附件不存在")
+    authorize(session, user, attachment.object_type, attachment.object_id)
+    path = ROOT / attachment.id.hex
+    if not path.is_file():
+        raise HTTPException(404, "附件内容不存在")
+    return FileResponse(
+        path, filename=attachment.filename, media_type="application/octet-stream"
+    )

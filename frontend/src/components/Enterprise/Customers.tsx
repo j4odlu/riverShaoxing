@@ -13,6 +13,7 @@ import {
   useEnterprise,
 } from "@/lib/enterprise"
 import { AuditSummary } from "./AuditSummary"
+import { RelatedOrders } from "./Orders"
 
 type Owner = {
   id: string
@@ -21,7 +22,6 @@ type Owner = {
   is_active: boolean
 }
 const unopened = [
-  "销售订单",
   "发货及物流",
   "技术服务记录",
   "实验申请及报告",
@@ -194,6 +194,7 @@ export function Customers() {
                 />
               ))}
             </section>
+            <RelatedOrders customerId={c.id!} />
             <div className="grid gap-3 sm:grid-cols-2">
               {unopened.map((name) => (
                 <section key={name} className="rounded-lg border p-4">

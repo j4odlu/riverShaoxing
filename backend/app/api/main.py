@@ -2,10 +2,16 @@ from fastapi import APIRouter
 
 from app.api.routes import items, login, private, users, utils
 from app.core.config import settings
+from app.modules.catalog.router import router as catalog_router
 from app.modules.customers.router import router as customers_router
+from app.modules.files.router import router as files_router
 from app.modules.organization.router import router as organization_router
+from app.modules.sales.router import router as sales_router
 
 api_router = APIRouter()
+api_router.include_router(catalog_router)
+api_router.include_router(sales_router)
+api_router.include_router(files_router)
 api_router.include_router(organization_router)
 api_router.include_router(customers_router)
 api_router.include_router(login.router)

@@ -117,7 +117,7 @@ test("销售A可新增编辑停用客户，不能变更他人归属", async ({ p
   await expect(
     page.getByRole("heading", { name: "客户360度档案", exact: true }),
   ).toBeVisible()
-  await expect(page.getByText("尚未开放", { exact: true })).toHaveCount(6)
+  await expect(page.getByText("尚未开放", { exact: true })).toHaveCount(5)
   await page.getByRole("button", { name: "编辑客户", exact: true }).click()
   await page.getByLabel("备注").fill("测试浏览器修改记录")
   await select(page, "客户状态", "停用")

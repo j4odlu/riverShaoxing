@@ -49,6 +49,16 @@ export type AuditLog = {
 };
 
 /**
+ * Body_business_files-upload
+ */
+export type Body_business_files_upload = {
+    /**
+     * File
+     */
+    file: Blob | File;
+};
+
+/**
  * Body_login-login_access_token
  */
 export type Body_login_login_access_token = {
@@ -76,6 +86,216 @@ export type Body_login_login_access_token = {
      * Client Secret
      */
     client_secret?: string | null;
+};
+
+/**
+ * BusinessAttachment
+ */
+export type BusinessAttachment = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Object Type
+     */
+    object_type: string;
+    /**
+     * Object Id
+     */
+    object_id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Created By
+     */
+    created_by: string;
+    /**
+     * Created At
+     */
+    created_at?: string;
+};
+
+/**
+ * CatalogInput
+ */
+export type CatalogInput = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Specification
+     */
+    specification?: string;
+    /**
+     * Category Id
+     */
+    category_id: string;
+    /**
+     * Unit Id
+     */
+    unit_id: string;
+    /**
+     * Is Sellable
+     */
+    is_sellable?: boolean;
+    /**
+     * Is Production
+     */
+    is_production?: boolean;
+    /**
+     * Is Stocked
+     */
+    is_stocked?: boolean;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Notes
+     */
+    notes?: string;
+};
+
+/**
+ * CatalogItem
+ */
+export type CatalogItem = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Specification
+     */
+    specification?: string;
+    /**
+     * Category Id
+     */
+    category_id: string;
+    /**
+     * Unit Id
+     */
+    unit_id: string;
+    /**
+     * Is Sellable
+     */
+    is_sellable?: boolean;
+    /**
+     * Is Production
+     */
+    is_production?: boolean;
+    /**
+     * Is Stocked
+     */
+    is_stocked?: boolean;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Created By
+     */
+    created_by: string;
+    /**
+     * Created At
+     */
+    created_at?: string;
+    /**
+     * Updated At
+     */
+    updated_at?: string;
+    /**
+     * Version
+     */
+    version?: number;
+};
+
+/**
+ * CatalogPage
+ */
+export type CatalogPage = {
+    /**
+     * Data
+     */
+    data: Array<CatalogItem>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * CatalogUpdate
+ */
+export type CatalogUpdate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Specification
+     */
+    specification?: string;
+    /**
+     * Category Id
+     */
+    category_id: string;
+    /**
+     * Unit Id
+     */
+    unit_id: string;
+    /**
+     * Is Sellable
+     */
+    is_sellable?: boolean;
+    /**
+     * Is Production
+     */
+    is_production?: boolean;
+    /**
+     * Is Stocked
+     */
+    is_stocked?: boolean;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Version
+     */
+    version: number;
 };
 
 /**
@@ -368,6 +588,34 @@ export type DepartmentInput = {
 };
 
 /**
+ * Dictionaries
+ */
+export type Dictionaries = {
+    /**
+     * Categories
+     */
+    categories: Array<ItemCategory>;
+    /**
+     * Units
+     */
+    units: Array<UnitOfMeasure>;
+};
+
+/**
+ * DictionaryInput
+ */
+export type DictionaryInput = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+};
+
+/**
  * Employee
  */
 export type Employee = {
@@ -486,6 +734,24 @@ export type HTTPValidationError = {
 };
 
 /**
+ * ItemCategory
+ */
+export type ItemCategory = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Id
+     */
+    id?: string;
+};
+
+/**
  * ItemCreate
  */
 export type ItemCreate = {
@@ -554,6 +820,44 @@ export type ItemsPublic = {
 };
 
 /**
+ * LineView
+ */
+export type LineView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Line Number
+     */
+    line_number: number;
+    /**
+     * Item Code
+     */
+    item_code: string;
+    /**
+     * Item Name
+     */
+    item_name: string;
+    /**
+     * Specification
+     */
+    specification: string;
+    /**
+     * Quantity
+     */
+    quantity: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+};
+
+/**
  * Message
  */
 export type Message = {
@@ -575,6 +879,274 @@ export type NewPassword = {
      * New Password
      */
     new_password: string;
+};
+
+/**
+ * OrderAction
+ */
+export type OrderAction = {
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Reason
+     */
+    reason?: string;
+};
+
+/**
+ * OrderCreate
+ */
+export type OrderCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Order Date
+     */
+    order_date: string;
+    /**
+     * Delivery Date
+     */
+    delivery_date: string;
+    /**
+     * Recipient
+     */
+    recipient: string;
+    /**
+     * Recipient Phone
+     */
+    recipient_phone: string;
+    /**
+     * Delivery Address
+     */
+    delivery_address: string;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Lines
+     */
+    lines: Array<OrderLineInput>;
+    /**
+     * Request Id
+     */
+    request_id: string;
+};
+
+/**
+ * OrderLineInput
+ */
+export type OrderLineInput = {
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Quantity
+     */
+    quantity: number | string;
+    /**
+     * Unit Price
+     */
+    unit_price: number | string;
+};
+
+/**
+ * OrderPage
+ */
+export type OrderPage = {
+    /**
+     * Data
+     */
+    data: Array<OrderView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * OrderPricing
+ */
+export type OrderPricing = {
+    /**
+     * Total Amount
+     */
+    total_amount: string;
+    /**
+     * Currency
+     */
+    currency?: string;
+    /**
+     * Pricing Policy
+     */
+    pricing_policy: string;
+    /**
+     * Lines
+     */
+    lines: Array<PriceLine>;
+};
+
+/**
+ * OrderRouting
+ */
+export type OrderRouting = {
+    /**
+     * Production Department Id
+     */
+    production_department_id: string;
+    /**
+     * Warehouse Department Id
+     */
+    warehouse_department_id: string;
+    /**
+     * Id
+     */
+    id?: number;
+};
+
+/**
+ * OrderUpdate
+ */
+export type OrderUpdate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Order Date
+     */
+    order_date: string;
+    /**
+     * Delivery Date
+     */
+    delivery_date: string;
+    /**
+     * Recipient
+     */
+    recipient: string;
+    /**
+     * Recipient Phone
+     */
+    recipient_phone: string;
+    /**
+     * Delivery Address
+     */
+    delivery_address: string;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Lines
+     */
+    lines: Array<OrderLineInput>;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * OrderView
+ */
+export type OrderView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Customer Code
+     */
+    customer_code: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+    /**
+     * Sales Employee Id
+     */
+    sales_employee_id: string;
+    /**
+     * Order Date
+     */
+    order_date: string;
+    /**
+     * Delivery Date
+     */
+    delivery_date: string;
+    /**
+     * Recipient
+     */
+    recipient: string;
+    /**
+     * Recipient Phone
+     */
+    recipient_phone: string;
+    /**
+     * Delivery Address
+     */
+    delivery_address: string;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Created By
+     */
+    created_by: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Confirmed At
+     */
+    confirmed_at: string | null;
+    /**
+     * Cancel Reason
+     */
+    cancel_reason: string;
+    /**
+     * Lines
+     */
+    lines: Array<LineView>;
+    /**
+     * Tasks
+     */
+    tasks: Array<TaskSummary>;
 };
 
 /**
@@ -650,6 +1222,24 @@ export type PositionInput = {
 };
 
 /**
+ * PriceLine
+ */
+export type PriceLine = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Unit Price
+     */
+    unit_price: string;
+    /**
+     * Amount
+     */
+    amount: string;
+};
+
+/**
  * PrivateUserCreate
  */
 export type PrivateUserCreate = {
@@ -704,11 +1294,154 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read'>;
+    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive'>;
     /**
      * Customer Scope
      */
     customer_scope?: 'own' | 'department' | 'granted' | 'all';
+};
+
+/**
+ * RoutingInput
+ */
+export type RoutingInput = {
+    /**
+     * Production Department Id
+     */
+    production_department_id: string;
+    /**
+     * Warehouse Department Id
+     */
+    warehouse_department_id: string;
+};
+
+/**
+ * RoutingView
+ */
+export type RoutingView = {
+    routing: OrderRouting | null;
+    /**
+     * Departments
+     */
+    departments: Array<Department>;
+};
+
+/**
+ * TaskPage
+ */
+export type TaskPage = {
+    /**
+     * Data
+     */
+    data: Array<TaskView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * TaskSummary
+ */
+export type TaskSummary = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Received At
+     */
+    received_at: string | null;
+};
+
+/**
+ * TaskView
+ */
+export type TaskView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Received At
+     */
+    received_at: string | null;
+    /**
+     * Order Code
+     */
+    order_code: string;
+    /**
+     * Order Status
+     */
+    order_status: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+    /**
+     * Delivery Date
+     */
+    delivery_date: string;
+    /**
+     * Department Name
+     */
+    department_name: string;
+    /**
+     * Lines
+     */
+    lines: Array<LineView>;
+    /**
+     * Recipient
+     */
+    recipient?: string | null;
+    /**
+     * Recipient Phone
+     */
+    recipient_phone?: string | null;
+    /**
+     * Delivery Address
+     */
+    delivery_address?: string | null;
 };
 
 /**
@@ -723,6 +1456,24 @@ export type Token = {
      * Token Type
      */
     token_type?: string;
+};
+
+/**
+ * UnitOfMeasure
+ */
+export type UnitOfMeasure = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Id
+     */
+    id?: string;
 };
 
 /**
@@ -893,6 +1644,691 @@ export type ValidationError = {
     ctx?: {
         [key: string]: unknown;
     };
+};
+
+export type catalogDictionariesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/catalog/dictionaries';
+};
+
+export type catalogDictionariesResponses = {
+    /**
+     * Successful Response
+     */
+    200: Dictionaries;
+};
+
+export type catalogDictionariesResponse = catalogDictionariesResponses[keyof catalogDictionariesResponses];
+
+export type catalogCreateDictionaryData = {
+    body: DictionaryInput;
+    path: {
+        /**
+         * Kind
+         */
+        kind: 'categories' | 'units';
+    };
+    query?: never;
+    url: '/api/v1/catalog/dictionaries/{kind}';
+};
+
+export type catalogCreateDictionaryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type catalogCreateDictionaryError = catalogCreateDictionaryErrors[keyof catalogCreateDictionaryErrors];
+
+export type catalogCreateDictionaryResponses = {
+    /**
+     * Response Catalog-Create Dictionary
+     *
+     * Successful Response
+     */
+    200: ItemCategory | UnitOfMeasure;
+};
+
+export type catalogCreateDictionaryResponse = catalogCreateDictionaryResponses[keyof catalogCreateDictionaryResponses];
+
+export type catalogSaveDictionaryData = {
+    body: DictionaryInput;
+    path: {
+        /**
+         * Kind
+         */
+        kind: 'categories' | 'units';
+        /**
+         * Object Id
+         */
+        object_id: string | null;
+    };
+    query?: never;
+    url: '/api/v1/catalog/dictionaries/{kind}/{object_id}';
+};
+
+export type catalogSaveDictionaryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type catalogSaveDictionaryError = catalogSaveDictionaryErrors[keyof catalogSaveDictionaryErrors];
+
+export type catalogSaveDictionaryResponses = {
+    /**
+     * Response Catalog-Save Dictionary
+     *
+     * Successful Response
+     */
+    200: ItemCategory | UnitOfMeasure;
+};
+
+export type catalogSaveDictionaryResponse = catalogSaveDictionaryResponses[keyof catalogSaveDictionaryResponses];
+
+export type catalogRoutingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/catalog/routing';
+};
+
+export type catalogRoutingResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoutingView;
+};
+
+export type catalogRoutingResponse = catalogRoutingResponses[keyof catalogRoutingResponses];
+
+export type catalogSaveRoutingData = {
+    body: RoutingInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/catalog/routing';
+};
+
+export type catalogSaveRoutingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type catalogSaveRoutingError = catalogSaveRoutingErrors[keyof catalogSaveRoutingErrors];
+
+export type catalogSaveRoutingResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrderRouting;
+};
+
+export type catalogSaveRoutingResponse = catalogSaveRoutingResponses[keyof catalogSaveRoutingResponses];
+
+export type catalogItemsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Category Id
+         */
+        category_id?: string | null;
+        /**
+         * Active
+         */
+        active?: boolean | null;
+        /**
+         * Sellable
+         */
+        sellable?: boolean | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/catalog/items';
+};
+
+export type catalogItemsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type catalogItemsError = catalogItemsErrors[keyof catalogItemsErrors];
+
+export type catalogItemsResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogPage;
+};
+
+export type catalogItemsResponse = catalogItemsResponses[keyof catalogItemsResponses];
+
+export type catalogCreateItemData = {
+    body: CatalogInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/catalog/items';
+};
+
+export type catalogCreateItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type catalogCreateItemError = catalogCreateItemErrors[keyof catalogCreateItemErrors];
+
+export type catalogCreateItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogItem;
+};
+
+export type catalogCreateItemResponse = catalogCreateItemResponses[keyof catalogCreateItemResponses];
+
+export type catalogItemAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Item Id
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/api/v1/catalog/items/{item_id}/audit';
+};
+
+export type catalogItemAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type catalogItemAuditError = catalogItemAuditErrors[keyof catalogItemAuditErrors];
+
+export type catalogItemAuditResponses = {
+    /**
+     * Response Catalog-Item Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type catalogItemAuditResponse = catalogItemAuditResponses[keyof catalogItemAuditResponses];
+
+export type catalogUpdateItemData = {
+    body: CatalogUpdate;
+    path: {
+        /**
+         * Item Id
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/api/v1/catalog/items/{item_id}';
+};
+
+export type catalogUpdateItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type catalogUpdateItemError = catalogUpdateItemErrors[keyof catalogUpdateItemErrors];
+
+export type catalogUpdateItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogItem;
+};
+
+export type catalogUpdateItemResponse = catalogUpdateItemResponses[keyof catalogUpdateItemResponses];
+
+export type salesOrdersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
+         * Status
+         */
+        status?: 'draft' | 'confirmed' | 'cancelled' | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/sales-orders/';
+};
+
+export type salesOrdersErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesOrdersError = salesOrdersErrors[keyof salesOrdersErrors];
+
+export type salesOrdersResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrderPage;
+};
+
+export type salesOrdersResponse = salesOrdersResponses[keyof salesOrdersResponses];
+
+export type salesCreateData = {
+    body: OrderCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/sales-orders/';
+};
+
+export type salesCreateErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesCreateError = salesCreateErrors[keyof salesCreateErrors];
+
+export type salesCreateResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrderView;
+};
+
+export type salesCreateResponse = salesCreateResponses[keyof salesCreateResponses];
+
+export type salesDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}';
+};
+
+export type salesDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesDetailError = salesDetailErrors[keyof salesDetailErrors];
+
+export type salesDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrderView;
+};
+
+export type salesDetailResponse = salesDetailResponses[keyof salesDetailResponses];
+
+export type salesUpdateData = {
+    body: OrderUpdate;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}';
+};
+
+export type salesUpdateErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesUpdateError = salesUpdateErrors[keyof salesUpdateErrors];
+
+export type salesUpdateResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrderView;
+};
+
+export type salesUpdateResponse = salesUpdateResponses[keyof salesUpdateResponses];
+
+export type salesConfirmData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}/confirm';
+};
+
+export type salesConfirmErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesConfirmError = salesConfirmErrors[keyof salesConfirmErrors];
+
+export type salesConfirmResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrderView;
+};
+
+export type salesConfirmResponse = salesConfirmResponses[keyof salesConfirmResponses];
+
+export type salesCancelData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}/cancel';
+};
+
+export type salesCancelErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesCancelError = salesCancelErrors[keyof salesCancelErrors];
+
+export type salesCancelResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrderView;
+};
+
+export type salesCancelResponse = salesCancelResponses[keyof salesCancelResponses];
+
+export type salesPricingData = {
+    body?: never;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}/pricing';
+};
+
+export type salesPricingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesPricingError = salesPricingErrors[keyof salesPricingErrors];
+
+export type salesPricingResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrderPricing;
+};
+
+export type salesPricingResponse = salesPricingResponses[keyof salesPricingResponses];
+
+export type salesAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}/audit';
+};
+
+export type salesAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesAuditError = salesAuditErrors[keyof salesAuditErrors];
+
+export type salesAuditResponses = {
+    /**
+     * Response Sales-Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type salesAuditResponse = salesAuditResponses[keyof salesAuditResponses];
+
+export type salesTasksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Kind
+         */
+        kind?: 'production' | 'warehouse' | null;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/department-tasks/';
+};
+
+export type salesTasksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesTasksError = salesTasksErrors[keyof salesTasksErrors];
+
+export type salesTasksResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskPage;
+};
+
+export type salesTasksResponse = salesTasksResponses[keyof salesTasksResponses];
+
+export type salesReceiveData = {
+    body?: never;
+    path: {
+        /**
+         * Task Id
+         */
+        task_id: string;
+    };
+    query?: never;
+    url: '/api/v1/department-tasks/{task_id}/receive';
+};
+
+export type salesReceiveErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesReceiveError = salesReceiveErrors[keyof salesReceiveErrors];
+
+export type salesReceiveResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskView;
+};
+
+export type salesReceiveResponse = salesReceiveResponses[keyof salesReceiveResponses];
+
+export type businessFilesListFilesData = {
+    body?: never;
+    path: {
+        /**
+         * Kind
+         */
+        kind: 'catalog_item' | 'sales_order';
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/business-files/{kind}/{object_id}';
+};
+
+export type businessFilesListFilesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type businessFilesListFilesError = businessFilesListFilesErrors[keyof businessFilesListFilesErrors];
+
+export type businessFilesListFilesResponses = {
+    /**
+     * Response Business Files-List Files
+     *
+     * Successful Response
+     */
+    200: Array<BusinessAttachment>;
+};
+
+export type businessFilesListFilesResponse = businessFilesListFilesResponses[keyof businessFilesListFilesResponses];
+
+export type businessFilesUploadData = {
+    body: Body_business_files_upload;
+    path: {
+        /**
+         * Kind
+         */
+        kind: 'catalog_item' | 'sales_order';
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/business-files/{kind}/{object_id}';
+};
+
+export type businessFilesUploadErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type businessFilesUploadError = businessFilesUploadErrors[keyof businessFilesUploadErrors];
+
+export type businessFilesUploadResponses = {
+    /**
+     * Successful Response
+     */
+    200: BusinessAttachment;
+};
+
+export type businessFilesUploadResponse = businessFilesUploadResponses[keyof businessFilesUploadResponses];
+
+export type businessFilesDownloadData = {
+    body?: never;
+    path: {
+        /**
+         * Attachment Id
+         */
+        attachment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/business-files/download/{attachment_id}/content';
+};
+
+export type businessFilesDownloadErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type businessFilesDownloadError = businessFilesDownloadErrors[keyof businessFilesDownloadErrors];
+
+export type businessFilesDownloadResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
 };
 
 export type enterpriseContextData = {

@@ -15,3 +15,7 @@
 - [M1规则与演示权限](docs/business/m1-rules.md)：对象、范围、状态和未确认规则。
 - [M1本地使用](docs/deployment/m1-local.md)：迁移、账号、演示初始化和验证。
 - [M1测试结果](docs/testing/m1-results.md)、[20项验收追踪](docs/testing/m1-acceptance.md)。
+
+- [M2规则与测试假设](docs/business/m2-rules.md)：统一物品、订单、金额、状态、范围与边界。
+- [M2本地升级与操作](docs/deployment/m2-local.md)。
+- [M2实际测试](docs/testing/m2-results.md)、[20项验收](docs/testing/m2-acceptance.md)、[独立审查](docs/testing/m2-review.md)。

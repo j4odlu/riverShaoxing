@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { can, formatTime, useEnterprise } from "@/lib/enterprise"
+import { OrderWorkbench } from "./Orders"
 
 export function Workbench({ home = false }: { home?: boolean }) {
   const { data, isLoading, error } = useEnterprise()
@@ -58,6 +59,17 @@ export function Workbench({ home = false }: { home?: boolean }) {
             <p>暂无授权客户</p>
           )}
         </>
+      )}
+      <OrderWorkbench />
+      {can(data, "tasks.read") && (
+        <div className="flex flex-wrap gap-4">
+          <Link className="underline" to="/production-tasks">
+            生产部门任务
+          </Link>
+          <Link className="underline" to="/warehouse-tasks">
+            仓库履约任务
+          </Link>
+        </div>
       )}
       {can(data, "organization.manage") && (
         <Link className="block underline" to="/system">
