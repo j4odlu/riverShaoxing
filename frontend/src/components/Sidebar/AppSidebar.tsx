@@ -1,4 +1,4 @@
-import { Briefcase, Home, Users } from "lucide-react"
+import { Home, Users } from "lucide-react"
 
 import { SidebarAppearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
@@ -9,20 +9,55 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar"
 import useAuth from "@/hooks/useAuth"
+import { can, useEnterprise } from "@/lib/enterprise"
 import { type Item, Main } from "./Main"
 import { User } from "./User"
 
 const baseItems: Item[] = [
-  { icon: Home, title: "Dashboard", path: "/" },
-  { icon: Briefcase, title: "Items", path: "/items" },
+  { icon: Home, title: "首页", path: "/" },
+  { icon: Home, title: "个人工作台", path: "/workbench" },
 ]
 
 export function AppSidebar() {
   const { user: currentUser } = useAuth()
-
-  const items = currentUser?.is_superuser
-    ? [...baseItems, { icon: Users, title: "Admin", path: "/admin" }]
-    : baseItems
+  const { data: context } = useEnterprise()
+  const items: Item[] = [
+    ...baseItems,
+    {
+      icon: Users,
+      title: "客户管理",
+      path: "/customers",
+      disabled: !can(context, "customers.read"),
+      unavailable: false,
+    },
+    ...[
+      "销售管理",
+      "生产管理",
+      "仓储管理",
+      "发货物流",
+      "技术服务",
+      "实验室",
+      "财务管理",
+      "宣传管理",
+      "人事管理",
+      "行政管理",
+      "总经办",
+      "数据报表",
+    ].map((title) => ({
+      icon: Users,
+      title,
+      path: "",
+      disabled: true,
+      unavailable: true,
+    })),
+    {
+      icon: Users,
+      title: "系统管理",
+      path: "/system",
+      disabled: !can(context, "organization.manage"),
+      unavailable: false,
+    },
+  ]
 
   return (
     <Sidebar collapsible="icon">

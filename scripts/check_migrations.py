@@ -1,0 +1,50 @@
+"""Validate fresh PostgreSQL migrations and M1 rollback using a disposable database."""
+
+import os
+from pathlib import Path
+import subprocess
+import uuid
+
+from dotenv import dotenv_values
+import psycopg
+from psycopg import sql
+from sqlalchemy.engine import make_url
+
+root = Path(__file__).resolve().parents[1]
+values = dotenv_values(root / ".env")
+url = make_url(values["DATABASE_URL"])
+if url.host != "127.0.0.1" or url.port != 55439 or url.database != "river_dev":
+    raise SystemExit(
+        "Refusing migration checks outside project-local development cluster"
+    )
+name = "river_migration_" + uuid.uuid4().hex[:12]
+admin_url = url.set(drivername="postgresql", database="postgres").render_as_string(
+    hide_password=False
+)
+with psycopg.connect(admin_url, autocommit=True) as admin:
+    admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    try:
+        env = dict(os.environ, **{k: v for k, v in values.items() if v is not None})
+        env["DATABASE_URL"] = url.set(database=name).render_as_string(
+            hide_password=False
+        )
+        for args in (
+            ["upgrade", "head"],
+            ["check"],
+            ["downgrade", "fe56fa70289e"],
+            ["upgrade", "head"],
+            ["check"],
+        ):
+            subprocess.run(
+                ["uv", "run", "alembic", *args],
+                cwd=root / "backend",
+                env=env,
+                check=True,
+            )
+        print(
+            "PASS: fresh database upgrade, schema check, M1 downgrade/re-upgrade and schema check"
+        )
+    finally:
+        admin.execute(
+            sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name))
+        )

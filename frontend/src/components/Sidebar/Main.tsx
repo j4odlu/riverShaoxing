@@ -14,6 +14,8 @@ export type Item = {
   icon: LucideIcon
   title: string
   path: string
+  disabled?: boolean
+  unavailable?: boolean
 }
 
 interface MainProps {
@@ -36,6 +38,17 @@ export function Main({ items }: MainProps) {
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => {
+            if (item.disabled)
+              return (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton disabled tooltip={item.title}>
+                    <item.icon />
+                    <span>
+                      {item.title}（{item.unavailable ? "未开放" : "无权限"}）
+                    </span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )
             const isActive = currentPath === item.path
 
             return (

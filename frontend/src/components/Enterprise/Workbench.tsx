@@ -1,0 +1,69 @@
+import { Link } from "@tanstack/react-router"
+import { can, formatTime, useEnterprise } from "@/lib/enterprise"
+
+export function Workbench({ home = false }: { home?: boolean }) {
+  const { data, isLoading, error } = useEnterprise()
+  if (isLoading) return <p>正在加载工作台…</p>
+  if (error) return <p role="alert">工作台加载失败，请刷新重试</p>
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">
+        {home ? "企业首页" : "个人工作台"}
+      </h1>
+      <p>欢迎使用企业经营管理系统</p>
+      <section className="grid gap-4 rounded-lg border p-4 sm:grid-cols-3">
+        <div>
+          当前员工
+          <p className="font-semibold">
+            {data?.employee?.name || "尚未关联员工档案"}
+          </p>
+        </div>
+        <div>
+          所属部门<p>{data?.department?.name || "—"}</p>
+        </div>
+        <div>
+          所属岗位<p>{data?.position?.name || "—"}</p>
+        </div>
+      </section>
+      <p>
+        授权客户数量：
+        <strong data-testid="customer-count">
+          {new Intl.NumberFormat("zh-CN").format(data?.customer_count || 0)}
+        </strong>
+      </p>
+      {can(data, "customers.read") && (
+        <>
+          <Link className="underline" to="/customers">
+            进入客户管理
+          </Link>
+          <h2 className="text-lg font-semibold">最近新增的授权客户</h2>
+          {data?.recent_customers.length ? (
+            <ul className="space-y-3">
+              {data.recent_customers.map((c) => (
+                <li key={c.id}>
+                  <Link
+                    className="underline"
+                    to="/customers"
+                    search={{ id: c.id }}
+                  >
+                    {c.code} · {c.name}
+                  </Link>
+                  <span className="ml-3 text-sm text-muted-foreground">
+                    {formatTime(c.created_at)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>暂无授权客户</p>
+          )}
+        </>
+      )}
+      {can(data, "organization.manage") && (
+        <Link className="block underline" to="/system">
+          管理组织与权限
+        </Link>
+      )}
+    </div>
+  )
+}

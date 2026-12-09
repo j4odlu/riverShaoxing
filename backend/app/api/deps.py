@@ -43,6 +43,13 @@ def get_current_user(session: SessionDep, token: TokenDep) -> User:
         raise HTTPException(status_code=404, detail="User not found")
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
+    from sqlmodel import select
+
+    from app.modules.organization.models import Employee
+
+    employee = session.exec(select(Employee).where(Employee.user_id == user.id)).first()
+    if employee and not employee.is_active:
+        raise HTTPException(status_code=403, detail="员工已停用")
     return user
 
 

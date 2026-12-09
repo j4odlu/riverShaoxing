@@ -12,9 +12,9 @@
 
 |编号|等级|位置及触发|影响|最小修复及回归要求|状态|
 |---|---|---|---|---|---|
-|R1|P1|backend/app/modules/customers/service.py，save 的 changed_owner 分支，仅 require(customers.assign)|多角色 update/all + assign/own 可以改派非自己客户，绕过改派动作的数据范围|已有客户改派另用 accessible(..., customers.assign) 或同等过滤；PostgreSQL 验证允许更新但禁止改派的组合，拒绝后客户、历史和审计均无变更|已发送业务开发会话；待修复及回归证据|
-|R2|P2|backend/app/modules/organization/service.py，save_employee 中 session.flush() 不在 commit 的 IntegrityError 处理内|同一 User 绑定第二员工触发唯一约束，产生未处理异常/500|flush、角色替换、审计、提交同一异常边界，rollback 并返回409；真实 PostgreSQL 验证原关联、角色及审计不部分变更|已发送业务开发会话；待修复及回归证据|
-|R3|P2|backend/app/modules/customers/router.py，grant/revoke 审计，及 audit/service.py 的差异过滤|默认 read 新授权 changes 为空；升级/撤销时不变 employee_id 被过滤，无法识别受权员工|新建 before={}；所有授权动作固定保存受权员工ID；测试新建、升级、撤销均能还原受权人和前后权限|已发送业务开发会话；待修复及回归证据|
+|R1|P1|backend/app/modules/customers/service.py，save 的 changed_owner 分支，仅 require(customers.assign)|多角色 update/all + assign/own 可以改派非自己客户，绕过改派动作的数据范围|已有客户改派另用 accessible(..., customers.assign) 或同等过滤；PostgreSQL 验证允许更新但禁止改派的组合，拒绝后客户、历史和审计均无变更|已修复；test_assignment_scope_is_independent_of_update_scope 验证拒绝后客户/历史/审计不变|
+|R2|P2|backend/app/modules/organization/service.py，save_employee 中 session.flush() 不在 commit 的 IntegrityError 处理内|同一 User 绑定第二员工触发唯一约束，产生未处理异常/500|flush、角色替换、审计、提交同一异常边界，rollback 并返回409；真实 PostgreSQL 验证原关联、角色及审计不部分变更|已修复；test_duplicate_account_link_returns_conflict_and_rolls_back 验证409及回滚|
+|R3|P2|backend/app/modules/customers/router.py，grant/revoke 审计，及 audit/service.py 的差异过滤|默认 read 新授权 changes 为空；升级/撤销时不变 employee_id 被过滤，无法识别受权员工|新建 before={}；所有授权动作固定保存受权员工ID；测试新建、升级、撤销均能还原受权人和前后权限|已修复；test_grant_audit_identifies_recipient_for_create_upgrade_and_revoke 验证三种动作及受权人|
 
 ## 本轮治理检查
 
@@ -25,3 +25,7 @@
 - 业务测试：本轮通过/失败/跳过均无计数，原因是未执行；由独占数据库的业务会话执行并记录。上述发现尚无修复复验结论。
 
 修复后由业务开发会话更新本表状态并链接具体命令、用例和运行结果；发现不得只凭代码总结关闭。
+
+## 业务开发会话复验
+
+以上R1—R3已修复，使用 `uv run python scripts/test_backend.py` 真实PostgreSQL全套回归91项通过（包括原60项）。具体测试名见上表，[实际证据](m1-results.md)。修复和复验由业务开发会话执行，不改写原独立审查会话“未执行测试”的事实。

@@ -2,7 +2,7 @@
 
 import { type Client, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
+import type { customersCreateCustomerData, customersCreateCustomerErrors, customersCreateCustomerResponses, customersCustomerAuditData, customersCustomerAuditErrors, customersCustomerAuditResponses, customersDetailData, customersDetailErrors, customersDetailResponses, customersGrantData, customersGrantErrors, customersGrantResponses, customersGrantsData, customersGrantsErrors, customersGrantsResponses, customersHistoryData, customersHistoryErrors, customersHistoryResponses, customersListCustomersData, customersListCustomersErrors, customersListCustomersResponses, customersOwnersData, customersOwnersResponses, customersRevokeData, customersRevokeErrors, customersRevokeResponses, customersUpdateCustomerData, customersUpdateCustomerErrors, customersUpdateCustomerResponses, enterpriseAuditData, enterpriseAuditErrors, enterpriseAuditResponses, enterpriseContextData, enterpriseContextResponses, enterpriseCreateAccountData, enterpriseCreateAccountErrors, enterpriseCreateAccountResponses, enterpriseCreateDepartmentData, enterpriseCreateDepartmentErrors, enterpriseCreateDepartmentResponses, enterpriseCreateEmployeeData, enterpriseCreateEmployeeErrors, enterpriseCreateEmployeeResponses, enterpriseCreatePositionData, enterpriseCreatePositionErrors, enterpriseCreatePositionResponses, enterpriseCreateRoleData, enterpriseCreateRoleErrors, enterpriseCreateRoleResponses, enterpriseOrganizationData, enterpriseOrganizationResponses, enterpriseSavePositionData, enterpriseSavePositionErrors, enterpriseSavePositionResponses, enterpriseUpdateDepartmentData, enterpriseUpdateDepartmentErrors, enterpriseUpdateDepartmentResponses, enterpriseUpdateEmployeeData, enterpriseUpdateEmployeeErrors, enterpriseUpdateEmployeeResponses, enterpriseUpdateRoleData, enterpriseUpdateRoleErrors, enterpriseUpdateRoleResponses, itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,322 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: Record<string, unknown>;
 };
+
+export class EnterpriseService {
+    /**
+     * Context
+     */
+    public static context<ThrowOnError extends boolean = true>(options?: Options<enterpriseContextData, ThrowOnError>) {
+        return (options?.client ?? client).get<enterpriseContextResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/context',
+            ...options
+        });
+    }
+
+    /**
+     * Organization
+     */
+    public static organization<ThrowOnError extends boolean = true>(options?: Options<enterpriseOrganizationData, ThrowOnError>) {
+        return (options?.client ?? client).get<enterpriseOrganizationResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/organization',
+            ...options
+        });
+    }
+
+    /**
+     * Create Department
+     */
+    public static createDepartment<ThrowOnError extends boolean = true>(options: Options<enterpriseCreateDepartmentData, ThrowOnError>) {
+        return (options.client ?? client).post<enterpriseCreateDepartmentResponses, enterpriseCreateDepartmentErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/departments',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Update Department
+     */
+    public static updateDepartment<ThrowOnError extends boolean = true>(options: Options<enterpriseUpdateDepartmentData, ThrowOnError>) {
+        return (options.client ?? client).put<enterpriseUpdateDepartmentResponses, enterpriseUpdateDepartmentErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/departments/{object_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Create Position
+     */
+    public static createPosition<ThrowOnError extends boolean = true>(options: Options<enterpriseCreatePositionData, ThrowOnError>) {
+        return (options.client ?? client).post<enterpriseCreatePositionResponses, enterpriseCreatePositionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/positions',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Save Position
+     */
+    public static savePosition<ThrowOnError extends boolean = true>(options: Options<enterpriseSavePositionData, ThrowOnError>) {
+        return (options.client ?? client).put<enterpriseSavePositionResponses, enterpriseSavePositionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/positions/{object_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Create Role
+     */
+    public static createRole<ThrowOnError extends boolean = true>(options: Options<enterpriseCreateRoleData, ThrowOnError>) {
+        return (options.client ?? client).post<enterpriseCreateRoleResponses, enterpriseCreateRoleErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/roles',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Update Role
+     */
+    public static updateRole<ThrowOnError extends boolean = true>(options: Options<enterpriseUpdateRoleData, ThrowOnError>) {
+        return (options.client ?? client).put<enterpriseUpdateRoleResponses, enterpriseUpdateRoleErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/roles/{object_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Create Employee
+     */
+    public static createEmployee<ThrowOnError extends boolean = true>(options: Options<enterpriseCreateEmployeeData, ThrowOnError>) {
+        return (options.client ?? client).post<enterpriseCreateEmployeeResponses, enterpriseCreateEmployeeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/employees',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Update Employee
+     */
+    public static updateEmployee<ThrowOnError extends boolean = true>(options: Options<enterpriseUpdateEmployeeData, ThrowOnError>) {
+        return (options.client ?? client).put<enterpriseUpdateEmployeeResponses, enterpriseUpdateEmployeeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/employees/{object_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Create Account
+     */
+    public static createAccount<ThrowOnError extends boolean = true>(options: Options<enterpriseCreateAccountData, ThrowOnError>) {
+        return (options.client ?? client).post<enterpriseCreateAccountResponses, enterpriseCreateAccountErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/accounts',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Audit
+     */
+    public static audit<ThrowOnError extends boolean = true>(options?: Options<enterpriseAuditData, ThrowOnError>) {
+        return (options?.client ?? client).get<enterpriseAuditResponses, enterpriseAuditErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/enterprise/audit',
+            ...options
+        });
+    }
+}
+
+export class CustomersService {
+    /**
+     * List Customers
+     */
+    public static listCustomers<ThrowOnError extends boolean = true>(options?: Options<customersListCustomersData, ThrowOnError>) {
+        return (options?.client ?? client).get<customersListCustomersResponses, customersListCustomersErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/',
+            ...options
+        });
+    }
+
+    /**
+     * Create Customer
+     */
+    public static createCustomer<ThrowOnError extends boolean = true>(options: Options<customersCreateCustomerData, ThrowOnError>) {
+        return (options.client ?? client).post<customersCreateCustomerResponses, customersCreateCustomerErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Owners
+     */
+    public static owners<ThrowOnError extends boolean = true>(options?: Options<customersOwnersData, ThrowOnError>) {
+        return (options?.client ?? client).get<customersOwnersResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/owners',
+            ...options
+        });
+    }
+
+    /**
+     * Detail
+     */
+    public static detail<ThrowOnError extends boolean = true>(options: Options<customersDetailData, ThrowOnError>) {
+        return (options.client ?? client).get<customersDetailResponses, customersDetailErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/{object_id}',
+            ...options
+        });
+    }
+
+    /**
+     * Update Customer
+     */
+    public static updateCustomer<ThrowOnError extends boolean = true>(options: Options<customersUpdateCustomerData, ThrowOnError>) {
+        return (options.client ?? client).put<customersUpdateCustomerResponses, customersUpdateCustomerErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/{object_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * History
+     */
+    public static history<ThrowOnError extends boolean = true>(options: Options<customersHistoryData, ThrowOnError>) {
+        return (options.client ?? client).get<customersHistoryResponses, customersHistoryErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/{object_id}/history',
+            ...options
+        });
+    }
+
+    /**
+     * Customer Audit
+     */
+    public static customerAudit<ThrowOnError extends boolean = true>(options: Options<customersCustomerAuditData, ThrowOnError>) {
+        return (options.client ?? client).get<customersCustomerAuditResponses, customersCustomerAuditErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/{object_id}/audit',
+            ...options
+        });
+    }
+
+    /**
+     * Grants
+     */
+    public static grants<ThrowOnError extends boolean = true>(options: Options<customersGrantsData, ThrowOnError>) {
+        return (options.client ?? client).get<customersGrantsResponses, customersGrantsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/{object_id}/grants',
+            ...options
+        });
+    }
+
+    /**
+     * Grant
+     */
+    public static grant<ThrowOnError extends boolean = true>(options: Options<customersGrantData, ThrowOnError>) {
+        return (options.client ?? client).put<customersGrantResponses, customersGrantErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/{object_id}/grants',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Revoke
+     */
+    public static revoke<ThrowOnError extends boolean = true>(options: Options<customersRevokeData, ThrowOnError>) {
+        return (options.client ?? client).delete<customersRevokeResponses, customersRevokeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/customers/{object_id}/grants/{employee_id}',
+            ...options
+        });
+    }
+}
 
 export class LoginService {
     /**
@@ -36,7 +352,7 @@ export class LoginService {
             }
         });
     }
-    
+
     /**
      * Test Token
      *
@@ -50,7 +366,7 @@ export class LoginService {
             ...options
         });
     }
-    
+
     /**
      * Recover Password
      *
@@ -63,7 +379,7 @@ export class LoginService {
             ...options
         });
     }
-    
+
     /**
      * Reset Password
      *
@@ -80,7 +396,7 @@ export class LoginService {
             }
         });
     }
-    
+
     /**
      * Recover Password Html Content
      *
@@ -110,7 +426,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Create User
      *
@@ -128,7 +444,7 @@ export class UsersService {
             }
         });
     }
-    
+
     /**
      * Delete User Me
      *
@@ -142,7 +458,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Read User Me
      *
@@ -156,7 +472,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Update User Me
      *
@@ -174,7 +490,7 @@ export class UsersService {
             }
         });
     }
-    
+
     /**
      * Update Password Me
      *
@@ -192,7 +508,7 @@ export class UsersService {
             }
         });
     }
-    
+
     /**
      * Register User
      *
@@ -209,7 +525,7 @@ export class UsersService {
             }
         });
     }
-    
+
     /**
      * Delete User
      *
@@ -223,7 +539,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Read User By Id
      *
@@ -237,7 +553,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Update User
      *
@@ -271,7 +587,7 @@ export class UtilsService {
             ...options
         });
     }
-    
+
     /**
      * Health Check
      */
@@ -298,7 +614,7 @@ export class ItemsService {
             ...options
         });
     }
-    
+
     /**
      * Create Item
      *
@@ -316,7 +632,7 @@ export class ItemsService {
             }
         });
     }
-    
+
     /**
      * Delete Item
      *
@@ -330,7 +646,7 @@ export class ItemsService {
             ...options
         });
     }
-    
+
     /**
      * Read Item
      *
@@ -344,7 +660,7 @@ export class ItemsService {
             ...options
         });
     }
-    
+
     /**
      * Update Item
      *

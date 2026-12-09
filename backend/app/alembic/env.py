@@ -20,6 +20,9 @@ fileConfig(config.config_file_name)
 # target_metadata = None
 
 from app.models import SQLModel  # noqa
+from app.modules.organization import models as organization_models  # noqa
+from app.modules.customers import models as customer_models  # noqa
+from app.modules.audit import models as audit_models  # noqa
 from app.core.config import settings # noqa
 
 target_metadata = SQLModel.metadata

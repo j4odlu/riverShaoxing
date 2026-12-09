@@ -11,3 +11,7 @@
 - [M0 验证证据](docs/testing/m0-results.md)：真实运行结果和未验证事项。
 - [M1 独立只读审查](docs/testing/m1-independent-review.md)：权限范围、事务异常、授权审计发现与修复复验要求；不替代运行测试。
 - 上游参考：backend/README.md、frontend/README.md、development.md、deployment-docker-compose.md。项目当前说明优先看 README.md。
+
+- [M1规则与演示权限](docs/business/m1-rules.md)：对象、范围、状态和未确认规则。
+- [M1本地使用](docs/deployment/m1-local.md)：迁移、账号、演示初始化和验证。
+- [M1测试结果](docs/testing/m1-results.md)、[20项验收追踪](docs/testing/m1-acceptance.md)。

@@ -7,7 +7,14 @@ function extractErrorMessage(err: Error): string {
       return errDetail[0].msg
     }
     if (typeof errDetail === "string") {
-      return errDetail
+      return (
+        (
+          {
+            "Incorrect email or password": "邮箱或密码错误",
+            "Inactive user": "登录账号已停用",
+          } as Record<string, string>
+        )[errDetail] || errDetail
+      )
     }
     return err.message
   }
