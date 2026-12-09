@@ -3,6 +3,7 @@
 - [核心事实](PROJECT_TRUTH.md)：已确认内容、实际进度和待确认事项。
 - [Agent 规范](AGENTS.md)、[路线图](ROADMAP.md)、[决策](DECISION_LOG.md)。
 - [客户原始总指令](docs/requirements/project-brief.md)：完整留存，不改写原文。
+- [长期开发执行补充](docs/requirements/development-directive.md)：2026-12-09 用户全文；纳入 AGENTS.md，规范业务切片、阶段、验收及自主推进。
 - [18 项需求追踪](docs/requirements/traceability.md)：模块、实现、测试、验收与缺口。
 - [首批业务规范](docs/business/first-loop.md)：对象、流转、边界和验收。
 - [底座与依赖](docs/architecture/template-baseline.md)：固定提交、实际结构、许可清单。
