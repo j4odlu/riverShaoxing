@@ -11,7 +11,7 @@ from sqlmodel import Session, col, select
 from app.models import User, get_datetime_utc
 from app.modules.audit.service import record
 from app.modules.catalog.models import CatalogItem, UnitOfMeasure
-from app.modules.inventory.models import StockDocument, StockLine
+from app.modules.inventory.models import StockDocument, StockLine, Warehouse
 from app.modules.inventory.policy import warehouse_access
 from app.modules.inventory.service import (
     apply_movement,
@@ -21,7 +21,14 @@ from app.modules.inventory.service import (
 from app.modules.organization.models import Employee
 from app.modules.organization.policy import employee_for, require, roles_for
 from app.modules.organization.service import commit
-from app.modules.production.models import MaterialCreate, WorkOrder, WorkOrderCreate
+from app.modules.production.models import (
+    FinishedReceiptCreate,
+    MaterialCreate,
+    ProductionRecord,
+    RecordCreate,
+    WorkOrder,
+    WorkOrderCreate,
+)
 from app.modules.production.policy import work_access
 from app.modules.sales.models import FulfillmentTask, SalesOrder, SalesOrderLine
 
@@ -168,7 +175,7 @@ def change_work_order(
         docs = session.exec(
             select(StockDocument).where(col(StockDocument.work_order_id) == obj.id)
         ).all()
-        if obj.completed_quantity > 0 or any(
+        if obj.completed_quantity + obj.rejected_quantity > 0 or any(
             d.status in ("confirmed", "reversed") for d in docs
         ):
             raise HTTPException(409, "工单已有生产或库存历史，不能直接取消")
@@ -197,8 +204,6 @@ def material_document(
     session: Session, user: User, work_order_id: uuid.UUID, data: MaterialCreate
 ) -> StockDocument:
     obj = work_access(session, user, work_order_id, "production.manage", lock=True)
-    if obj.status not in ("released", "in_progress", "partial"):
-        raise HTTPException(409, "工单未下达或不允许领退料")
     digest = hashlib.sha256(
         json.dumps(data.model_dump(mode="json"), sort_keys=True).encode()
     ).hexdigest()
@@ -213,9 +218,15 @@ def material_document(
         ):
             raise HTTPException(409, "请求标识重复且内容不一致")
         return existing
-    from app.modules.inventory.models import Warehouse
-
-    warehouse = session.get(Warehouse, data.warehouse_id)
+    if obj.status not in ("released", "in_progress", "partial", "completed") or (
+        obj.status == "completed" and data.kind == "material_issue"
+    ):
+        raise HTTPException(409, "工单未下达或不允许领退料")
+    warehouse = session.exec(
+        select(Warehouse)
+        .where(col(Warehouse.id) == data.warehouse_id)
+        .with_for_update()
+    ).first()
     if not warehouse or not warehouse.is_active:
         raise HTTPException(422, "仓库无效")
     if data.kind == "material_return":
@@ -303,6 +314,7 @@ def post_material(
         select(StockDocument)
         .where(col(StockDocument.id) == document_id)
         .with_for_update()
+        .execution_options(populate_existing=True)
     ).one()
     warehouse_access(
         session,
@@ -310,7 +322,7 @@ def post_material(
         doc.warehouse_id,
         "inventory.reverse" if reverse else stock_permission(doc.kind),
     )
-    if doc.kind not in ("material_issue", "material_return"):
+    if doc.kind not in ("material_issue", "material_return", "finished_receipt"):
         raise HTTPException(409, "单据类型不属于领退料")
     target, expected = ("reversed", "confirmed") if reverse else ("confirmed", "draft")
     if doc.status == target:
@@ -326,16 +338,31 @@ def post_material(
         reverse
         and doc.kind == "material_issue"
         and (
-            work.completed_quantity > 0
+            work.completed_quantity + work.rejected_quantity > 0
             or session.exec(
                 select(StockDocument).where(
                     col(StockDocument.original_issue_id) == doc.id,
+                    col(StockDocument.kind) == "material_return",
                     col(StockDocument.status) == "confirmed",
                 )
             ).first()
         )
     ):
         raise HTTPException(409, "已用于生产或存在有效退料，不能直接冲销原领料")
+    if not reverse and doc.kind == "material_issue" and work.status == "completed":
+        raise HTTPException(409, "已完成工单不能继续领料")
+    receipt_quantity = Decimal("0")
+    if doc.kind == "finished_receipt":
+        entries = document_lines(session, doc.id)
+        if len(entries) != 1 or entries[0].item_id != work.item_id:
+            raise HTTPException(409, "成品入库来源或物品无效")
+        receipt_quantity = entries[0].quantity * (-1 if reverse else 1)
+        if (
+            not 0
+            <= work.received_quantity + receipt_quantity
+            <= work.completed_quantity
+        ):
+            raise HTTPException(409, "成品入库超过合格完成的可入库数量")
     if not reverse and doc.kind == "material_return":
         original = session.get(StockDocument, doc.original_issue_id)
         if not original or original.status != "confirmed":
@@ -353,6 +380,7 @@ def post_material(
         other_returns = session.exec(
             select(StockDocument).where(
                 col(StockDocument.original_issue_id) == original.id,
+                col(StockDocument.kind) == "material_return",
                 col(StockDocument.status) == "confirmed",
             )
         ).all()
@@ -368,6 +396,10 @@ def post_material(
     try:
         doc.reversal_reason = reason if reverse else ""
         apply_movement(session, user, doc, reverse)
+        if receipt_quantity:
+            work.received_quantity += receipt_quantity
+            work.version += 1
+            session.add(work)
         doc.status, doc.version = target, doc.version + 1
         doc.confirmed_at = doc.confirmed_at or get_datetime_utc()
         if work.status == "released" and not reverse:
@@ -392,5 +424,160 @@ def post_material(
     except IntegrityError:
         session.rollback()
         raise HTTPException(409, "生产库存事务失败，已完整回滚")
+    session.refresh(doc)
+    return doc
+
+
+def record_production(
+    session: Session, user: User, work_order_id: uuid.UUID, data: RecordCreate
+) -> ProductionRecord:
+    work = work_access(session, user, work_order_id, "production.record", lock=True)
+    digest = hashlib.sha256(
+        json.dumps(data.model_dump(mode="json"), sort_keys=True).encode()
+    ).hexdigest()
+    existing = session.exec(
+        select(ProductionRecord).where(
+            col(ProductionRecord.request_id) == data.request_id
+        )
+    ).first()
+    if existing:
+        if (
+            existing.created_by != user.id
+            or existing.request_hash != digest
+            or existing.work_order_id != work.id
+        ):
+            raise HTTPException(409, "生产记录请求标识被不同内容使用")
+        return existing
+    if work.status not in ("released", "in_progress", "partial"):
+        raise HTTPException(409, "工单状态不允许登记生产")
+    total = (
+        work.completed_quantity
+        + work.rejected_quantity
+        + data.good_quantity
+        + data.rejected_quantity
+    )
+    if total > work.planned_quantity:
+        raise HTTPException(409, "累计生产数量超过计划；超计划规则尚未开放")
+    employee = employee_for(session, user)
+    if not employee:
+        raise HTTPException(422, "记录生产必须关联在职执行员工")
+    before = str(work.completed_quantity)
+    work.completed_quantity += data.good_quantity
+    work.rejected_quantity += data.rejected_quantity
+    work.status = (
+        "completed"
+        if total == work.planned_quantity
+        else "partial"
+        if work.completed_quantity > 0
+        else "in_progress"
+    )
+    work.version += 1
+    obj = ProductionRecord(
+        request_id=data.request_id,
+        request_hash=digest,
+        work_order_id=work.id,
+        production_date=data.production_date,
+        executor_id=employee.id,
+        good_quantity=data.good_quantity,
+        rejected_quantity=data.rejected_quantity,
+        cumulative_good=work.completed_quantity,
+        notes=data.notes,
+        created_by=user.id,
+    )
+    session.add(work)
+    session.add(obj)
+    record(
+        session,
+        user,
+        "production.record",
+        "production_record",
+        obj.id,
+        work.code,
+        {"completed_quantity": before},
+        {
+            "completed_quantity": str(work.completed_quantity),
+            "good_quantity": str(data.good_quantity),
+            "rejected_quantity": str(data.rejected_quantity),
+            "notes": data.notes,
+        },
+    )
+    commit(session)
+    session.refresh(obj)
+    return obj
+
+
+def finished_receipt(
+    session: Session, user: User, work_order_id: uuid.UUID, data: FinishedReceiptCreate
+) -> StockDocument:
+    work = work_access(session, user, work_order_id, "production.manage", lock=True)
+    digest = hashlib.sha256(
+        json.dumps(data.model_dump(mode="json"), sort_keys=True).encode()
+    ).hexdigest()
+    existing = session.exec(
+        select(StockDocument).where(col(StockDocument.request_id) == data.request_id)
+    ).first()
+    if existing:
+        if (
+            existing.created_by != user.id
+            or existing.request_hash != digest
+            or existing.work_order_id != work.id
+        ):
+            raise HTTPException(409, "入库请求标识被不同内容使用")
+        return existing
+    if (
+        work.status not in ("partial", "completed", "in_progress")
+        or data.quantity > work.completed_quantity - work.received_quantity
+    ):
+        raise HTTPException(409, "没有足够的合格完成数量可申请入库")
+    warehouse = session.exec(
+        select(Warehouse)
+        .where(col(Warehouse.id) == data.warehouse_id)
+        .with_for_update()
+    ).first()
+    if (
+        not warehouse
+        or not warehouse.is_active
+        or warehouse.warehouse_type not in ("finished", "general")
+    ):
+        raise HTTPException(422, "请选择启用的成品仓或综合仓")
+    doc = StockDocument(
+        code=data.code.upper(),
+        request_id=data.request_id,
+        request_hash=digest,
+        warehouse_id=warehouse.id,
+        kind="finished_receipt",
+        business_date=data.business_date,
+        source_description=data.source_description,
+        work_order_id=work.id,
+        created_by=user.id,
+    )
+    session.add(doc)
+    try:
+        session.flush()
+        session.add(
+            StockLine(
+                document_id=doc.id,
+                item_id=work.item_id,
+                item_code=work.item_code,
+                item_name=work.item_name,
+                unit_id=work.unit_id,
+                unit_name=work.unit_name,
+                quantity=data.quantity,
+            )
+        )
+        record(
+            session,
+            user,
+            "production.receipt.request",
+            "stock_document",
+            doc.id,
+            doc.code,
+            {},
+            {"source": work.code, "quantity": str(data.quantity)},
+        )
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(409, "成品入库单号或请求重复，已回滚")
     session.refresh(doc)
     return doc

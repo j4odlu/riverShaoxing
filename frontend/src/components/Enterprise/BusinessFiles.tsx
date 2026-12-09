@@ -9,7 +9,7 @@ export function BusinessFiles({
   objectId,
   writable,
 }: {
-  kind: "catalog_item" | "sales_order" | "stock_document"
+  kind: "catalog_item" | "sales_order" | "stock_document" | "production_record"
   objectId: string
   writable: boolean
 }) {
@@ -29,7 +29,7 @@ export function BusinessFiles({
     <section className="border rounded-lg p-4 space-y-3">
       <h2 className="font-semibold">业务附件</h2>
       <p className="text-sm text-muted-foreground">
-        私有附件，单个不超过10MB；确认订单后保留附件并停止追加。
+        私有附件，单个不超过10MB；业务状态及权限由服务器校验。
       </p>
       {(error || files.error) && (
         <p role="alert">{error || errorText(files.error)}</p>

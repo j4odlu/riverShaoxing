@@ -36,6 +36,8 @@ class StockView(BaseModel):
     id: uuid.UUID
     code: str
     warehouse_id: uuid.UUID
+    work_order_id: uuid.UUID | None
+    original_issue_id: uuid.UUID | None
     kind: str
     business_date: date
     source_description: str

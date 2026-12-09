@@ -106,6 +106,44 @@ class TaskPage(BaseModel):
     count: int
 
 
+class ProductionProgress(BaseModel):
+    id: uuid.UUID
+    code: str
+    order_line_id: uuid.UUID
+    item_code: str
+    item_name: str
+    unit_name: str
+    planned_quantity: Decimal
+    completed_quantity: Decimal
+    received_quantity: Decimal
+    rejected_quantity: Decimal
+    status: str
+
+
+@router.get(
+    "/sales-orders/{order_id}/production-progress",
+    response_model=list[ProductionProgress],
+)
+def production_progress(
+    order_id: uuid.UUID, session: SessionDep, user: CurrentUser
+) -> list[ProductionProgress]:
+    from app.modules.production.models import WorkOrder
+    from app.modules.sales.models import SalesOrderLine
+
+    accessible_order(session, user, order_id)
+    source = select(col(SalesOrderLine.id)).where(
+        col(SalesOrderLine.order_id) == order_id
+    )
+    return [
+        ProductionProgress.model_validate(w, from_attributes=True)
+        for w in session.exec(
+            select(WorkOrder)
+            .where(col(WorkOrder.order_line_id).in_(source))
+            .order_by(col(WorkOrder.created_at))
+        ).all()
+    ]
+
+
 def summary(task: FulfillmentTask) -> TaskSummary:
     return TaskSummary.model_validate(task, from_attributes=True)
 

@@ -10,13 +10,14 @@ from app.modules.inventory.models import (
 
 
 def clear_m3(session: Session) -> None:
-    from app.modules.production.models import WorkOrder
+    from app.modules.production.models import ProductionRecord, WorkOrder
 
     for model in (
         StockLedger,
         StockBalance,
         StockLine,
         StockDocument,
+        ProductionRecord,
         WorkOrder,
         Warehouse,
     ):

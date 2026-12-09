@@ -1,7 +1,7 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field as InputField
 from pydantic import model_validator
@@ -43,11 +43,76 @@ class MaterialCreate(BusinessInput):
     original_issue_id: uuid.UUID | None = None
     lines: list[StockLineInput] = InputField(min_length=1, max_length=100)
 
+    @model_validator(mode="after")
+    def source_valid(self) -> MaterialCreate:
+        if (self.kind == "material_return") != (self.original_issue_id is not None):
+            raise ValueError("退料必须提供原领料关联，领料不能提供该关联")
+        return self
+
+
+NonnegativeQuantity = Annotated[
+    Decimal,
+    InputField(
+        ge=0,
+        le=Decimal("9999999999.9999"),
+        max_digits=14,
+        decimal_places=4,
+        allow_inf_nan=False,
+    ),
+]
+
+
+class RecordCreate(BusinessInput):
+    request_id: uuid.UUID
+    production_date: date
+    good_quantity: NonnegativeQuantity
+    rejected_quantity: NonnegativeQuantity = Decimal("0")
+    notes: str = Field(default="", max_length=2000)
+
+    @model_validator(mode="after")
+    def positive_total(self) -> RecordCreate:
+        if self.good_quantity + self.rejected_quantity <= 0:
+            raise ValueError("本次合格及不合格数量合计必须大于零")
+        return self
+
+
+class FinishedReceiptCreate(BusinessInput):
+    code: str = InputField(min_length=1, max_length=50, pattern=r"^[A-Za-z0-9_-]+$")
+    request_id: uuid.UUID
+    warehouse_id: uuid.UUID
+    business_date: date
+    quantity: Quantity
+    source_description: str = Field(min_length=1, max_length=1000)
+
+
+class ProductionRecord(SQLModel, table=True):
+    __table_args__ = (
+        CheckConstraint(
+            "good_quantity >= 0 AND rejected_quantity >= 0 AND good_quantity + rejected_quantity > 0",
+            name="ck_production_record_quantities",
+        ),
+    )
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    request_id: uuid.UUID = Field(unique=True)
+    request_hash: str = Field(max_length=64)
+    work_order_id: uuid.UUID = Field(foreign_key="workorder.id", index=True)
+    production_date: date
+    executor_id: uuid.UUID = Field(foreign_key="employee.id")
+    good_quantity: Decimal = Field(sa_column=Column(Numeric(18, 4), nullable=False))
+    rejected_quantity: Decimal = Field(sa_column=Column(Numeric(18, 4), nullable=False))
+    cumulative_good: Decimal = Field(sa_column=Column(Numeric(18, 4), nullable=False))
+    notes: str = Field(default="", max_length=2000)
+    created_by: uuid.UUID
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+
 
 class WorkOrder(SQLModel, table=True):
     __table_args__ = (
         CheckConstraint(
-            "planned_quantity > 0 AND completed_quantity >= 0 AND received_quantity >= 0 AND received_quantity <= completed_quantity AND completed_quantity <= planned_quantity",
+            "planned_quantity > 0 AND completed_quantity >= 0 AND rejected_quantity >= 0 AND received_quantity >= 0 AND received_quantity <= completed_quantity AND completed_quantity + rejected_quantity <= planned_quantity",
             name="ck_work_order_quantities",
         ),
         CheckConstraint(
@@ -72,6 +137,9 @@ class WorkOrder(SQLModel, table=True):
         default=Decimal("0"), sa_column=Column(Numeric(18, 4), nullable=False)
     )
     received_quantity: Decimal = Field(
+        default=Decimal("0"), sa_column=Column(Numeric(18, 4), nullable=False)
+    )
+    rejected_quantity: Decimal = Field(
         default=Decimal("0"), sa_column=Column(Numeric(18, 4), nullable=False)
     )
     department_id: uuid.UUID = Field(foreign_key="department.id", index=True)

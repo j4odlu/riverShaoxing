@@ -27,7 +27,15 @@ def authorize(
     object_id: uuid.UUID,
     write: bool = False,
 ) -> None:
-    if kind == "stock_document":
+    if kind == "production_record":
+        from app.modules.production.models import ProductionRecord
+        from app.modules.production.policy import work_access
+
+        obj_record = session.get(ProductionRecord, object_id)
+        if not obj_record:
+            raise HTTPException(404, "生产记录不存在")
+        work_access(session, user, obj_record.work_order_id, "production.record" if write else "production.read")
+    elif kind == "stock_document":
         from app.modules.inventory.models import StockDocument
         from app.modules.inventory.policy import warehouse_access
         from app.modules.inventory.service import stock_permission
@@ -68,7 +76,7 @@ def authorize(
 
 @router.get("/{kind}/{object_id}", response_model=list[BusinessAttachment])
 def list_files(
-    kind: Literal["catalog_item", "sales_order", "stock_document"],
+    kind: Literal["catalog_item", "sales_order", "stock_document", "production_record"],
     object_id: uuid.UUID,
     session: SessionDep,
     user: CurrentUser,
@@ -86,7 +94,7 @@ def list_files(
 
 @router.post("/{kind}/{object_id}", response_model=BusinessAttachment)
 def upload(
-    kind: Literal["catalog_item", "sales_order", "stock_document"],
+    kind: Literal["catalog_item", "sales_order", "stock_document", "production_record"],
     object_id: uuid.UUID,
     file: UploadFile,
     session: SessionDep,

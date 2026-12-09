@@ -762,6 +762,36 @@ export type EmployeeView = {
 };
 
 /**
+ * FinishedReceiptCreate
+ */
+export type FinishedReceiptCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Business Date
+     */
+    business_date: string;
+    /**
+     * Quantity
+     */
+    quantity: number | string;
+    /**
+     * Source Description
+     */
+    source_description: string;
+};
+
+/**
  * GrantInput
  */
 export type GrantInput = {
@@ -1432,6 +1462,56 @@ export type ProductionOption = {
 };
 
 /**
+ * ProductionProgress
+ */
+export type ProductionProgress = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Order Line Id
+     */
+    order_line_id: string;
+    /**
+     * Item Code
+     */
+    item_code: string;
+    /**
+     * Item Name
+     */
+    item_name: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+    /**
+     * Planned Quantity
+     */
+    planned_quantity: string;
+    /**
+     * Completed Quantity
+     */
+    completed_quantity: string;
+    /**
+     * Received Quantity
+     */
+    received_quantity: string;
+    /**
+     * Rejected Quantity
+     */
+    rejected_quantity: string;
+    /**
+     * Status
+     */
+    status: string;
+};
+
+/**
  * ReconcileResult
  */
 export type ReconcileResult = {
@@ -1465,6 +1545,78 @@ export type ReconcileRow = {
      * Ledger Total
      */
     ledger_total: string;
+};
+
+/**
+ * RecordCreate
+ */
+export type RecordCreate = {
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Production Date
+     */
+    production_date: string;
+    /**
+     * Good Quantity
+     */
+    good_quantity: number | string;
+    /**
+     * Rejected Quantity
+     */
+    rejected_quantity?: number | string;
+    /**
+     * Notes
+     */
+    notes?: string;
+};
+
+/**
+ * RecordView
+ */
+export type RecordView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Work Order Id
+     */
+    work_order_id: string;
+    /**
+     * Production Date
+     */
+    production_date: string;
+    /**
+     * Executor Id
+     */
+    executor_id: string;
+    /**
+     * Executor Name
+     */
+    executor_name: string;
+    /**
+     * Good Quantity
+     */
+    good_quantity: string;
+    /**
+     * Rejected Quantity
+     */
+    rejected_quantity: string;
+    /**
+     * Cumulative Good
+     */
+    cumulative_good: string;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -1760,6 +1912,14 @@ export type StockView = {
      * Warehouse Id
      */
     warehouse_id: string;
+    /**
+     * Work Order Id
+     */
+    work_order_id: string | null;
+    /**
+     * Original Issue Id
+     */
+    original_issue_id: string | null;
     /**
      * Kind
      */
@@ -2267,6 +2427,14 @@ export type WorkView = {
      */
     order_line_id: string;
     /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Order Code
+     */
+    order_code: string;
+    /**
      * Task Id
      */
     task_id: string;
@@ -2303,13 +2471,25 @@ export type WorkView = {
      */
     received_quantity: string;
     /**
+     * Rejected Quantity
+     */
+    rejected_quantity: string;
+    /**
      * Department Id
      */
     department_id: string;
     /**
+     * Department Name
+     */
+    department_name: string;
+    /**
      * Owner Id
      */
     owner_id: string;
+    /**
+     * Owner Name
+     */
+    owner_name: string;
     /**
      * Start Date
      */
@@ -2338,6 +2518,10 @@ export type WorkView = {
      * Documents
      */
     documents: Array<StockView>;
+    /**
+     * Records
+     */
+    records: Array<RecordView>;
 };
 
 export type productionOptionsData = {
@@ -2526,6 +2710,98 @@ export type productionMaterialsResponses = {
 };
 
 export type productionMaterialsResponse = productionMaterialsResponses[keyof productionMaterialsResponses];
+
+export type productionAddRecordData = {
+    body: RecordCreate;
+    path: {
+        /**
+         * Work Order Id
+         */
+        work_order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/production/work-orders/{work_order_id}/records';
+};
+
+export type productionAddRecordErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionAddRecordError = productionAddRecordErrors[keyof productionAddRecordErrors];
+
+export type productionAddRecordResponses = {
+    /**
+     * Successful Response
+     */
+    200: RecordView;
+};
+
+export type productionAddRecordResponse = productionAddRecordResponses[keyof productionAddRecordResponses];
+
+export type productionRequestReceiptData = {
+    body: FinishedReceiptCreate;
+    path: {
+        /**
+         * Work Order Id
+         */
+        work_order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/production/work-orders/{work_order_id}/finished-receipts';
+};
+
+export type productionRequestReceiptErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionRequestReceiptError = productionRequestReceiptErrors[keyof productionRequestReceiptErrors];
+
+export type productionRequestReceiptResponses = {
+    /**
+     * Successful Response
+     */
+    200: StockView;
+};
+
+export type productionRequestReceiptResponse = productionRequestReceiptResponses[keyof productionRequestReceiptResponses];
+
+export type productionWorkAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Work Order Id
+         */
+        work_order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/production/work-orders/{work_order_id}/audit';
+};
+
+export type productionWorkAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionWorkAuditError = productionWorkAuditErrors[keyof productionWorkAuditErrors];
+
+export type productionWorkAuditResponses = {
+    /**
+     * Response Production-Work Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type productionWorkAuditResponse = productionWorkAuditResponses[keyof productionWorkAuditResponses];
 
 export type productionPostStockData = {
     body: OrderAction;
@@ -3199,6 +3475,38 @@ export type catalogUpdateItemResponses = {
 
 export type catalogUpdateItemResponse = catalogUpdateItemResponses[keyof catalogUpdateItemResponses];
 
+export type salesProductionProgressData = {
+    body?: never;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}/production-progress';
+};
+
+export type salesProductionProgressErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type salesProductionProgressError = salesProductionProgressErrors[keyof salesProductionProgressErrors];
+
+export type salesProductionProgressResponses = {
+    /**
+     * Response Sales-Production Progress
+     *
+     * Successful Response
+     */
+    200: Array<ProductionProgress>;
+};
+
+export type salesProductionProgressResponse = salesProductionProgressResponses[keyof salesProductionProgressResponses];
+
 export type salesOrdersData = {
     body?: never;
     path?: never;
@@ -3530,7 +3838,7 @@ export type businessFilesListFilesData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record';
         /**
          * Object Id
          */
@@ -3566,7 +3874,7 @@ export type businessFilesUploadData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record';
         /**
          * Object Id
          */

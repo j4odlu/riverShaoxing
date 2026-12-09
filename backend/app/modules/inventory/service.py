@@ -167,7 +167,10 @@ def apply_movement(
     Never commits: source status, stock, ledger and audit must commit atomically in caller.
     """
     warehouse = session.exec(
-        select(Warehouse).where(Warehouse.id == document.warehouse_id).with_for_update()
+        select(Warehouse)
+        .where(Warehouse.id == document.warehouse_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     ).one()
     if not warehouse.is_active:
         raise HTTPException(422, "仓库已停用")
@@ -180,7 +183,9 @@ def apply_movement(
             select(CatalogItem)
             .where(col(CatalogItem.id).in_({line.item_id for line in lines}))
             .order_by(col(CatalogItem.id))
-            .with_for_update()
+            # PostgreSQL FOR NO KEY UPDATE serializes business attributes while
+            # allowing FK KEY SHARE from concurrent drafts in other warehouses.
+            .with_for_update(key_share=True)
         ).all()
     }
     direction = -1 if document.kind in ("adjust_out", "material_issue") else 1

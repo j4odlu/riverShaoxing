@@ -23,3 +23,6 @@
 - [M3分切片实际证据](docs/testing/m3-results.md)。
 
 - [M3数量库存及生产规则/测试假设](docs/business/m3-rules.md)
+
+- [M3用户原始开发指令](docs/requirements/m3-directive.md)。
+- [M3本地操作](docs/deployment/m3-local.md)、[20项验收映射](docs/testing/m3-acceptance.md)、[独立审查和修复](docs/testing/m3-review.md)。

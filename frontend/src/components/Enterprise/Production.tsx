@@ -3,8 +3,10 @@ import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import {
   CatalogService,
+  type FinishedReceiptCreate,
   type MaterialCreate,
   ProductionService,
+  type RecordCreate,
   type WorkOrderCreate,
   type WorkView,
 } from "@/client"
@@ -13,11 +15,14 @@ import {
   can,
   errorText,
   Field,
+  formatTime,
   selectClass,
   TextField,
   useEnterprise,
 } from "@/lib/enterprise"
 import { decimalText } from "@/lib/sales"
+import { AuditSummary } from "./AuditSummary"
+import { BusinessFiles } from "./BusinessFiles"
 import { stockKind, stockStatus } from "./Inventory"
 
 export const productionStatus: Record<string, string> = {
@@ -36,6 +41,7 @@ export function Production() {
   const [search, setSearch] = useState("")
   const [offset, setOffset] = useState(0)
   const [material, setMaterial] = useState(false)
+  const [entry, setEntry] = useState<"record" | "receipt" | null>(null)
   const [reason, setReason] = useState("")
   const [message, setMessage] = useState("")
   const [busy, setBusy] = useState(false)
@@ -52,6 +58,13 @@ export function Production() {
     queryFn: async () =>
       (await ProductionService.detail({ path: { work_order_id: id! } })).data,
     enabled: allowed && Boolean(id) && id !== "new",
+  })
+  const audit = useQuery({
+    queryKey: ["production-audit", id],
+    queryFn: async () =>
+      (await ProductionService.workAudit({ path: { work_order_id: id! } }))
+        .data,
+    enabled: allowed && Boolean(id) && id !== "new" && Boolean(detail.data),
   })
   const run = async (fn: () => Promise<unknown>) => {
     if (busy) return
@@ -81,6 +94,17 @@ export function Production() {
     )
   if (id) {
     const work = detail.data
+    if (entry && work)
+      return (
+        <ExecutionForm
+          work={work}
+          kind={entry}
+          onDone={async () => {
+            setEntry(null)
+            await qc.invalidateQueries()
+          }}
+        />
+      )
     if (material && work)
       return (
         <MaterialForm
@@ -122,7 +146,25 @@ export function Production() {
                 {decimalText(work.received_quantity)} {work.unit_name}
               </p>
               <p>
+                累计不合格：{decimalText(work.rejected_quantity)}{" "}
+                {work.unit_name}
+              </p>
+              <p>
+                入库进度：
+                {String(work.received_quantity) === "0.0000" ||
+                String(work.received_quantity) === "0"
+                  ? "未入库"
+                  : String(work.received_quantity) ===
+                      String(work.completed_quantity)
+                    ? "合格品已全部入库"
+                    : "部分入库"}
+              </p>
+              <p>
                 计划：{work.start_date} 至 {work.due_date}
+              </p>
+              <p>来源订单：{work.order_code}</p>
+              <p>
+                责任部门：{work.department_name} · 责任员工：{work.owner_name}
               </p>
               <p>备注：{work.notes || "—"}</p>
             </section>
@@ -142,10 +184,22 @@ export function Production() {
                 下达生产工单
               </Button>
             )}
-            {["released", "in_progress", "partial"].includes(work.status) &&
+            {["released", "in_progress", "partial", "completed"].includes(
+              work.status,
+            ) &&
               can(context, "production.manage") && (
                 <Button onClick={() => setMaterial(true)}>
                   登记领料或退料
+                </Button>
+              )}
+            {["released", "in_progress", "partial"].includes(work.status) &&
+              can(context, "production.record") && (
+                <Button onClick={() => setEntry("record")}>登记生产记录</Button>
+              )}
+            {["partial", "completed", "in_progress"].includes(work.status) &&
+              can(context, "production.manage") && (
+                <Button variant="outline" onClick={() => setEntry("receipt")}>
+                  申请成品入库
                 </Button>
               )}
             {work.status !== "cancelled" &&
@@ -231,6 +285,39 @@ export function Production() {
                   )}
               </section>
             ))}
+            <h2 className="font-semibold">实际生产记录</h2>
+            {!work.records.length && <p>尚无实际生产记录</p>}
+            {work.records.map((r) => (
+              <section key={r.id} className="border rounded-lg p-4 space-y-2">
+                <p>
+                  {r.production_date} · 本次合格 {decimalText(r.good_quantity)}{" "}
+                  · 不合格 {decimalText(r.rejected_quantity)} {work.unit_name}
+                </p>
+                <p>
+                  累计合格 {decimalText(r.cumulative_good)} {work.unit_name} ·
+                  登记时间 {formatTime(r.created_at)}
+                </p>
+                <p>执行员工：{r.executor_name}</p>
+                <p>{r.notes || "—"}</p>
+                <BusinessFiles
+                  kind="production_record"
+                  objectId={r.id}
+                  writable={can(context, "production.record")}
+                />
+              </section>
+            ))}
+            <h2 className="font-semibold">生产及库存操作历史</h2>
+            {audit.data?.map((event) => (
+              <AuditSummary
+                key={event.id}
+                event={event}
+                actorName={
+                  event.actor_id === context.employee?.user_id
+                    ? context.employee.name
+                    : `账号 ${event.actor_id || "未知"}`
+                }
+              />
+            ))}
           </>
         )}
       </div>
@@ -283,6 +370,171 @@ export function Production() {
         </Button>
       </div>
     </div>
+  )
+}
+
+function ExecutionForm({
+  work,
+  kind,
+  onDone,
+}: {
+  work: WorkView
+  kind: "record" | "receipt"
+  onDone: () => Promise<void>
+}) {
+  const options = useQuery({
+    queryKey: ["execution-options"],
+    queryFn: async () => (await ProductionService.options()).data,
+    enabled: kind === "receipt",
+  })
+  const today = new Date().toLocaleDateString("sv-SE", {
+    timeZone: "Asia/Shanghai",
+  })
+  const [record, setRecord] = useState<RecordCreate>({
+    request_id: crypto.randomUUID(),
+    production_date: today,
+    good_quantity: "1",
+    rejected_quantity: "0",
+    notes: "",
+  })
+  const [receipt, setReceipt] = useState<FinishedReceiptCreate>({
+    request_id: crypto.randomUUID(),
+    code: "",
+    warehouse_id: "",
+    business_date: today,
+    quantity: "1",
+    source_description: "",
+  })
+  const [error, setError] = useState("")
+  const [busy, setBusy] = useState(false)
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        if (busy) return
+        setBusy(true)
+        try {
+          if (kind === "record")
+            await ProductionService.addRecord({
+              path: { work_order_id: work.id },
+              body: record,
+            })
+          else
+            await ProductionService.requestReceipt({
+              path: { work_order_id: work.id },
+              body: receipt,
+            })
+          await onDone()
+        } catch (err) {
+          setError(errorText(err))
+        } finally {
+          setBusy(false)
+        }
+      }}
+    >
+      <h1 className="text-2xl font-semibold">
+        {kind === "record" ? "登记实际生产" : "申请成品入库"}
+      </h1>
+      <p>
+        {work.code} · {work.item_name} · 合格完成{" "}
+        {decimalText(work.completed_quantity)} · 已入库{" "}
+        {decimalText(work.received_quantity)} {work.unit_name}
+      </p>
+      <p>生产记录不增加库存；成品入库经仓库确认后才增加实际库存。</p>
+      {error && <p role="alert">{error}</p>}
+      {kind === "record" ? (
+        <>
+          <TextField
+            label="生产记录日期"
+            type="date"
+            required
+            value={record.production_date}
+            onChange={(production_date) =>
+              setRecord({ ...record, production_date })
+            }
+          />
+          <TextField
+            label="本次合格数量"
+            required
+            value={String(record.good_quantity)}
+            onChange={(good_quantity) =>
+              setRecord({ ...record, good_quantity })
+            }
+          />
+          <TextField
+            label="本次不合格数量"
+            required
+            value={String(record.rejected_quantity)}
+            onChange={(rejected_quantity) =>
+              setRecord({ ...record, rejected_quantity })
+            }
+          />
+          <TextField
+            label="生产记录备注"
+            value={record.notes || ""}
+            onChange={(notes) => setRecord({ ...record, notes })}
+          />
+        </>
+      ) : (
+        <>
+          <TextField
+            label="成品入库单编号"
+            required
+            value={receipt.code}
+            onChange={(code) => setReceipt({ ...receipt, code })}
+          />
+          <Field label="成品入库仓库">
+            <select
+              required
+              className={selectClass}
+              value={receipt.warehouse_id}
+              onChange={(e) =>
+                setReceipt({ ...receipt, warehouse_id: e.target.value })
+              }
+            >
+              <option value="">请选择成品仓或综合仓</option>
+              {options.data?.warehouses.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <TextField
+            label="成品入库日期"
+            type="date"
+            required
+            value={receipt.business_date}
+            onChange={(business_date) =>
+              setReceipt({ ...receipt, business_date })
+            }
+          />
+          <TextField
+            label="本次成品入库数量"
+            required
+            value={String(receipt.quantity)}
+            onChange={(quantity) => setReceipt({ ...receipt, quantity })}
+          />
+          <TextField
+            label="成品入库说明"
+            required
+            value={receipt.source_description}
+            onChange={(source_description) =>
+              setReceipt({ ...receipt, source_description })
+            }
+          />
+        </>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <Button disabled={busy} type="submit">
+          {kind === "record" ? "保存生产记录" : "提交成品入库申请"}
+        </Button>
+        <Button type="button" variant="outline" onClick={() => onDone()}>
+          返回生产工单
+        </Button>
+      </div>
+    </form>
   )
 }
 

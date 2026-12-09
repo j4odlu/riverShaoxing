@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useNavigate, useSearch } from "@tanstack/react-router"
+import { Link, useNavigate, useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import {
   CatalogService,
@@ -157,6 +157,15 @@ export function Inventory() {
               业务日期：{doc.business_date}
             </p>
             <p>来源及原因：{doc.source_description}</p>
+            {doc.work_order_id && (
+              <Link
+                className="underline"
+                to="/production"
+                search={{ id: doc.work_order_id }}
+              >
+                查看来源生产工单及确认操作
+              </Link>
+            )}
             <p>经办时间：{formatTime(doc.created_at)}</p>
             {doc.reversal_reason && <p>冲销原因：{doc.reversal_reason}</p>}
             {doc.lines.map((line) => (

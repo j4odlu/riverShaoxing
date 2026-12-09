@@ -9,18 +9,28 @@ from sqlalchemy import func, true
 from sqlmodel import col, select
 
 from app.api.deps import CurrentUser, SessionDep
+from app.modules.audit.models import AuditLog
 from app.modules.inventory.models import StockDocument, Warehouse
 from app.modules.inventory.policy import warehouse_filter
 from app.modules.inventory.router import StockView, view_document
-from app.modules.organization.models import Employee
+from app.modules.organization.models import Department, Employee
 from app.modules.organization.policy import employee_for, require, roles_for
-from app.modules.production.models import MaterialCreate, WorkOrder, WorkOrderCreate
+from app.modules.production.models import (
+    FinishedReceiptCreate,
+    MaterialCreate,
+    ProductionRecord,
+    RecordCreate,
+    WorkOrder,
+    WorkOrderCreate,
+)
 from app.modules.production.policy import work_access, work_filter
 from app.modules.production.service import (
     change_work_order,
     create_work_order,
+    finished_receipt,
     material_document,
     post_material,
+    record_production,
 )
 from app.modules.sales.models import (
     FulfillmentTask,
@@ -32,10 +42,25 @@ from app.modules.sales.models import (
 router = APIRouter(prefix="/production", tags=["production"])
 
 
+class RecordView(BaseModel):
+    id: uuid.UUID
+    work_order_id: uuid.UUID
+    production_date: date
+    executor_id: uuid.UUID
+    executor_name: str
+    good_quantity: Decimal
+    rejected_quantity: Decimal
+    cumulative_good: Decimal
+    notes: str
+    created_at: datetime
+
+
 class WorkView(BaseModel):
     id: uuid.UUID
     code: str
     order_line_id: uuid.UUID
+    order_id: uuid.UUID
+    order_code: str
     task_id: uuid.UUID
     item_id: uuid.UUID
     item_code: str
@@ -45,8 +70,11 @@ class WorkView(BaseModel):
     planned_quantity: Decimal
     completed_quantity: Decimal
     received_quantity: Decimal
+    rejected_quantity: Decimal
     department_id: uuid.UUID
+    department_name: str
     owner_id: uuid.UUID
+    owner_name: str
     start_date: date
     due_date: date
     status: str
@@ -54,6 +82,7 @@ class WorkView(BaseModel):
     version: int
     created_at: datetime
     documents: list[StockView]
+    records: list[RecordView]
 
 
 class WorkPage(BaseModel):
@@ -82,6 +111,13 @@ class Options(BaseModel):
     warehouses: list[NamedOption]
 
 
+def record_view(session: SessionDep, obj: ProductionRecord) -> RecordView:
+    employee = session.get(Employee, obj.executor_id)
+    return RecordView(
+        **obj.model_dump(), executor_name=employee.name if employee else "历史员工"
+    )
+
+
 def work_view(session: SessionDep, user: CurrentUser, obj: WorkOrder) -> WorkView:
     query = select(StockDocument).where(col(StockDocument.work_order_id) == obj.id)
     can_manage = session.exec(
@@ -96,6 +132,25 @@ def work_view(session: SessionDep, user: CurrentUser, obj: WorkOrder) -> WorkVie
             )
         )
     values = obj.model_dump()
+    owner = session.get(Employee, obj.owner_id)
+    department = session.get(Department, obj.department_id)
+    values.update(
+        owner_name=owner.name if owner else "历史员工",
+        department_name=department.name if department else "历史部门",
+    )
+    source_line = session.get(SalesOrderLine, obj.order_line_id)
+    assert source_line
+    source_order = session.get(SalesOrder, source_line.order_id)
+    assert source_order
+    values.update(order_id=source_order.id, order_code=source_order.code)
+    values["records"] = [
+        record_view(session, r)
+        for r in session.exec(
+            select(ProductionRecord)
+            .where(col(ProductionRecord.work_order_id) == obj.id)
+            .order_by(col(ProductionRecord.created_at))
+        ).all()
+    ]
     values["documents"] = [
         view_document(session, d)
         for d in session.exec(query.order_by(col(StockDocument.created_at))).all()
@@ -240,6 +295,45 @@ def materials(
     user: CurrentUser,
 ) -> StockView:
     return view_document(session, material_document(session, user, work_order_id, data))
+
+
+@router.post("/work-orders/{work_order_id}/records", response_model=RecordView)
+def add_record(
+    work_order_id: uuid.UUID, data: RecordCreate, session: SessionDep, user: CurrentUser
+) -> RecordView:
+    return record_view(session, record_production(session, user, work_order_id, data))
+
+
+@router.post("/work-orders/{work_order_id}/finished-receipts", response_model=StockView)
+def request_receipt(
+    work_order_id: uuid.UUID,
+    data: FinishedReceiptCreate,
+    session: SessionDep,
+    user: CurrentUser,
+) -> StockView:
+    return view_document(session, finished_receipt(session, user, work_order_id, data))
+
+
+@router.get("/work-orders/{work_order_id}/audit", response_model=list[AuditLog])
+def work_audit(
+    work_order_id: uuid.UUID, session: SessionDep, user: CurrentUser
+) -> list[AuditLog]:
+    obj = work_access(session, user, work_order_id)
+    view = work_view(session, user, obj)
+    ids = [obj.id, *[d.id for d in view.documents], *[r.id for r in view.records]]
+    return list(
+        session.exec(
+            select(AuditLog)
+            .where(
+                col(AuditLog.object_id).in_(ids),
+                col(AuditLog.object_type).in_(
+                    ["work_order", "stock_document", "production_record"]
+                ),
+            )
+            .order_by(col(AuditLog.occurred_at).desc())
+            .limit(100)
+        ).all()
+    )
 
 
 @router.post("/stock-documents/{document_id}/{action}", response_model=StockView)

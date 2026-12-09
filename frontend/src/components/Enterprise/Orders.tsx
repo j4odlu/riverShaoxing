@@ -281,6 +281,7 @@ export function Orders() {
                 <p>草稿尚未下达任务</p>
               )}
             </section>
+            <OrderProduction orderId={order.id} />
             {priceAllowed && !pricing.error && (
               <>
                 <BusinessFiles
@@ -383,6 +384,48 @@ export function Orders() {
         </Button>
       </div>
     </div>
+  )
+}
+
+function OrderProduction({ orderId }: { orderId: string }) {
+  const progress = useQuery({
+    queryKey: ["order-production", orderId],
+    queryFn: async () =>
+      (await SalesService.productionProgress({ path: { order_id: orderId } }))
+        .data,
+  })
+  const states: Record<string, string> = {
+    draft: "草稿",
+    released: "已下达",
+    in_progress: "生产中",
+    partial: "部分完成",
+    completed: "已完成",
+    cancelled: "已取消",
+  }
+  return (
+    <section
+      className="border rounded-lg p-4 space-y-3"
+      data-testid="order-production-progress"
+    >
+      <h2 className="font-semibold">实际生产进度</h2>
+      <p>生产完成与成品实际入库分别记录；不代表发货或正式应收。</p>
+      {progress.error && <p role="alert">{errorText(progress.error)}</p>}
+      {!progress.data?.length && <p>尚无关联生产工单</p>}
+      {progress.data?.map((w) => (
+        <div key={w.id} className="border rounded-lg p-3 space-y-1">
+          <p>
+            {w.code} · {w.item_code} · {w.item_name} ·{" "}
+            {states[w.status] || w.status}
+          </p>
+          <p>
+            计划 {decimalText(w.planned_quantity)} · 合格完成{" "}
+            {decimalText(w.completed_quantity)} · 不合格{" "}
+            {decimalText(w.rejected_quantity)} · 实际入库{" "}
+            {decimalText(w.received_quantity)} {w.unit_name}
+          </p>
+        </div>
+      ))}
+    </section>
   )
 }
 

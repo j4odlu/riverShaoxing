@@ -210,6 +210,7 @@ test("20件订单下达工单、领料30及退料5由仓库确认并与流水对
   await expect(page.getByTestId("production-actual")).toContainText(
     /实际入库：0(?:\.0+)?/,
   )
+  await page.evaluate(() => window.scrollTo(0, 0))
   await page.screenshot({
     path: "../.local/m3-2-workorder.png",
     fullPage: true,
@@ -224,6 +225,7 @@ test("20件订单下达工单、领料30及退料5由仓库确认并与流水对
   ).toBeVisible()
   await page.getByRole("button", { name: "库存对账", exact: true }).click()
   await expect(page.getByTestId("stock-reconcile")).toContainText("差异 0 组")
+  await page.evaluate(() => window.scrollTo(0, 0))
   await page.screenshot({
     path: "../.local/m3-2-reconcile.png",
     fullPage: true,

@@ -3,6 +3,16 @@ import { formatTime } from "@/lib/enterprise"
 import { decimalText } from "@/lib/sales"
 
 const actions: Record<string, string> = {
+  "production.create": "建立生产工单",
+  "production.release": "下达生产工单",
+  "production.cancel": "取消生产工单",
+  "production.record": "登记实际生产",
+  "production.material.request": "申请生产领退料",
+  "production.receipt.request": "申请成品入库",
+  "stock.confirm": "确认实际库存变动",
+  "stock.reverse": "冲销实际库存变动",
+  "stock.draft": "保存库存草稿",
+  "warehouse.save": "保存仓库",
   "order.create": "建立订单",
   "order.update": "修改草稿订单",
   "order.confirm": "确认订单并下达任务",
@@ -25,6 +35,14 @@ const actions: Record<string, string> = {
   "account.create": "建立登录账号",
 }
 const fields: Record<string, string> = {
+  planned_quantity: "计划数量",
+  completed_quantity: "累计合格数量",
+  good_quantity: "本次合格数量",
+  rejected_quantity: "本次不合格数量",
+  reason: "操作原因",
+  source: "业务来源",
+  quantity: "数量",
+  kind: "业务类型",
   lines: "订单明细",
   status: "状态",
   cancel_reason: "取消原因",
@@ -62,6 +80,13 @@ const fields: Record<string, string> = {
   full_name: "账号姓名",
 }
 const values: Record<string, string> = {
+  released: "已下达",
+  in_progress: "生产中",
+  partial: "部分完成",
+  completed: "已完成",
+  material_issue: "生产领料",
+  material_return: "生产退料",
+  finished_receipt: "完工入库",
   "catalog.read": "查看物品",
   "catalog.manage": "管理物品分类单位",
   "orders.read": "查看订单",
