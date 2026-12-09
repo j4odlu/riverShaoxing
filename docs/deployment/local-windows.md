@@ -29,6 +29,10 @@ PowerShell 输出为 GBK 时 `fastapi dev` CLI 的表情字符可能无法编码
 
 ## 日常启动和停止
 
+已初始化的本机环境可直接双击根目录 `start.cmd`，或在 PowerShell 执行 `./start.cmd`。脚本依次检查/启动本项目数据库、后端和 Vite，显示 http://localhost:5173；已有本项目服务会复用，不自动安装依赖、迁移或生成数据。新启动的前后端由此控制台管理，保持窗口打开，按 Ctrl+C 停止；原先已运行的服务和数据库保持运行。日志在忽略的 `.local/startup/`，数据库日志仍为 `.local/postgres.log`。首次初始化仍按上面的“全新检出”执行。
+
+高级参数由 `start.ps1` 接收：`-PgBin` 指定 PostgreSQL 工具目录，`-BackendPort` / `-FrontendPort` 指定备用端口；`-Check` 完成就绪检查后退出并清理本次新启动的前后端，适合启动验证。脚本仅允许本地 `55439/river_dev`，端口被其他项目占用会报错，不停止现有进程。关闭控制台窗口可能绕过正常清理，建议使用 Ctrl+C。
+
 已初始化环境不要再次 bootstrap。启动本项目自己的集群：
 
 ```powershell
