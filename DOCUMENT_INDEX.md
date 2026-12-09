@@ -9,4 +9,5 @@
 - [底座与依赖](docs/architecture/template-baseline.md)：固定提交、实际结构、许可清单。
 - [本地启动](docs/deployment/local-windows.md)：隔离库、迁移、测试、启动和停机。
 - [M0 验证证据](docs/testing/m0-results.md)：真实运行结果和未验证事项。
+- [M1 独立只读审查](docs/testing/m1-independent-review.md)：权限范围、事务异常、授权审计发现与修复复验要求；不替代运行测试。
 - 上游参考：backend/README.md、frontend/README.md、development.md、deployment-docker-compose.md。项目当前说明优先看 README.md。
