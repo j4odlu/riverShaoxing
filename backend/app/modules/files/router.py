@@ -31,10 +31,20 @@ def authorize(
         from app.modules.inventory.models import StockDocument
         from app.modules.inventory.policy import warehouse_access
         from app.modules.inventory.service import stock_permission
-        obj = session.exec(select(StockDocument).where(col(StockDocument.id) == object_id).with_for_update()).first()
+
+        obj = session.exec(
+            select(StockDocument)
+            .where(col(StockDocument.id) == object_id)
+            .with_for_update()
+        ).first()
         if not obj:
             raise HTTPException(404, "库存单据不存在")
-        warehouse_access(session, user, obj.warehouse_id, stock_permission(obj.kind) if write else "inventory.read")
+        warehouse_access(
+            session,
+            user,
+            obj.warehouse_id,
+            stock_permission(obj.kind) if write else "inventory.read",
+        )
         if write and obj.status != "draft":
             raise HTTPException(409, "仅草稿库存单据可追加附件")
     elif kind == "catalog_item":

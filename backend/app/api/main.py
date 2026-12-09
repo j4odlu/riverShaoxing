@@ -7,9 +7,11 @@ from app.modules.customers.router import router as customers_router
 from app.modules.files.router import router as files_router
 from app.modules.inventory.router import router as inventory_router
 from app.modules.organization.router import router as organization_router
+from app.modules.production.router import router as production_router
 from app.modules.sales.router import router as sales_router
 
 api_router = APIRouter()
+api_router.include_router(production_router)
 api_router.include_router(inventory_router)
 api_router.include_router(catalog_router)
 api_router.include_router(sales_router)

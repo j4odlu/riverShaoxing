@@ -49,5 +49,30 @@ def seed_m3(session: Session) -> dict[str, Any]:
                     notes="本地模拟测试数据",
                 )
             )
+    production_employee = session.get(
+        Employee, uuid.UUID(accounts["production"]["employee_id"])
+    )
+    production_role = session.exec(
+        select(Role).where(col(Role.name) == "测试-生产数量业务")
+    ).first()
+    if not production_role:
+        production_role = Role(
+            name="测试-生产数量业务",
+            permissions=[
+                "catalog.read",
+                "production.read",
+                "production.manage",
+                "production.record",
+            ],
+            customer_scope="department",
+        )
+        session.add(production_role)
+        session.flush()
+    if not session.get(EmployeeRole, (production_employee.id, production_role.id)):
+        session.add(
+            EmployeeRole(employee_id=production_employee.id, role_id=production_role.id)
+        )
+    role.permissions = sorted(set(role.permissions) | {"production.read"})
+    session.add(role)
     session.commit()
     return accounts

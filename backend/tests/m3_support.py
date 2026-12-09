@@ -10,6 +10,15 @@ from app.modules.inventory.models import (
 
 
 def clear_m3(session: Session) -> None:
-    for model in (StockLedger, StockBalance, StockLine, StockDocument, Warehouse):
+    from app.modules.production.models import WorkOrder
+
+    for model in (
+        StockLedger,
+        StockBalance,
+        StockLine,
+        StockDocument,
+        WorkOrder,
+        Warehouse,
+    ):
         session.exec(delete(model))
     session.commit()

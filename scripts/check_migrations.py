@@ -31,6 +31,12 @@ with psycopg.connect(admin_url, autocommit=True) as admin:
         for args in (
             ["upgrade", "head"],
             ["check"],
+            ["downgrade", "11749449e108"],
+            ["upgrade", "head"],
+            ["check"],
+            ["downgrade", "4c710e5860b5"],
+            ["upgrade", "head"],
+            ["check"],
             ["downgrade", "a794719f0ee0"],
             ["upgrade", "head"],
             ["check"],
@@ -45,7 +51,7 @@ with psycopg.connect(admin_url, autocommit=True) as admin:
                 check=True,
             )
         print(
-            "PASS: fresh upgrade, M2 and M1 downgrade/re-upgrade, all schema checks"
+            "PASS: fresh upgrade, M3.2, M3.1, M2 and M1 downgrade/re-upgrade, all schema checks"
         )
     finally:
         admin.execute(

@@ -87,6 +87,12 @@ class StockDocument(SQLModel, table=True):
     kind: str = Field(max_length=30)
     business_date: date
     source_description: str = Field(max_length=1000)
+    work_order_id: uuid.UUID | None = Field(
+        default=None, foreign_key="workorder.id", index=True
+    )
+    original_issue_id: uuid.UUID | None = Field(
+        default=None, foreign_key="stockdocument.id"
+    )
     status: str = Field(default="draft", max_length=20)
     created_by: uuid.UUID
     created_at: datetime = Field(

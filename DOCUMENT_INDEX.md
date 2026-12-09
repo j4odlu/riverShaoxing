@@ -21,3 +21,5 @@
 - [M2实际测试](docs/testing/m2-results.md)、[20项验收](docs/testing/m2-acceptance.md)、[独立审查](docs/testing/m2-review.md)。
 
 - [M3分切片实际证据](docs/testing/m3-results.md)。
+
+- [M3数量库存及生产规则/测试假设](docs/business/m3-rules.md)

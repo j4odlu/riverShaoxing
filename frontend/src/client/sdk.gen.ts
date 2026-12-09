@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { businessFilesDownloadData, businessFilesDownloadErrors, businessFilesDownloadResponses, businessFilesListFilesData, businessFilesListFilesErrors, businessFilesListFilesResponses, businessFilesUploadData, businessFilesUploadErrors, businessFilesUploadResponses, catalogCreateDictionaryData, catalogCreateDictionaryErrors, catalogCreateDictionaryResponses, catalogCreateItemData, catalogCreateItemErrors, catalogCreateItemResponses, catalogDictionariesData, catalogDictionariesResponses, catalogItemAuditData, catalogItemAuditErrors, catalogItemAuditResponses, catalogItemsData, catalogItemsErrors, catalogItemsResponses, catalogRoutingData, catalogRoutingResponses, catalogSaveDictionaryData, catalogSaveDictionaryErrors, catalogSaveDictionaryResponses, catalogSaveRoutingData, catalogSaveRoutingErrors, catalogSaveRoutingResponses, catalogUpdateItemData, catalogUpdateItemErrors, catalogUpdateItemResponses, customersCreateCustomerData, customersCreateCustomerErrors, customersCreateCustomerResponses, customersCustomerAuditData, customersCustomerAuditErrors, customersCustomerAuditResponses, customersDetailData, customersDetailErrors, customersDetailResponses, customersGrantData, customersGrantErrors, customersGrantResponses, customersGrantsData, customersGrantsErrors, customersGrantsResponses, customersHistoryData, customersHistoryErrors, customersHistoryResponses, customersListCustomersData, customersListCustomersErrors, customersListCustomersResponses, customersOwnersData, customersOwnersResponses, customersRevokeData, customersRevokeErrors, customersRevokeResponses, customersUpdateCustomerData, customersUpdateCustomerErrors, customersUpdateCustomerResponses, enterpriseAuditData, enterpriseAuditErrors, enterpriseAuditResponses, enterpriseContextData, enterpriseContextResponses, enterpriseCreateAccountData, enterpriseCreateAccountErrors, enterpriseCreateAccountResponses, enterpriseCreateDepartmentData, enterpriseCreateDepartmentErrors, enterpriseCreateDepartmentResponses, enterpriseCreateEmployeeData, enterpriseCreateEmployeeErrors, enterpriseCreateEmployeeResponses, enterpriseCreatePositionData, enterpriseCreatePositionErrors, enterpriseCreatePositionResponses, enterpriseCreateRoleData, enterpriseCreateRoleErrors, enterpriseCreateRoleResponses, enterpriseOrganizationData, enterpriseOrganizationResponses, enterpriseSavePositionData, enterpriseSavePositionErrors, enterpriseSavePositionResponses, enterpriseUpdateDepartmentData, enterpriseUpdateDepartmentErrors, enterpriseUpdateDepartmentResponses, enterpriseUpdateEmployeeData, enterpriseUpdateEmployeeErrors, enterpriseUpdateEmployeeResponses, enterpriseUpdateRoleData, enterpriseUpdateRoleErrors, enterpriseUpdateRoleResponses, inventoryBalancesData, inventoryBalancesErrors, inventoryBalancesResponses, inventoryConfirmData, inventoryConfirmErrors, inventoryConfirmResponses, inventoryCreateDocumentData, inventoryCreateDocumentErrors, inventoryCreateDocumentResponses, inventoryCreateWarehouseData, inventoryCreateWarehouseErrors, inventoryCreateWarehouseResponses, inventoryDocumentData, inventoryDocumentErrors, inventoryDocumentResponses, inventoryDocumentsData, inventoryDocumentsErrors, inventoryDocumentsResponses, inventoryLedgerData, inventoryLedgerErrors, inventoryLedgerResponses, inventoryManagersData, inventoryManagersResponses, inventoryReconcileData, inventoryReconcileResponses, inventoryReverseData, inventoryReverseErrors, inventoryReverseResponses, inventorySaveWarehouseData, inventorySaveWarehouseErrors, inventorySaveWarehouseResponses, inventoryUpdateDocumentData, inventoryUpdateDocumentErrors, inventoryUpdateDocumentResponses, inventoryWarehousesData, inventoryWarehousesResponses, itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, salesAuditData, salesAuditErrors, salesAuditResponses, salesCancelData, salesCancelErrors, salesCancelResponses, salesConfirmData, salesConfirmErrors, salesConfirmResponses, salesCreateData, salesCreateErrors, salesCreateResponses, salesDetailData, salesDetailErrors, salesDetailResponses, salesOrdersData, salesOrdersErrors, salesOrdersResponses, salesPricingData, salesPricingErrors, salesPricingResponses, salesReceiveData, salesReceiveErrors, salesReceiveResponses, salesTasksData, salesTasksErrors, salesTasksResponses, salesUpdateData, salesUpdateErrors, salesUpdateResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
+import type { businessFilesDownloadData, businessFilesDownloadErrors, businessFilesDownloadResponses, businessFilesListFilesData, businessFilesListFilesErrors, businessFilesListFilesResponses, businessFilesUploadData, businessFilesUploadErrors, businessFilesUploadResponses, catalogCreateDictionaryData, catalogCreateDictionaryErrors, catalogCreateDictionaryResponses, catalogCreateItemData, catalogCreateItemErrors, catalogCreateItemResponses, catalogDictionariesData, catalogDictionariesResponses, catalogItemAuditData, catalogItemAuditErrors, catalogItemAuditResponses, catalogItemsData, catalogItemsErrors, catalogItemsResponses, catalogRoutingData, catalogRoutingResponses, catalogSaveDictionaryData, catalogSaveDictionaryErrors, catalogSaveDictionaryResponses, catalogSaveRoutingData, catalogSaveRoutingErrors, catalogSaveRoutingResponses, catalogUpdateItemData, catalogUpdateItemErrors, catalogUpdateItemResponses, customersCreateCustomerData, customersCreateCustomerErrors, customersCreateCustomerResponses, customersCustomerAuditData, customersCustomerAuditErrors, customersCustomerAuditResponses, customersDetailData, customersDetailErrors, customersDetailResponses, customersGrantData, customersGrantErrors, customersGrantResponses, customersGrantsData, customersGrantsErrors, customersGrantsResponses, customersHistoryData, customersHistoryErrors, customersHistoryResponses, customersListCustomersData, customersListCustomersErrors, customersListCustomersResponses, customersOwnersData, customersOwnersResponses, customersRevokeData, customersRevokeErrors, customersRevokeResponses, customersUpdateCustomerData, customersUpdateCustomerErrors, customersUpdateCustomerResponses, enterpriseAuditData, enterpriseAuditErrors, enterpriseAuditResponses, enterpriseContextData, enterpriseContextResponses, enterpriseCreateAccountData, enterpriseCreateAccountErrors, enterpriseCreateAccountResponses, enterpriseCreateDepartmentData, enterpriseCreateDepartmentErrors, enterpriseCreateDepartmentResponses, enterpriseCreateEmployeeData, enterpriseCreateEmployeeErrors, enterpriseCreateEmployeeResponses, enterpriseCreatePositionData, enterpriseCreatePositionErrors, enterpriseCreatePositionResponses, enterpriseCreateRoleData, enterpriseCreateRoleErrors, enterpriseCreateRoleResponses, enterpriseOrganizationData, enterpriseOrganizationResponses, enterpriseSavePositionData, enterpriseSavePositionErrors, enterpriseSavePositionResponses, enterpriseUpdateDepartmentData, enterpriseUpdateDepartmentErrors, enterpriseUpdateDepartmentResponses, enterpriseUpdateEmployeeData, enterpriseUpdateEmployeeErrors, enterpriseUpdateEmployeeResponses, enterpriseUpdateRoleData, enterpriseUpdateRoleErrors, enterpriseUpdateRoleResponses, inventoryBalancesData, inventoryBalancesErrors, inventoryBalancesResponses, inventoryConfirmData, inventoryConfirmErrors, inventoryConfirmResponses, inventoryCreateDocumentData, inventoryCreateDocumentErrors, inventoryCreateDocumentResponses, inventoryCreateWarehouseData, inventoryCreateWarehouseErrors, inventoryCreateWarehouseResponses, inventoryDocumentData, inventoryDocumentErrors, inventoryDocumentResponses, inventoryDocumentsData, inventoryDocumentsErrors, inventoryDocumentsResponses, inventoryLedgerData, inventoryLedgerErrors, inventoryLedgerResponses, inventoryManagersData, inventoryManagersResponses, inventoryReconcileData, inventoryReconcileResponses, inventoryReverseData, inventoryReverseErrors, inventoryReverseResponses, inventorySaveWarehouseData, inventorySaveWarehouseErrors, inventorySaveWarehouseResponses, inventoryUpdateDocumentData, inventoryUpdateDocumentErrors, inventoryUpdateDocumentResponses, inventoryWarehousesData, inventoryWarehousesResponses, itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, productionChangeData, productionChangeErrors, productionChangeResponses, productionCreateData, productionCreateErrors, productionCreateResponses, productionDetailData, productionDetailErrors, productionDetailResponses, productionMaterialsData, productionMaterialsErrors, productionMaterialsResponses, productionOptionsData, productionOptionsErrors, productionOptionsResponses, productionPostStockData, productionPostStockErrors, productionPostStockResponses, productionWorksData, productionWorksErrors, productionWorksResponses, salesAuditData, salesAuditErrors, salesAuditResponses, salesCancelData, salesCancelErrors, salesCancelResponses, salesConfirmData, salesConfirmErrors, salesConfirmResponses, salesCreateData, salesCreateErrors, salesCreateResponses, salesDetailData, salesDetailErrors, salesDetailResponses, salesOrdersData, salesOrdersErrors, salesOrdersResponses, salesPricingData, salesPricingErrors, salesPricingResponses, salesReceiveData, salesReceiveErrors, salesReceiveResponses, salesTasksData, salesTasksErrors, salesTasksResponses, salesUpdateData, salesUpdateErrors, salesUpdateResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,108 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: Record<string, unknown>;
 };
+
+export class ProductionService {
+    /**
+     * Options
+     */
+    public static options<ThrowOnError extends boolean = true>(options?: Options<productionOptionsData, ThrowOnError>) {
+        return (options?.client ?? client).get<productionOptionsResponses, productionOptionsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/production/options',
+            ...options
+        });
+    }
+
+    /**
+     * Works
+     */
+    public static works<ThrowOnError extends boolean = true>(options?: Options<productionWorksData, ThrowOnError>) {
+        return (options?.client ?? client).get<productionWorksResponses, productionWorksErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/production/work-orders',
+            ...options
+        });
+    }
+
+    /**
+     * Create
+     */
+    public static create<ThrowOnError extends boolean = true>(options: Options<productionCreateData, ThrowOnError>) {
+        return (options.client ?? client).post<productionCreateResponses, productionCreateErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/production/work-orders',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Detail
+     */
+    public static detail<ThrowOnError extends boolean = true>(options: Options<productionDetailData, ThrowOnError>) {
+        return (options.client ?? client).get<productionDetailResponses, productionDetailErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/production/work-orders/{work_order_id}',
+            ...options
+        });
+    }
+
+    /**
+     * Change
+     */
+    public static change<ThrowOnError extends boolean = true>(options: Options<productionChangeData, ThrowOnError>) {
+        return (options.client ?? client).post<productionChangeResponses, productionChangeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/production/work-orders/{work_order_id}/actions/{action}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Materials
+     */
+    public static materials<ThrowOnError extends boolean = true>(options: Options<productionMaterialsData, ThrowOnError>) {
+        return (options.client ?? client).post<productionMaterialsResponses, productionMaterialsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/production/work-orders/{work_order_id}/materials',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Post Stock
+     */
+    public static postStock<ThrowOnError extends boolean = true>(options: Options<productionPostStockData, ThrowOnError>) {
+        return (options.client ?? client).post<productionPostStockResponses, productionPostStockErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/production/stock-documents/{document_id}/{action}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
 
 export class InventoryService {
     /**

@@ -65,6 +65,13 @@ export function AppSidebar() {
       disabled: !can(context, "inventory.read"),
       unavailable: false,
     },
+    {
+      icon: Users,
+      title: "生产工单",
+      path: "/production",
+      disabled: !can(context, "production.read"),
+      unavailable: false,
+    },
     ...[
       "发货物流",
       "技术服务",

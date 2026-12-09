@@ -924,6 +924,44 @@ export type LineView = {
 };
 
 /**
+ * MaterialCreate
+ */
+export type MaterialCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Kind
+     */
+    kind: 'material_issue' | 'material_return';
+    /**
+     * Business Date
+     */
+    business_date: string;
+    /**
+     * Source Description
+     */
+    source_description: string;
+    /**
+     * Original Issue Id
+     */
+    original_issue_id?: string | null;
+    /**
+     * Lines
+     */
+    lines: Array<StockLineInput>;
+};
+
+/**
  * Message
  */
 export type Message = {
@@ -931,6 +969,20 @@ export type Message = {
      * Message
      */
     message: string;
+};
+
+/**
+ * NamedOption
+ */
+export type NamedOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -945,6 +997,24 @@ export type NewPassword = {
      * New Password
      */
     new_password: string;
+};
+
+/**
+ * Options
+ */
+export type Options = {
+    /**
+     * Lines
+     */
+    lines: Array<ProductionOption>;
+    /**
+     * Employees
+     */
+    employees: Array<NamedOption>;
+    /**
+     * Warehouses
+     */
+    warehouses: Array<NamedOption>;
 };
 
 /**
@@ -1325,6 +1395,40 @@ export type PrivateUserCreate = {
      * Is Verified
      */
     is_verified?: boolean;
+};
+
+/**
+ * ProductionOption
+ */
+export type ProductionOption = {
+    /**
+     * Order Line Id
+     */
+    order_line_id: string;
+    /**
+     * Order Code
+     */
+    order_code: string;
+    /**
+     * Item Name
+     */
+    item_name: string;
+    /**
+     * Item Code
+     */
+    item_code: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+    /**
+     * Quantity
+     */
+    quantity: string;
+    /**
+     * Remaining
+     */
+    remaining: string;
 };
 
 /**
@@ -2093,6 +2197,369 @@ export type WarehouseInput = {
      */
     notes?: string;
 };
+
+/**
+ * WorkOrderCreate
+ */
+export type WorkOrderCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Order Line Id
+     */
+    order_line_id: string;
+    /**
+     * Quantity
+     */
+    quantity: number | string;
+    /**
+     * Start Date
+     */
+    start_date: string;
+    /**
+     * Due Date
+     */
+    due_date: string;
+    /**
+     * Owner Id
+     */
+    owner_id: string;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Request Id
+     */
+    request_id: string;
+};
+
+/**
+ * WorkPage
+ */
+export type WorkPage = {
+    /**
+     * Data
+     */
+    data: Array<WorkView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * WorkView
+ */
+export type WorkView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Order Line Id
+     */
+    order_line_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Item Code
+     */
+    item_code: string;
+    /**
+     * Item Name
+     */
+    item_name: string;
+    /**
+     * Specification
+     */
+    specification: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+    /**
+     * Planned Quantity
+     */
+    planned_quantity: string;
+    /**
+     * Completed Quantity
+     */
+    completed_quantity: string;
+    /**
+     * Received Quantity
+     */
+    received_quantity: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Owner Id
+     */
+    owner_id: string;
+    /**
+     * Start Date
+     */
+    start_date: string;
+    /**
+     * Due Date
+     */
+    due_date: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Documents
+     */
+    documents: Array<StockView>;
+};
+
+export type productionOptionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+    };
+    url: '/api/v1/production/options';
+};
+
+export type productionOptionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionOptionsError = productionOptionsErrors[keyof productionOptionsErrors];
+
+export type productionOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Options;
+};
+
+export type productionOptionsResponse = productionOptionsResponses[keyof productionOptionsResponses];
+
+export type productionWorksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/production/work-orders';
+};
+
+export type productionWorksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionWorksError = productionWorksErrors[keyof productionWorksErrors];
+
+export type productionWorksResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkPage;
+};
+
+export type productionWorksResponse = productionWorksResponses[keyof productionWorksResponses];
+
+export type productionCreateData = {
+    body: WorkOrderCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/production/work-orders';
+};
+
+export type productionCreateErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionCreateError = productionCreateErrors[keyof productionCreateErrors];
+
+export type productionCreateResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkView;
+};
+
+export type productionCreateResponse = productionCreateResponses[keyof productionCreateResponses];
+
+export type productionDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Work Order Id
+         */
+        work_order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/production/work-orders/{work_order_id}';
+};
+
+export type productionDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionDetailError = productionDetailErrors[keyof productionDetailErrors];
+
+export type productionDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkView;
+};
+
+export type productionDetailResponse = productionDetailResponses[keyof productionDetailResponses];
+
+export type productionChangeData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Work Order Id
+         */
+        work_order_id: string;
+        /**
+         * Action
+         */
+        action: 'release' | 'cancel';
+    };
+    query?: never;
+    url: '/api/v1/production/work-orders/{work_order_id}/actions/{action}';
+};
+
+export type productionChangeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionChangeError = productionChangeErrors[keyof productionChangeErrors];
+
+export type productionChangeResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkView;
+};
+
+export type productionChangeResponse = productionChangeResponses[keyof productionChangeResponses];
+
+export type productionMaterialsData = {
+    body: MaterialCreate;
+    path: {
+        /**
+         * Work Order Id
+         */
+        work_order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/production/work-orders/{work_order_id}/materials';
+};
+
+export type productionMaterialsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionMaterialsError = productionMaterialsErrors[keyof productionMaterialsErrors];
+
+export type productionMaterialsResponses = {
+    /**
+     * Successful Response
+     */
+    200: StockView;
+};
+
+export type productionMaterialsResponse = productionMaterialsResponses[keyof productionMaterialsResponses];
+
+export type productionPostStockData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+        /**
+         * Action
+         */
+        action: 'confirm' | 'reverse';
+    };
+    query?: never;
+    url: '/api/v1/production/stock-documents/{document_id}/{action}';
+};
+
+export type productionPostStockErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type productionPostStockError = productionPostStockErrors[keyof productionPostStockErrors];
+
+export type productionPostStockResponses = {
+    /**
+     * Successful Response
+     */
+    200: StockView;
+};
+
+export type productionPostStockResponse = productionPostStockResponses[keyof productionPostStockResponses];
 
 export type inventoryWarehousesData = {
     body?: never;
