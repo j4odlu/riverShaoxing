@@ -6,3 +6,13 @@ backend/app/frontend/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+.env
+.env.*
+!.env.example
+.local/
+.venv/
+playwright/.auth/
+frontend/playwright/.auth/
+frontend/playwright-report/
+frontend/test-results/
+.pytest_cache/
