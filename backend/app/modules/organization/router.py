@@ -248,6 +248,7 @@ def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[Audit
     return list(
         session.exec(
             select(AuditLog)
+            .where(stock_audit_filter(session, user))
             .where(
                 or_(
                     col(AuditLog.object_type) != "sales_order",
@@ -258,4 +259,21 @@ def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[Audit
             .offset(max(offset, 0))
             .limit(100)
         ).all()
+    )
+
+
+def stock_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
+    from sqlalchemy import or_
+
+    from app.modules.inventory.models import StockDocument, Warehouse
+    from app.modules.inventory.policy import warehouse_filter
+
+    warehouses = select(col(Warehouse.id)).where(warehouse_filter(session, user))
+    documents = select(col(StockDocument.id)).where(
+        col(StockDocument.warehouse_id).in_(warehouses)
+    )
+    return or_(
+        col(AuditLog.object_type).notin_(["stock_document", "warehouse"]),
+        col(AuditLog.object_id).in_(documents),
+        col(AuditLog.object_id).in_(warehouses),
     )

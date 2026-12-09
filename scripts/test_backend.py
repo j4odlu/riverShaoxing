@@ -1,6 +1,7 @@
 """Run destructive template tests ONLY against the isolated river_test database."""
 
 import os
+import sys
 from pathlib import Path
 import subprocess
 
@@ -22,7 +23,14 @@ subprocess.run(
     ["uv", "run", "alembic", "upgrade", "head"], cwd=backend, env=env, check=True
 )
 subprocess.run(
-    ["uv", "run", "pytest", "tests", "-q", "--junitxml=../.local/backend-results.xml"],
+    [
+        "uv",
+        "run",
+        "pytest",
+        *(sys.argv[1:] or ["tests"]),
+        "-q",
+        "--junitxml=../.local/backend-results.xml",
+    ],
     cwd=backend,
     env=env,
     check=True,

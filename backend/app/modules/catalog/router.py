@@ -90,6 +90,22 @@ def save_dictionary(
         )
     if not obj:
         raise HTTPException(404, "分类或单位不存在")
+    if kind == "units" and object_id and data.name != obj.name:
+        from app.modules.inventory.models import StockLine
+        from app.modules.sales.models import SalesOrderLine
+
+        item_ids = select(col(CatalogItem.id)).where(
+            col(CatalogItem.unit_id) == object_id
+        )
+        if (
+            session.exec(
+                select(StockLine).where(col(StockLine.unit_id) == object_id)
+            ).first()
+            or session.exec(
+                select(SalesOrderLine).where(col(SalesOrderLine.item_id).in_(item_ids))
+            ).first()
+        ):
+            raise HTTPException(409, "单位已有业务引用，不能改变名称含义")
     before = obj.model_dump(mode="json") if object_id else {}
     obj.sqlmodel_update(data.model_dump())
     session.add(obj)

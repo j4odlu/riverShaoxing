@@ -23,6 +23,15 @@ Permission = Literal[
     "orders.price",
     "tasks.read",
     "tasks.receive",
+    "inventory.read",
+    "inventory.manage",
+    "inventory.receipt",
+    "inventory.issue",
+    "inventory.adjust",
+    "inventory.reverse",
+    "production.read",
+    "production.manage",
+    "production.record",
 ]
 Scope = Literal["own", "department", "granted", "all"]
 

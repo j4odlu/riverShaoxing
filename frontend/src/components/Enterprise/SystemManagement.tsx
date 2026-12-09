@@ -36,6 +36,15 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "inventory.read": "查看库存",
+  "inventory.manage": "管理仓库",
+  "inventory.receipt": "确认入库",
+  "inventory.issue": "确认出库",
+  "inventory.adjust": "库存调整",
+  "inventory.reverse": "库存冲销",
+  "production.read": "查看生产",
+  "production.manage": "管理工单及领退料",
+  "production.record": "登记生产完成",
   "catalog.read": "查看物品",
   "catalog.manage": "管理物品分类单位",
   "orders.read": "查看订单",

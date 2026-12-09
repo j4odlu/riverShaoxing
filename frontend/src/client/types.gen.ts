@@ -49,6 +49,58 @@ export type AuditLog = {
 };
 
 /**
+ * BalancePage
+ */
+export type BalancePage = {
+    /**
+     * Data
+     */
+    data: Array<BalanceView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * BalanceView
+ */
+export type BalanceView = {
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Warehouse Name
+     */
+    warehouse_name: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Item Code
+     */
+    item_code: string;
+    /**
+     * Item Name
+     */
+    item_name: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+    /**
+     * Quantity
+     */
+    quantity: string;
+    /**
+     * Available
+     */
+    available: string;
+};
+
+/**
  * Body_business_files-upload
  */
 export type Body_business_files_upload = {
@@ -820,6 +872,20 @@ export type ItemsPublic = {
 };
 
 /**
+ * LedgerPage
+ */
+export type LedgerPage = {
+    /**
+     * Data
+     */
+    data: Array<StockLedger>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * LineView
  */
 export type LineView = {
@@ -1262,6 +1328,42 @@ export type PrivateUserCreate = {
 };
 
 /**
+ * ReconcileResult
+ */
+export type ReconcileResult = {
+    /**
+     * Checked
+     */
+    checked: number;
+    /**
+     * Differences
+     */
+    differences: Array<ReconcileRow>;
+};
+
+/**
+ * ReconcileRow
+ */
+export type ReconcileRow = {
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Balance
+     */
+    balance: string;
+    /**
+     * Ledger Total
+     */
+    ledger_total: string;
+};
+
+/**
  * Role
  */
 export type Role = {
@@ -1294,7 +1396,7 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive'>;
+    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
     /**
      * Customer Scope
      */
@@ -1324,6 +1426,276 @@ export type RoutingView = {
      * Departments
      */
     departments: Array<Department>;
+};
+
+/**
+ * StockCreate
+ */
+export type StockCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Kind
+     */
+    kind?: 'receipt' | 'adjust_in' | 'adjust_out';
+    /**
+     * Business Date
+     */
+    business_date: string;
+    /**
+     * Source Description
+     */
+    source_description: string;
+    /**
+     * Lines
+     */
+    lines: Array<StockLineInput>;
+    /**
+     * Request Id
+     */
+    request_id: string;
+};
+
+/**
+ * StockLedger
+ */
+export type StockLedger = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Document Id
+     */
+    document_id: string;
+    /**
+     * Line Id
+     */
+    line_id: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Business Type
+     */
+    business_type: string;
+    /**
+     * Source Code
+     */
+    source_code: string;
+    /**
+     * Direction
+     */
+    direction: number;
+    /**
+     * Quantity
+     */
+    quantity: string;
+    /**
+     * Before Quantity
+     */
+    before_quantity: string;
+    /**
+     * After Quantity
+     */
+    after_quantity: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+    /**
+     * Actor Id
+     */
+    actor_id: string;
+    /**
+     * Occurred At
+     */
+    occurred_at?: string;
+    /**
+     * Is Reversal
+     */
+    is_reversal?: boolean;
+    /**
+     * Reversal Of
+     */
+    reversal_of?: string | null;
+    /**
+     * Notes
+     */
+    notes: string;
+};
+
+/**
+ * StockLine
+ */
+export type StockLine = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Document Id
+     */
+    document_id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Item Code
+     */
+    item_code: string;
+    /**
+     * Item Name
+     */
+    item_name: string;
+    /**
+     * Unit Id
+     */
+    unit_id: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+    /**
+     * Quantity
+     */
+    quantity: string;
+};
+
+/**
+ * StockLineInput
+ */
+export type StockLineInput = {
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Quantity
+     */
+    quantity: number | string;
+};
+
+/**
+ * StockPage
+ */
+export type StockPage = {
+    /**
+     * Data
+     */
+    data: Array<StockView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * StockUpdate
+ */
+export type StockUpdate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Kind
+     */
+    kind?: 'receipt' | 'adjust_in' | 'adjust_out';
+    /**
+     * Business Date
+     */
+    business_date: string;
+    /**
+     * Source Description
+     */
+    source_description: string;
+    /**
+     * Lines
+     */
+    lines: Array<StockLineInput>;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * StockView
+ */
+export type StockView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Business Date
+     */
+    business_date: string;
+    /**
+     * Source Description
+     */
+    source_description: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Created By
+     */
+    created_by: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Confirmed At
+     */
+    confirmed_at: string | null;
+    /**
+     * Reversal Reason
+     */
+    reversal_reason: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Lines
+     */
+    lines: Array<StockLine>;
 };
 
 /**
@@ -1645,6 +2017,458 @@ export type ValidationError = {
         [key: string]: unknown;
     };
 };
+
+/**
+ * Warehouse
+ */
+export type Warehouse = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Warehouse Type
+     */
+    warehouse_type: string;
+    /**
+     * Manager Id
+     */
+    manager_id: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Created At
+     */
+    created_at?: string;
+    /**
+     * Updated At
+     */
+    updated_at?: string;
+};
+
+/**
+ * WarehouseInput
+ */
+export type WarehouseInput = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Warehouse Type
+     */
+    warehouse_type?: 'raw' | 'finished' | 'general';
+    /**
+     * Manager Id
+     */
+    manager_id: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Notes
+     */
+    notes?: string;
+};
+
+export type inventoryWarehousesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/inventory/warehouses';
+};
+
+export type inventoryWarehousesResponses = {
+    /**
+     * Response Inventory-Warehouses
+     *
+     * Successful Response
+     */
+    200: Array<Warehouse>;
+};
+
+export type inventoryWarehousesResponse = inventoryWarehousesResponses[keyof inventoryWarehousesResponses];
+
+export type inventoryCreateWarehouseData = {
+    body: WarehouseInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/inventory/warehouses';
+};
+
+export type inventoryCreateWarehouseErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventoryCreateWarehouseError = inventoryCreateWarehouseErrors[keyof inventoryCreateWarehouseErrors];
+
+export type inventoryCreateWarehouseResponses = {
+    /**
+     * Successful Response
+     */
+    200: Warehouse;
+};
+
+export type inventoryCreateWarehouseResponse = inventoryCreateWarehouseResponses[keyof inventoryCreateWarehouseResponses];
+
+export type inventoryManagersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/inventory/managers';
+};
+
+export type inventoryManagersResponses = {
+    /**
+     * Response Inventory-Managers
+     *
+     * Successful Response
+     */
+    200: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
+export type inventoryManagersResponse = inventoryManagersResponses[keyof inventoryManagersResponses];
+
+export type inventorySaveWarehouseData = {
+    body: WarehouseInput;
+    path: {
+        /**
+         * Warehouse Id
+         */
+        warehouse_id: string | null;
+    };
+    query?: never;
+    url: '/api/v1/inventory/warehouses/{warehouse_id}';
+};
+
+export type inventorySaveWarehouseErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventorySaveWarehouseError = inventorySaveWarehouseErrors[keyof inventorySaveWarehouseErrors];
+
+export type inventorySaveWarehouseResponses = {
+    /**
+     * Successful Response
+     */
+    200: Warehouse;
+};
+
+export type inventorySaveWarehouseResponse = inventorySaveWarehouseResponses[keyof inventorySaveWarehouseResponses];
+
+export type inventoryDocumentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/inventory/documents';
+};
+
+export type inventoryDocumentsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventoryDocumentsError = inventoryDocumentsErrors[keyof inventoryDocumentsErrors];
+
+export type inventoryDocumentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: StockPage;
+};
+
+export type inventoryDocumentsResponse = inventoryDocumentsResponses[keyof inventoryDocumentsResponses];
+
+export type inventoryCreateDocumentData = {
+    body: StockCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/inventory/documents';
+};
+
+export type inventoryCreateDocumentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventoryCreateDocumentError = inventoryCreateDocumentErrors[keyof inventoryCreateDocumentErrors];
+
+export type inventoryCreateDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    200: StockView;
+};
+
+export type inventoryCreateDocumentResponse = inventoryCreateDocumentResponses[keyof inventoryCreateDocumentResponses];
+
+export type inventoryDocumentData = {
+    body?: never;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/api/v1/inventory/documents/{document_id}';
+};
+
+export type inventoryDocumentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventoryDocumentError = inventoryDocumentErrors[keyof inventoryDocumentErrors];
+
+export type inventoryDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    200: StockView;
+};
+
+export type inventoryDocumentResponse = inventoryDocumentResponses[keyof inventoryDocumentResponses];
+
+export type inventoryUpdateDocumentData = {
+    body: StockUpdate;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/api/v1/inventory/documents/{document_id}';
+};
+
+export type inventoryUpdateDocumentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventoryUpdateDocumentError = inventoryUpdateDocumentErrors[keyof inventoryUpdateDocumentErrors];
+
+export type inventoryUpdateDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    200: StockView;
+};
+
+export type inventoryUpdateDocumentResponse = inventoryUpdateDocumentResponses[keyof inventoryUpdateDocumentResponses];
+
+export type inventoryConfirmData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/api/v1/inventory/documents/{document_id}/confirm';
+};
+
+export type inventoryConfirmErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventoryConfirmError = inventoryConfirmErrors[keyof inventoryConfirmErrors];
+
+export type inventoryConfirmResponses = {
+    /**
+     * Successful Response
+     */
+    200: StockView;
+};
+
+export type inventoryConfirmResponse = inventoryConfirmResponses[keyof inventoryConfirmResponses];
+
+export type inventoryReverseData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/api/v1/inventory/documents/{document_id}/reverse';
+};
+
+export type inventoryReverseErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventoryReverseError = inventoryReverseErrors[keyof inventoryReverseErrors];
+
+export type inventoryReverseResponses = {
+    /**
+     * Successful Response
+     */
+    200: StockView;
+};
+
+export type inventoryReverseResponse = inventoryReverseResponses[keyof inventoryReverseResponses];
+
+export type inventoryBalancesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Warehouse Id
+         */
+        warehouse_id?: string | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/inventory/balances';
+};
+
+export type inventoryBalancesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventoryBalancesError = inventoryBalancesErrors[keyof inventoryBalancesErrors];
+
+export type inventoryBalancesResponses = {
+    /**
+     * Successful Response
+     */
+    200: BalancePage;
+};
+
+export type inventoryBalancesResponse = inventoryBalancesResponses[keyof inventoryBalancesResponses];
+
+export type inventoryLedgerData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Warehouse Id
+         */
+        warehouse_id?: string | null;
+        /**
+         * Item Id
+         */
+        item_id?: string | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/inventory/ledger';
+};
+
+export type inventoryLedgerErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type inventoryLedgerError = inventoryLedgerErrors[keyof inventoryLedgerErrors];
+
+export type inventoryLedgerResponses = {
+    /**
+     * Successful Response
+     */
+    200: LedgerPage;
+};
+
+export type inventoryLedgerResponse = inventoryLedgerResponses[keyof inventoryLedgerResponses];
+
+export type inventoryReconcileData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/inventory/reconcile';
+};
+
+export type inventoryReconcileResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReconcileResult;
+};
+
+export type inventoryReconcileResponse = inventoryReconcileResponses[keyof inventoryReconcileResponses];
 
 export type catalogDictionariesData = {
     body?: never;
@@ -2239,7 +3063,7 @@ export type businessFilesListFilesData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document';
         /**
          * Object Id
          */
@@ -2275,7 +3099,7 @@ export type businessFilesUploadData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document';
         /**
          * Object Id
          */

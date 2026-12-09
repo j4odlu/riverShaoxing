@@ -39,6 +39,28 @@ def save_item(
         or (data.is_active and (not category.is_active or not unit.is_active))
     ):
         raise HTTPException(422, "分类或单位不存在或已停用")
+    if obj:
+        from app.modules.inventory.models import StockBalance, StockLedger
+        from app.modules.sales.models import SalesOrderLine
+
+        if data.unit_id != obj.unit_id and (
+            session.exec(
+                select(StockLedger).where(col(StockLedger.item_id) == obj.id)
+            ).first()
+            or session.exec(
+                select(SalesOrderLine).where(col(SalesOrderLine.item_id) == obj.id)
+            ).first()
+        ):
+            raise HTTPException(409, "物品已有交易或库存流水，不能改变基础单位")
+        if (
+            not data.is_stocked
+            and session.exec(
+                select(StockBalance).where(
+                    col(StockBalance.item_id) == obj.id, col(StockBalance.quantity) != 0
+                )
+            ).first()
+        ):
+            raise HTTPException(409, "物品仍有库存，不能关闭库存管理")
     before = obj.model_dump(mode="json") if obj else {}
     values = data.model_dump(exclude={"version"})
     values["code"] = data.code.upper()

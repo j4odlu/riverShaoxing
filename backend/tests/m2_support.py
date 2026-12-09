@@ -13,6 +13,8 @@ from app.modules.sales.models import (
 
 
 def clear_m2(session: Session) -> None:
+    from tests.m3_support import clear_m3
+    clear_m3(session)
     for attachment in session.exec(select(BusinessAttachment)).all():
         (
             Path(__file__).resolve().parents[2]

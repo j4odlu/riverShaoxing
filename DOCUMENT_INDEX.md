@@ -19,3 +19,5 @@
 - [M2规则与测试假设](docs/business/m2-rules.md)：统一物品、订单、金额、状态、范围与边界。
 - [M2本地升级与操作](docs/deployment/m2-local.md)。
 - [M2实际测试](docs/testing/m2-results.md)、[20项验收](docs/testing/m2-acceptance.md)、[独立审查](docs/testing/m2-review.md)。
+
+- [M3分切片实际证据](docs/testing/m3-results.md)。

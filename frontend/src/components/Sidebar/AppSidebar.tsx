@@ -58,6 +58,13 @@ export function AppSidebar() {
       disabled: !can(context, "tasks.read"),
       unavailable: false,
     },
+    {
+      icon: Users,
+      title: "库存台账",
+      path: "/inventory",
+      disabled: !can(context, "inventory.read"),
+      unavailable: false,
+    },
     ...[
       "发货物流",
       "技术服务",

@@ -1,3 +1,4 @@
+from app.modules.inventory import models as inventory_models  # noqa: F401
 import os
 from logging.config import fileConfig
 

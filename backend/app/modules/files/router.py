@@ -27,7 +27,17 @@ def authorize(
     object_id: uuid.UUID,
     write: bool = False,
 ) -> None:
-    if kind == "catalog_item":
+    if kind == "stock_document":
+        from app.modules.inventory.models import StockDocument
+        from app.modules.inventory.policy import warehouse_access
+        from app.modules.inventory.service import stock_permission
+        obj = session.exec(select(StockDocument).where(col(StockDocument.id) == object_id).with_for_update()).first()
+        if not obj:
+            raise HTTPException(404, "库存单据不存在")
+        warehouse_access(session, user, obj.warehouse_id, stock_permission(obj.kind) if write else "inventory.read")
+        if write and obj.status != "draft":
+            raise HTTPException(409, "仅草稿库存单据可追加附件")
+    elif kind == "catalog_item":
         require(session, user, "catalog.manage" if write else "catalog.read")
         if not session.get(CatalogItem, object_id):
             raise HTTPException(404, "物品不存在")
@@ -48,7 +58,7 @@ def authorize(
 
 @router.get("/{kind}/{object_id}", response_model=list[BusinessAttachment])
 def list_files(
-    kind: Literal["catalog_item", "sales_order"],
+    kind: Literal["catalog_item", "sales_order", "stock_document"],
     object_id: uuid.UUID,
     session: SessionDep,
     user: CurrentUser,
@@ -66,7 +76,7 @@ def list_files(
 
 @router.post("/{kind}/{object_id}", response_model=BusinessAttachment)
 def upload(
-    kind: Literal["catalog_item", "sales_order"],
+    kind: Literal["catalog_item", "sales_order", "stock_document"],
     object_id: uuid.UUID,
     file: UploadFile,
     session: SessionDep,

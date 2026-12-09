@@ -61,6 +61,11 @@ export function Workbench({ home = false }: { home?: boolean }) {
         </>
       )}
       <OrderWorkbench />
+      {can(data, "inventory.read") && (
+        <Link className="underline block" to="/inventory">
+          仓库与库存业务
+        </Link>
+      )}
       {can(data, "tasks.read") && (
         <div className="flex flex-wrap gap-4">
           <Link className="underline" to="/production-tasks">
