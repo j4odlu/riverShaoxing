@@ -38,3 +38,5 @@
 - [M6用户原文](docs/requirements/m6-directive.md)、[M6临时规则](docs/business/m6-rules.md)、[M6实际测试](docs/testing/m6-results.md)。
 
 - [M6独立审查](docs/testing/m6-review.md)。
+
+- [M6三年历史实际证据](docs/testing/m6-history.md)。

@@ -409,3 +409,62 @@ def test_workbench_production_stock_uses_authorized_processing_entry(
     )
     assert response.status_code == 200, response.text
     assert all(r["id"] != doc["id"] for r in response.json()["data"])
+
+
+def test_repeated_demo_seed_cannot_widen_shared_or_unrelated_roles(client, matters, db):
+    from app.demo_m6 import seed_m6
+    from app.modules.organization.models import Role
+    from tests.test_m5_1 import create as create_service
+    from tests.test_m5_1 import submit
+
+    env = matters
+    shared = Role(
+        name="测试独立角色不可被seed扩权",
+        permissions=["customers.read"],
+        customer_scope="own",
+    )
+    db.add(shared)
+    db.flush()
+    for key in ("tech_a", "sales_a"):
+        db.add(
+            EmployeeRole(
+                employee_id=uuid.UUID(env[0][key]["employee_id"]), role_id=shared.id
+            )
+        )
+    sales_role = db.exec(select(Role).where(col(Role.name) == "测试-销售人员")).one()
+    db.add(
+        EmployeeRole(
+            employee_id=uuid.UUID(env[0]["tech_a"]["employee_id"]),
+            role_id=sales_role.id,
+        )
+    )
+    db.commit()
+    seed_m6(db)
+    seed_m6(db)
+    db.refresh(shared)
+    assert shared.permissions == ["customers.read"]
+    for key in ("sales_a", "sales_b", "warehouse", "admin_staff", "publicity", "hr"):
+        response = client.get(API + "/enterprise/context", headers=env[1][key])
+        assert response.status_code == 200, response.text
+        assert not (
+            {
+                "services.create",
+                "services.update",
+                "services.submit",
+                "services.supplement",
+            }
+            & set(response.json()["permissions"])
+        )
+    _, obj = create_service(client, env)
+    assert submit(client, env, obj).status_code == 200
+    response = client.post(
+        f"{API}/service-records/{obj['id']}/supplements/add",
+        headers=env[1]["sales_a"],
+        json={
+            "request_id": str(uuid.uuid4()),
+            "reason": "禁止销售越权补充",
+            "content": "测试禁止权限",
+        },
+    )
+    # Use the real API's route, not an unmapped endpoint, to prove denial.
+    assert response.status_code == 403, response.text

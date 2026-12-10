@@ -179,52 +179,52 @@ export function Workbench({ home = false }: { home?: boolean }) {
         <div className="flex flex-wrap gap-4">
           {can(data, "customers.read") && (
             <Link className="underline" to="/customers">
-              客户管理
+              进入客户管理
             </Link>
           )}
           {can(data, "catalog.read") && (
             <Link className="underline" to="/catalog">
-              产品及物料
+              进入产品及物料
             </Link>
           )}
           {can(data, "orders.read") && (
             <Link className="underline" to="/orders">
-              销售订单
+              进入销售订单
             </Link>
           )}
           {can(data, "production.read") && (
             <Link className="underline" to="/production">
-              生产工单与领退料
+              进入生产工单与领退料
             </Link>
           )}
           {can(data, "inventory.read") && (
             <Link className="underline" to="/inventory">
-              仓库与库存业务
+              进入仓库与库存业务
             </Link>
           )}
           {can(data, "shipments.read") && (
             <Link className="underline" to="/shipments">
-              发货与物流
+              进入发货与物流
             </Link>
           )}
           {can(data, "dispatch.read") && (
             <Link className="underline" to="/dispatch-tasks">
-              待发货与12小时提醒
+              进入待发货与12小时提醒
             </Link>
           )}
           {(can(data, "finance.read") || can(data, "expenses.read")) && (
             <Link className="underline" to="/finance">
-              业务财务与费用
+              进入业务财务与费用
             </Link>
           )}
           {can(data, "services.read") && (
             <Link className="underline" to="/services">
-              技术服务
+              进入技术服务
             </Link>
           )}
           {can(data, "feedback.read") && (
             <Link className="underline" to="/feedback" search={{ mine: true }}>
-              反馈与总经办处理
+              进入反馈与总经办处理
             </Link>
           )}
           {can(data, "lab.read") && (
@@ -233,22 +233,22 @@ export function Workbench({ home = false }: { home?: boolean }) {
               to="/laboratory"
               search={{ mine: true }}
             >
-              实验申请与报告
+              进入实验申请与报告
             </Link>
           )}
           {can(data, "matters.read") && (
             <Link className="underline" to="/matters" search={{ mine: true }}>
-              部门事项（暂定演示）
+              进入部门事项（暂定演示）
             </Link>
           )}
           {can(data, "people.read") && (
             <Link className="underline" to="/personnel">
-              基础人员（暂定演示）
+              进入基础人员（暂定演示）
             </Link>
           )}
           {can(data, "organization.manage") && (
             <Link className="underline" to="/system">
-              组织账号与权限
+              进入组织账号与权限
             </Link>
           )}
         </div>

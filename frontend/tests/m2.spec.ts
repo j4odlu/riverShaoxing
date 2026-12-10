@@ -183,7 +183,16 @@ test("销售确认多产品订单、生产仓库接收并回传销售", async ({
   await page.getByRole("link", { name: "查看客户档案", exact: true }).click()
   await expect(page.getByRole("link", { name: new RegExp(code) })).toBeVisible()
   await page.goto("/workbench")
-  await expect(page.getByRole("link", { name: new RegExp(code) })).toBeVisible()
+  await page.getByRole("button", { name: "最近业务", exact: true }).click()
+  await page.getByLabel("搜索工作台编号或标题", { exact: true }).fill(code)
+  const workbenchOrder = page
+    .getByTestId("business-entry")
+    .filter({ hasText: code })
+  await expect(workbenchOrder).toBeVisible()
+  await workbenchOrder.click()
+  await expect(page).toHaveURL(url)
+  await expect(page.getByText(/生产任务：已接收/)).toBeVisible()
+  await expect(page.getByText(/仓库备货任务：已接收/)).toBeVisible()
 })
 
 test("草稿编辑、确认后取消及关联任务关闭", async ({ page }) => {

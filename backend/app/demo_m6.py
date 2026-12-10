@@ -72,6 +72,10 @@ def seed_m6(session: Session) -> dict[str, Any]:
                 role = Role(name=name, permissions=permissions, customer_scope=scope)
                 session.add(role)
                 session.flush()
+            # This explicit local fixture owns these named test roles. Repair an
+            # earlier seed that widened a shared role; never touch arbitrary roles.
+            role.permissions, role.customer_scope = permissions, scope
+            session.add(role)
             if not session.get(EmployeeRole, (eid, role.id)):
                 session.add(EmployeeRole(employee_id=eid, role_id=role.id))
     for kind, key in (

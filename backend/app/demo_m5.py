@@ -32,20 +32,24 @@ def seed_m5(session: Session) -> dict[str, Any]:
         "office": ["services.read"],
     }.items():
         employee_id = uuid.UUID(accounts[key]["employee_id"])
-        for role in session.exec(
+        for service_role in session.exec(
             select(Role)
             .join(EmployeeRole, col(EmployeeRole.role_id) == col(Role.id))
             .where(col(EmployeeRole.employee_id) == employee_id)
         ).all():
-            if role.name in (
-                "测试-技术服务",
-                "测试-技术服务人员",
-                "测试-销售人员",
-                "测试-销售经理",
-                "测试-总经办",
-            ) or key.startswith("tech_"):
-                role.permissions = sorted(set(role.permissions) | set(permissions))
-                session.add(role)
+            # Never widen other roles merely because a technician holds them.
+            expected_names = (
+                {"测试-技术服务", "测试-技术服务人员"}
+                if key.startswith("tech_")
+                else {"测试-销售人员"}
+                if key.startswith("sales_")
+                else {"测试-销售经理"}
+                if key == "manager"
+                else {"测试-总经办"}
+            )
+            if service_role.name in expected_names:
+                service_role.permissions = sorted(set(service_role.permissions) | set(permissions))
+                session.add(service_role)
     # Specific demo roles; shared M1 "no customer access" role is never widened.
     from app.modules.feedback.models import ServiceRouting
     from app.modules.organization.models import Employee

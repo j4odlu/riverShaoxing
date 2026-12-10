@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Sequence
 from datetime import date, datetime
 from typing import Any, Literal
 
@@ -13,7 +14,7 @@ from app.modules.catalog.models import CatalogItem
 from app.modules.customers.models import Customer
 from app.modules.feedback.models import BusinessFeedback, ServiceRouting
 from app.modules.feedback.policy import feedback_filter
-from app.modules.feedback.router import PersonOption, department_name, person_name
+from app.modules.feedback.router import PersonOption, person_name
 from app.modules.files.models import BusinessAttachment
 from app.modules.laboratory import reports, service
 from app.modules.laboratory.models import (
@@ -36,8 +37,9 @@ from app.modules.laboratory.policy import (
     report_access,
     report_filter,
 )
-from app.modules.organization.models import Employee
+from app.modules.organization.models import Department, Employee
 from app.modules.organization.policy import employee_for, require, roles_for
+from app.modules.organization.read_context import read_context
 from app.modules.sales.models import FulfillmentTask
 from app.modules.service_records.models import ServiceRecord
 from app.modules.service_records.policy import customer_scope, service_filter
@@ -156,97 +158,193 @@ def execution_view(session: SessionDep, obj: LabExecution) -> ExecutionView:
     )
 
 
-def report_view(session: SessionDep, obj: LabReport) -> ReportView:
-    def account_name(user_id: uuid.UUID | None) -> str:
-        if not user_id:
-            return ""
-        person = session.exec(
-            select(Employee).where(col(Employee.user_id) == user_id)
-        ).first()
-        return person.name if person else "历史账号"
-
-    count = session.exec(
-        select(func.count())
-        .select_from(BusinessAttachment)
-        .where(
-            col(BusinessAttachment.object_type) == "lab_report",
-            col(BusinessAttachment.object_id) == obj.id,
-        )
-    ).one()
-    return ReportView(
-        **obj.model_dump(
-            exclude={
-                "request_id",
-                "request_hash",
-                "created_by",
-                "confirmed_by",
-                "published_by",
-            }
-        ),
-        compiler_name=person_name(session, obj.compiler_id),
-        confirmed_name=account_name(obj.confirmed_by),
-        published_name=account_name(obj.published_by),
-        file_count=count,
-    )
-
-
-def view(session: SessionDep, user: CurrentUser, obj: LabRequest) -> LabView:
-    is_internal = bool(
-        session.exec(
-            select(LabRequest).where(
-                col(LabRequest.id) == obj.id, internal_filter(session, user)
+def report_views(session: SessionDep, rows: Sequence[LabReport]) -> list[ReportView]:
+    if not rows:
+        return []
+    employees = session.exec(
+        select(Employee).where(
+            or_(
+                col(Employee.id).in_({r.compiler_id for r in rows}),
+                col(Employee.user_id).in_(
+                    {i for r in rows for i in (r.confirmed_by, r.published_by) if i}
+                ),
             )
-        ).first()
-    )
-    customer = session.get(Customer, obj.customer_id)
-    assert customer
-    task = session.exec(
-        select(FulfillmentTask).where(
-            col(FulfillmentTask.kind) == "laboratory",
-            col(FulfillmentTask.source_id) == obj.id,
         )
-    ).first()
+    ).all()
+    names = {e.id: e.name for e in employees}
+    accounts = {e.user_id: e.name for e in employees}
+    counts = dict(
+        session.exec(
+            select(BusinessAttachment.object_id, func.count())
+            .where(
+                col(BusinessAttachment.object_type) == "lab_report",
+                col(BusinessAttachment.object_id).in_([r.id for r in rows]),
+            )
+            .group_by(col(BusinessAttachment.object_id))
+        ).all()
+    )
+    return [
+        ReportView(
+            **r.model_dump(
+                exclude={
+                    "request_id",
+                    "request_hash",
+                    "created_by",
+                    "confirmed_by",
+                    "published_by",
+                }
+            ),
+            compiler_name=names.get(r.compiler_id, "历史员工"),
+            confirmed_name=accounts.get(r.confirmed_by, "历史账号")
+            if r.confirmed_by
+            else "",
+            published_name=accounts.get(r.published_by, "历史账号")
+            if r.published_by
+            else "",
+            file_count=counts.get(r.id, 0),
+        )
+        for r in rows
+    ]
+
+
+def report_view(session: SessionDep, obj: LabReport) -> ReportView:
+    return report_views(session, [obj])[0]
+
+
+def views(
+    session: SessionDep, user: CurrentUser, rows: Sequence[LabRequest]
+) -> list[LabView]:
+    if not rows:
+        return []
+    ids = [r.id for r in rows]
+    with read_context(session):
+        internal_ids = set(
+            session.exec(
+                select(col(LabRequest.id)).where(
+                    col(LabRequest.id).in_(ids), internal_filter(session, user)
+                )
+            ).all()
+        )
+        report_rows = session.exec(
+            select(LabReport)
+            .where(col(LabReport.lab_id).in_(ids), report_filter(session, user))
+            .order_by(col(LabReport.version).desc())
+        ).all()
+    customers = {
+        c.id: c
+        for c in session.exec(
+            select(Customer).where(col(Customer.id).in_({r.customer_id for r in rows}))
+        ).all()
+    }
+    tasks = {
+        t.source_id: t
+        for t in session.exec(
+            select(FulfillmentTask).where(
+                col(FulfillmentTask.kind) == "laboratory",
+                col(FulfillmentTask.source_id).in_(ids),
+            )
+        ).all()
+    }
+    history = session.exec(
+        select(LabHistory)
+        .where(col(LabHistory.lab_id).in_(ids))
+        .order_by(col(LabHistory.sequence))
+    ).all()
     executions = (
         session.exec(
             select(LabExecution)
-            .where(col(LabExecution.lab_id) == obj.id)
+            .where(col(LabExecution.lab_id).in_(internal_ids))
             .order_by(col(LabExecution.created_at))
         ).all()
-        if is_internal
+        if internal_ids
         else []
     )
-    report_rows = session.exec(
-        select(LabReport)
-        .where(col(LabReport.lab_id) == obj.id, report_filter(session, user))
-        .order_by(col(LabReport.version).desc())
-    ).all()
-    return LabView(
-        **obj.model_dump(exclude={"request_id", "request_hash", "created_by"}),
-        applicant_name=person_name(session, obj.applicant_id),
-        sales_name=person_name(session, obj.sales_employee_id),
-        technical_name=person_name(session, obj.technical_employee_id),
-        current_sales_name=person_name(session, customer.sales_employee_id),
-        current_technical_name=person_name(session, customer.technical_employee_id),
-        department_name=department_name(session, obj.lab_department_id),
-        assignee_name=person_name(session, obj.assignee_id),
-        internal_access=is_internal,
-        task_id=task.id if task else None,
-        task_status=task.status if task else "",
-        history=[
+    employee_ids = {
+        i
+        for r in rows
+        for i in (
+            r.applicant_id,
+            r.sales_employee_id,
+            r.technical_employee_id,
+            r.assignee_id,
+        )
+        if i
+    }
+    employee_ids.update(
+        i
+        for c in customers.values()
+        for i in (c.sales_employee_id, c.technical_employee_id)
+    )
+    employee_ids.update(i for h in history for i in (h.actor_id, h.assignee_id) if i)
+    employee_ids.update(e.executor_id for e in executions)
+    names = {
+        e.id: e.name
+        for e in session.exec(
+            select(Employee).where(col(Employee.id).in_(employee_ids))
+        ).all()
+    }
+    departments = {
+        d.id: d.name
+        for d in session.exec(
+            select(Department).where(
+                col(Department.id).in_(
+                    {r.lab_department_id for r in rows if r.lab_department_id}
+                )
+            )
+        ).all()
+    }
+    histories: dict[uuid.UUID, list[LabHistoryView]] = {i: [] for i in ids}
+    execution_map: dict[uuid.UUID, list[ExecutionView]] = {i: [] for i in ids}
+    reports_map: dict[uuid.UUID, list[ReportView]] = {i: [] for i in ids}
+
+    def person(eid: uuid.UUID | None) -> str:
+        return names.get(eid, "历史员工") if eid else ""
+
+    for h in history:
+        histories[h.lab_id].append(
             LabHistoryView(
                 **h.model_dump(),
-                actor_name=person_name(session, h.actor_id),
-                assignee_name=person_name(session, h.assignee_id),
+                actor_name=person(h.actor_id),
+                assignee_name=person(h.assignee_id),
             )
-            for h in session.exec(
-                select(LabHistory)
-                .where(col(LabHistory.lab_id) == obj.id)
-                .order_by(col(LabHistory.sequence))
-            ).all()
-        ],
-        executions=[execution_view(session, e) for e in executions],
-        reports=[report_view(session, r) for r in report_rows],
-    )
+        )
+    for e in executions:
+        execution_map[e.lab_id].append(
+            ExecutionView(
+                **e.model_dump(exclude={"request_id", "request_hash", "created_by"}),
+                executor_name=person(e.executor_id),
+            )
+        )
+    for r in report_views(session, report_rows):
+        reports_map[r.lab_id].append(r)
+    result = []
+    for obj in rows:
+        customer, task = customers[obj.customer_id], tasks.get(obj.id)
+        result.append(
+            LabView(
+                **obj.model_dump(exclude={"request_id", "request_hash", "created_by"}),
+                applicant_name=person(obj.applicant_id),
+                sales_name=person(obj.sales_employee_id),
+                technical_name=person(obj.technical_employee_id),
+                current_sales_name=person(customer.sales_employee_id),
+                current_technical_name=person(customer.technical_employee_id),
+                department_name=departments.get(obj.lab_department_id, "")
+                if obj.lab_department_id
+                else "",
+                assignee_name=person(obj.assignee_id),
+                internal_access=obj.id in internal_ids,
+                task_id=task.id if task else None,
+                task_status=task.status if task else "",
+                history=histories[obj.id],
+                executions=execution_map[obj.id],
+                reports=reports_map[obj.id],
+            )
+        )
+    return result
+
+
+def view(session: SessionDep, user: CurrentUser, obj: LabRequest) -> LabView:
+    return views(session, user, [obj])[0]
 
 
 @router.get("/options", response_model=LabOptions)
@@ -369,34 +467,35 @@ def report_records(
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> ReportPage:
-    require(session, user, "lab.read")
-    clauses = [report_filter(session, user)]
-    if lab_id:
-        clauses.append(col(LabReport.lab_id) == lab_id)
-    if customer_id:
-        clauses.append(
-            col(LabReport.lab_id).in_(
-                select(col(LabRequest.id)).where(
-                    col(LabRequest.customer_id) == customer_id
+    with read_context(session):
+        require(session, user, "lab.read")
+        clauses = [report_filter(session, user)]
+        if lab_id:
+            clauses.append(col(LabReport.lab_id) == lab_id)
+        if customer_id:
+            clauses.append(
+                col(LabReport.lab_id).in_(
+                    select(col(LabRequest.id)).where(
+                        col(LabRequest.customer_id) == customer_id
+                    )
                 )
             )
-        )
-    if search:
-        term = "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
-        clauses.append(
-            or_(col(LabReport.code).ilike(term), col(LabReport.name).ilike(term))
-        )
-    count = session.exec(
-        select(func.count()).select_from(LabReport).where(*clauses)
-    ).one()
-    rows = session.exec(
-        select(LabReport)
-        .where(*clauses)
-        .order_by(col(LabReport.created_at).desc())
-        .offset(offset)
-        .limit(limit)
-    ).all()
-    return ReportPage(data=[report_view(session, r) for r in rows], count=count)
+        if search:
+            term = "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
+            clauses.append(
+                or_(col(LabReport.code).ilike(term), col(LabReport.name).ilike(term))
+            )
+        count = session.exec(
+            select(func.count()).select_from(LabReport).where(*clauses)
+        ).one()
+        rows = session.exec(
+            select(LabReport)
+            .where(*clauses)
+            .order_by(col(LabReport.created_at).desc())
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        return ReportPage(data=report_views(session, rows), count=count)
 
 
 @router.get("/reports/{report_id}", response_model=ReportView)
@@ -442,47 +541,48 @@ def records(
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> LabPage:
-    require(session, user, "lab.read")
-    clauses = [lab_filter(session, user)]
-    if search:
-        term = "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
-        clauses.append(
-            or_(
-                col(LabRequest.code).ilike(term),
-                col(LabRequest.name).ilike(term),
-                col(LabRequest.customer_name).ilike(term),
+    with read_context(session):
+        require(session, user, "lab.read")
+        clauses = [lab_filter(session, user)]
+        if search:
+            term = "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
+            clauses.append(
+                or_(
+                    col(LabRequest.code).ilike(term),
+                    col(LabRequest.name).ilike(term),
+                    col(LabRequest.customer_name).ilike(term),
+                )
             )
-        )
-    for key, value in (
-        ("status", status),
-        ("customer_id", customer_id),
-        ("service_id", service_id),
-        ("feedback_id", feedback_id),
-    ):
-        if value:
-            clauses.append(getattr(LabRequest, key) == value)
-    if mine:
-        employee = employee_for(session, user)
-        if not employee:
-            raise HTTPException(403, "请关联员工")
-        clauses.append(
-            or_(
-                col(LabRequest.applicant_id) == employee.id,
-                col(LabRequest.assignee_id) == employee.id,
-                col(LabRequest.lab_department_id) == employee.department_id,
+        for key, value in (
+            ("status", status),
+            ("customer_id", customer_id),
+            ("service_id", service_id),
+            ("feedback_id", feedback_id),
+        ):
+            if value:
+                clauses.append(getattr(LabRequest, key) == value)
+        if mine:
+            employee = employee_for(session, user)
+            if not employee:
+                raise HTTPException(403, "请关联员工")
+            clauses.append(
+                or_(
+                    col(LabRequest.applicant_id) == employee.id,
+                    col(LabRequest.assignee_id) == employee.id,
+                    col(LabRequest.lab_department_id) == employee.department_id,
+                )
             )
-        )
-    count = session.exec(
-        select(func.count()).select_from(LabRequest).where(*clauses)
-    ).one()
-    rows = session.exec(
-        select(LabRequest)
-        .where(*clauses)
-        .order_by(col(LabRequest.created_at).desc())
-        .offset(offset)
-        .limit(limit)
-    ).all()
-    return LabPage(data=[view(session, user, r) for r in rows], count=count)
+        count = session.exec(
+            select(func.count()).select_from(LabRequest).where(*clauses)
+        ).one()
+        rows = session.exec(
+            select(LabRequest)
+            .where(*clauses)
+            .order_by(col(LabRequest.created_at).desc())
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        return LabPage(data=views(session, user, rows), count=count)
 
 
 @router.post("/", response_model=LabView)

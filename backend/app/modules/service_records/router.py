@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Sequence
 from datetime import date, datetime
 from typing import Literal
 
@@ -13,6 +14,7 @@ from app.modules.catalog.models import CatalogItem
 from app.modules.customers.models import Customer
 from app.modules.organization.models import Employee
 from app.modules.organization.policy import require
+from app.modules.organization.read_context import read_context
 from app.modules.sales.models import OrderAction, SalesOrder
 from app.modules.service_records import service
 from app.modules.service_records.models import (
@@ -108,43 +110,91 @@ def name(session: SessionDep, employee_id: uuid.UUID) -> str:
     return employee.name if employee else "历史员工"
 
 
-def service_view(session: SessionDep, obj: ServiceRecord) -> ServiceView:
-    customer = session.get(Customer, obj.customer_id)
-    assert customer
+def service_views(
+    session: SessionDep, rows: Sequence[ServiceRecord]
+) -> list[ServiceView]:
+    if not rows:
+        return []
+    ids = [r.id for r in rows]
+    customers = {
+        c.id: c
+        for c in session.exec(
+            select(Customer).where(col(Customer.id).in_({r.customer_id for r in rows}))
+        ).all()
+    }
     products = session.exec(
-        select(ServiceProduct).where(col(ServiceProduct.service_id) == obj.id)
+        select(ServiceProduct).where(col(ServiceProduct.service_id).in_(ids))
     ).all()
     supplements = session.exec(
         select(ServiceSupplement)
-        .where(col(ServiceSupplement.service_id) == obj.id)
+        .where(col(ServiceSupplement.service_id).in_(ids))
         .order_by(col(ServiceSupplement.created_at))
     ).all()
-    return ServiceView(
-        **obj.model_dump(exclude={"request_id", "request_hash", "created_by"}),
-        sales_name=name(session, obj.sales_employee_id),
-        technical_name=name(session, obj.technical_employee_id),
-        responsible_technical_name=name(session, obj.responsible_technical_id),
-        current_sales_id=customer.sales_employee_id,
-        current_sales_name=name(session, customer.sales_employee_id),
-        current_technical_id=customer.technical_employee_id,
-        current_technical_name=name(session, customer.technical_employee_id),
-        products=[
+    employee_ids = {
+        i
+        for r in rows
+        for i in (
+            r.sales_employee_id,
+            r.technical_employee_id,
+            r.responsible_technical_id,
+        )
+    }
+    employee_ids.update(
+        i
+        for c in customers.values()
+        for i in (c.sales_employee_id, c.technical_employee_id)
+    )
+    employee_ids.update(s.author_id for s in supplements)
+    names = {
+        e.id: e.name
+        for e in session.exec(
+            select(Employee).where(col(Employee.id).in_(employee_ids))
+        ).all()
+    }
+    product_map: dict[uuid.UUID, list[ProductView]] = {i: [] for i in ids}
+    supplement_map: dict[uuid.UUID, list[SupplementView]] = {i: [] for i in ids}
+    for p in products:
+        product_map[p.service_id].append(
             ProductView(
                 id=p.item_id, code=p.code, name=p.name, specification=p.specification
             )
-            for p in products
-        ],
-        supplements=[
+        )
+    for s in supplements:
+        supplement_map[s.service_id].append(
             SupplementView(
                 id=s.id,
                 reason=s.reason,
                 content=s.content,
                 created_at=s.created_at,
-                author_name=name(session, s.author_id),
+                author_name=names.get(s.author_id, "历史员工"),
             )
-            for s in supplements
-        ],
-    )
+        )
+    result = []
+    for obj in rows:
+        customer = customers[obj.customer_id]
+        result.append(
+            ServiceView(
+                **obj.model_dump(exclude={"request_id", "request_hash", "created_by"}),
+                sales_name=names.get(obj.sales_employee_id, "历史员工"),
+                technical_name=names.get(obj.technical_employee_id, "历史员工"),
+                responsible_technical_name=names.get(
+                    obj.responsible_technical_id, "历史员工"
+                ),
+                current_sales_id=customer.sales_employee_id,
+                current_sales_name=names.get(customer.sales_employee_id, "历史员工"),
+                current_technical_id=customer.technical_employee_id,
+                current_technical_name=names.get(
+                    customer.technical_employee_id, "历史员工"
+                ),
+                products=product_map[obj.id],
+                supplements=supplement_map[obj.id],
+            )
+        )
+    return result
+
+
+def service_view(session: SessionDep, obj: ServiceRecord) -> ServiceView:
+    return service_views(session, [obj])[0]
 
 
 @router.get("/options", response_model=ServiceOptions)
@@ -204,34 +254,35 @@ def records(
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> ServicePage:
-    require(session, user, "services.read")
-    clauses = [service_filter(session, user)]
-    if search:
-        clauses.append(
-            or_(
-                col(ServiceRecord.code).ilike(
-                    "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
-                ),
-                col(ServiceRecord.customer_name).ilike(
-                    "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
-                ),
+    with read_context(session):
+        require(session, user, "services.read")
+        clauses = [service_filter(session, user)]
+        if search:
+            clauses.append(
+                or_(
+                    col(ServiceRecord.code).ilike(
+                        "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
+                    ),
+                    col(ServiceRecord.customer_name).ilike(
+                        "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
+                    ),
+                )
             )
-        )
-    if customer_id:
-        clauses.append(col(ServiceRecord.customer_id) == customer_id)
-    if order_id:
-        clauses.append(col(ServiceRecord.order_id) == order_id)
-    count = session.exec(
-        select(func.count()).select_from(ServiceRecord).where(*clauses)
-    ).one()
-    rows = session.exec(
-        select(ServiceRecord)
-        .where(*clauses)
-        .order_by(col(ServiceRecord.created_at).desc())
-        .offset(offset)
-        .limit(limit)
-    ).all()
-    return ServicePage(data=[service_view(session, r) for r in rows], count=count)
+        if customer_id:
+            clauses.append(col(ServiceRecord.customer_id) == customer_id)
+        if order_id:
+            clauses.append(col(ServiceRecord.order_id) == order_id)
+        count = session.exec(
+            select(func.count()).select_from(ServiceRecord).where(*clauses)
+        ).one()
+        rows = session.exec(
+            select(ServiceRecord)
+            .where(*clauses)
+            .order_by(col(ServiceRecord.created_at).desc())
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        return ServicePage(data=service_views(session, rows), count=count)
 
 
 @router.post("/", response_model=ServiceView)
