@@ -255,6 +255,7 @@ def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[Audit
             .where(service_audit_filter(session, user))
             .where(feedback_audit_filter(session, user))
             .where(lab_audit_filter(session, user))
+            .where(matter_audit_filter(session, user))
             .where(
                 or_(
                     col(AuditLog.object_type) != "sales_order",
@@ -385,6 +386,27 @@ def feedback_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
             col(AuditLog.object_id).in_(readable),
             or_(
                 col(AuditLog.action) != "feedback.save",
+                col(AuditLog.object_id).in_(editable),
+            ),
+        ),
+    )
+
+
+def matter_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
+    from sqlalchemy import and_, or_
+    from app.modules.matters.models import DepartmentMatter
+    from app.modules.matters.policy import matter_filter
+
+    readable = select(col(DepartmentMatter.id)).where(matter_filter(session, user))
+    editable = select(col(DepartmentMatter.id)).where(
+        matter_filter(session, user, "matters.update")
+    )
+    return or_(
+        col(AuditLog.object_type) != "matter",
+        and_(
+            col(AuditLog.object_id).in_(readable),
+            or_(
+                col(AuditLog.action) != "matter.save",
                 col(AuditLog.object_id).in_(editable),
             ),
         ),

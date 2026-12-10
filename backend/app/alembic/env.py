@@ -3,6 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from app.modules.matters import models as matters_models  # noqa: F401
 from app.modules.laboratory import models as laboratory_models  # noqa: F401
 from app.modules.feedback import models as feedback_models  # noqa: F401
 from app.modules.finance import models as finance_models  # noqa: F401

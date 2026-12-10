@@ -34,3 +34,7 @@
 - [M5用户指令](docs/requirements/m5-directive.md)、[业务规则与待确认](docs/business/m5-rules.md)、[分切片结果](docs/testing/m5-results.md)、[独立审查](docs/testing/m5-review.md)、[本地操作](docs/deployment/m5-local.md)。
 
 - [M5 40项验收映射](docs/testing/m5-acceptance.md)：技术服务/总经办反馈/实验与报告的真实证据、客户验收和未执行边界。
+
+- [M6用户原文](docs/requirements/m6-directive.md)、[M6临时规则](docs/business/m6-rules.md)、[M6实际测试](docs/testing/m6-results.md)。
+
+- [M6独立审查](docs/testing/m6-review.md)。

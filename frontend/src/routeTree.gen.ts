@@ -25,6 +25,7 @@ import { Route as LayoutFinanceRouteImport } from './routes/_layout/finance'
 import { Route as LayoutInventoryRouteImport } from './routes/_layout/inventory'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutLaboratoryRouteImport } from './routes/_layout/laboratory'
+import { Route as LayoutMattersRouteImport } from './routes/_layout/matters'
 import { Route as LayoutOrdersRouteImport } from './routes/_layout/orders'
 import { Route as LayoutProductionRouteImport } from './routes/_layout/production'
 import { Route as LayoutProductionTasksRouteImport } from './routes/_layout/production-tasks'
@@ -114,6 +115,11 @@ const LayoutLaboratoryRoute = LayoutLaboratoryRouteImport.update({
   path: '/laboratory',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutMattersRoute = LayoutMattersRouteImport.update({
+  id: '/matters',
+  path: '/matters',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutOrdersRoute = LayoutOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof LayoutInventoryRoute
   '/items': typeof LayoutItemsRoute
   '/laboratory': typeof LayoutLaboratoryRoute
+  '/matters': typeof LayoutMattersRoute
   '/orders': typeof LayoutOrdersRoute
   '/production': typeof LayoutProductionRoute
   '/production-tasks': typeof LayoutProductionTasksRoute
@@ -201,6 +208,7 @@ export interface FileRoutesByTo {
   '/inventory': typeof LayoutInventoryRoute
   '/items': typeof LayoutItemsRoute
   '/laboratory': typeof LayoutLaboratoryRoute
+  '/matters': typeof LayoutMattersRoute
   '/orders': typeof LayoutOrdersRoute
   '/production': typeof LayoutProductionRoute
   '/production-tasks': typeof LayoutProductionTasksRoute
@@ -229,6 +237,7 @@ export interface FileRoutesById {
   '/_layout/inventory': typeof LayoutInventoryRoute
   '/_layout/items': typeof LayoutItemsRoute
   '/_layout/laboratory': typeof LayoutLaboratoryRoute
+  '/_layout/matters': typeof LayoutMattersRoute
   '/_layout/orders': typeof LayoutOrdersRoute
   '/_layout/production': typeof LayoutProductionRoute
   '/_layout/production-tasks': typeof LayoutProductionTasksRoute
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/items'
     | '/laboratory'
+    | '/matters'
     | '/orders'
     | '/production'
     | '/production-tasks'
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/items'
     | '/laboratory'
+    | '/matters'
     | '/orders'
     | '/production'
     | '/production-tasks'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/_layout/inventory'
     | '/_layout/items'
     | '/_layout/laboratory'
+    | '/_layout/matters'
     | '/_layout/orders'
     | '/_layout/production'
     | '/_layout/production-tasks'
@@ -444,6 +456,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutLaboratoryRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/matters': {
+      id: '/_layout/matters'
+      path: '/matters'
+      fullPath: '/matters'
+      preLoaderRoute: typeof LayoutMattersRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/orders': {
       id: '/_layout/orders'
       path: '/orders'
@@ -521,6 +540,7 @@ interface LayoutRouteChildren {
   LayoutInventoryRoute: typeof LayoutInventoryRoute
   LayoutItemsRoute: typeof LayoutItemsRoute
   LayoutLaboratoryRoute: typeof LayoutLaboratoryRoute
+  LayoutMattersRoute: typeof LayoutMattersRoute
   LayoutOrdersRoute: typeof LayoutOrdersRoute
   LayoutProductionRoute: typeof LayoutProductionRoute
   LayoutProductionTasksRoute: typeof LayoutProductionTasksRoute
@@ -544,6 +564,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutInventoryRoute: LayoutInventoryRoute,
   LayoutItemsRoute: LayoutItemsRoute,
   LayoutLaboratoryRoute: LayoutLaboratoryRoute,
+  LayoutMattersRoute: LayoutMattersRoute,
   LayoutOrdersRoute: LayoutOrdersRoute,
   LayoutProductionRoute: LayoutProductionRoute,
   LayoutProductionTasksRoute: LayoutProductionTasksRoute,

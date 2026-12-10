@@ -19,6 +19,7 @@ import {
   useEnterprise,
 } from "@/lib/enterprise"
 import { AuditSummary } from "./AuditSummary"
+import { MatterRouting } from "./MatterRouting"
 import { ServiceRouting } from "./ServiceRouting"
 
 type Section =
@@ -37,6 +38,13 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "matters.read": "查看授权部门事项",
+  "matters.create": "提交本人事项草稿",
+  "matters.update": "编辑/取消本人草稿",
+  "matters.submit": "正式提交本人事项",
+  "matters.receive": "接收本部门事项",
+  "matters.assign": "改派部门事项",
+  "matters.work": "处理事项/结果回传",
   "lab.read": "查看实验申请及授权报告",
   "lab.create": "新建实验申请",
   "lab.update": "编辑草稿/退回申请",
@@ -231,6 +239,7 @@ export function SystemManagement() {
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold">系统管理</h1>
       <ServiceRouting />
+      <MatterRouting />
       <p className="text-sm text-muted-foreground">
         初始角色为测试演示配置，正式权限矩阵待客户确认。
       </p>

@@ -19,6 +19,7 @@ export function BusinessFiles({
     | "finance_business"
     | "expense"
     | "payment"
+    | "matter"
     | "lab_request"
     | "lab_execution"
     | "lab_report"

@@ -147,6 +147,21 @@ export function DispatchTasks() {
 }
 
 const noticeKinds: Record<string, string> = {
+  "matter.submit": "新事项已提交，等待部门接收",
+  "matter.receive": "事项已接收处理",
+  "matter.assign": "事项责任人员已调整",
+  "matter.complete": "事项处理已完成，结果已回传",
+  "service.submitted": "技术服务已提交",
+  "service.supplement": "技术服务有新的补充说明",
+  "feedback.submit": "客户问题反馈已提交",
+  "feedback.assign": "反馈处理任务已分派",
+  "feedback.resolve": "反馈处理结果已提交",
+  "feedback.close": "反馈已关闭",
+  "feedback.return": "反馈已退回继续处理",
+  "lab.submit": "实验申请已提交",
+  "lab.assign": "实验任务已分派",
+  "lab.return": "实验申请已退回补充",
+  "lab.report.published": "实验报告已确认发布",
   shipment_confirmed: "实际发货已确认",
   shipment_reversed: "发货已冲销",
   logistics_updated: "物流信息已更新",
@@ -186,6 +201,7 @@ export function NotificationInbox() {
           <p>
             {notice.source_code || notice.order_code} ·{" "}
             {noticeKinds[notice.kind] ||
+              noticeKinds[notice.kind.split(":")[0]] ||
               (notice.source_type === "service_record"
                 ? "技术服务情况更新"
                 : "业务状态更新")}
@@ -206,7 +222,9 @@ export function NotificationInbox() {
                     path: { notice_id: notice.id },
                   })
                 await qc.invalidateQueries({ queryKey: ["business-notices"] })
-                if (notice.source_type === "service_record")
+                if (notice.source_type === "matter")
+                  navigate({ to: "/matters", search: { id: notice.source_id } })
+                else if (notice.source_type === "service_record")
                   navigate({
                     to: "/services",
                     search: { id: notice.source_id },

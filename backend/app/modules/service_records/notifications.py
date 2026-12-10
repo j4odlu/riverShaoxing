@@ -12,6 +12,8 @@ from app.modules.feedback.models import BusinessFeedback
 from app.modules.feedback.policy import feedback_filter
 from app.modules.laboratory.models import LabReport, LabRequest
 from app.modules.laboratory.policy import lab_filter, report_filter
+from app.modules.matters.models import DepartmentMatter
+from app.modules.matters.policy import matter_filter
 from app.modules.organization.models import Employee
 from app.modules.service_records.models import ServiceRecord
 from app.modules.service_records.policy import service_filter
@@ -24,7 +26,12 @@ def notice_filter(session: Session, user: User) -> ColumnElement[bool]:
     feedback = select(col(BusinessFeedback.id)).where(feedback_filter(session, user))
     requests = select(col(LabRequest.id)).where(lab_filter(session, user))
     reports = select(col(LabReport.id)).where(report_filter(session, user))
+    matters = select(col(DepartmentMatter.id)).where(matter_filter(session, user))
     return or_(
+        and_(
+            col(InboxNotice.source_type) == "matter",
+            col(InboxNotice.source_id).in_(matters),
+        ),
         and_(
             col(InboxNotice.source_type) == "lab_request",
             col(InboxNotice.source_id).in_(requests),
@@ -51,7 +58,9 @@ def source_code(session: Session, notice: InboxNotice) -> str:
 
 def get_source(
     session: Session, kind: str, source_id: object
-) -> ServiceRecord | BusinessFeedback | LabRequest | LabReport | None:
+) -> (
+    ServiceRecord | BusinessFeedback | LabRequest | LabReport | DepartmentMatter | None
+):
     if kind == "service_record":
         return session.get(ServiceRecord, source_id)
     if kind == "feedback":
@@ -60,6 +69,8 @@ def get_source(
         return session.get(LabRequest, source_id)
     if kind == "lab_report":
         return session.get(LabReport, source_id)
+    if kind == "matter":
+        return session.get(DepartmentMatter, source_id)
     return None
 
 
@@ -67,7 +78,7 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
     counts = {"events": 0, "failed": 0}
     with Session(engine) as session:
         candidates = [
-            (event.id, customer.id)
+            (event.id, customer.id, "customer")
             for event, customer in session.exec(
                 select(ShippingEvent, Customer)
                 .outerjoin(
@@ -123,15 +134,33 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
                 .limit(100)
             ).all()
         ]
-    for event_id, customer_id in candidates:
+        candidates.extend(
+            (event.id, matter.id, "matter")
+            for event, matter in session.exec(
+                select(ShippingEvent, DepartmentMatter)
+                .join(
+                    DepartmentMatter,
+                    col(DepartmentMatter.id) == col(ShippingEvent.source_id),
+                )
+                .where(
+                    col(ShippingEvent.source_type) == "matter",
+                    col(ShippingEvent.state) != "processed",
+                )
+                .order_by(col(ShippingEvent.attempts), col(ShippingEvent.created_at))
+                .with_for_update(of=DepartmentMatter, skip_locked=True)
+                .limit(100)
+            ).all()
+        )
+    for event_id, root_id, root_kind in candidates:
+        root_model = DepartmentMatter if root_kind == "matter" else Customer
         try:
             with Session(engine) as session:
-                customer = session.exec(
-                    select(Customer)
-                    .where(col(Customer.id) == customer_id)
+                root = session.exec(
+                    select(root_model)
+                    .where(col(root_model.id) == root_id)
                     .with_for_update(skip_locked=True)
                 ).first()
-                if not customer:
+                if not root:
                     continue
                 event = session.exec(
                     select(ShippingEvent)
@@ -154,10 +183,20 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
                     continue
                 if isinstance(record, LabReport) and record.status != "published":
                     raise ValueError("report not published")
-                recipients = [
-                    customer.sales_employee_id,
-                    customer.technical_employee_id,
-                ]
+                recipients = []
+                if isinstance(root, Customer):
+                    recipients = [root.sales_employee_id, root.technical_employee_id]
+                elif isinstance(record, DepartmentMatter):
+                    recipients = [record.creator_id]
+                    if record.assignee_id:
+                        recipients.append(record.assignee_id)
+                    recipients.extend(
+                        session.exec(
+                            select(col(Employee.id)).where(
+                                col(Employee.department_id) == record.department_id
+                            )
+                        ).all()
+                    )
                 if isinstance(record, BusinessFeedback):
                     if record.assignee_id:
                         recipients.append(record.assignee_id)
@@ -208,6 +247,8 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
                         scope = feedback_filter(session, account)
                     elif isinstance(record, LabRequest):
                         scope = lab_filter(session, account)
+                    elif isinstance(record, DepartmentMatter):
+                        scope = matter_filter(session, account)
                     else:
                         scope = report_filter(session, account)
                     if session.exec(
@@ -243,12 +284,12 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
         except Exception:
             counts["failed"] += 1
             with Session(engine) as session:
-                customer = session.exec(
-                    select(Customer)
-                    .where(col(Customer.id) == customer_id)
+                root = session.exec(
+                    select(root_model)
+                    .where(col(root_model.id) == root_id)
                     .with_for_update(skip_locked=True)
                 ).first()
-                if not customer:
+                if not root:
                     continue
                 event = session.exec(
                     select(ShippingEvent)

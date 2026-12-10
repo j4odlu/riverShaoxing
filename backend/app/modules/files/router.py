@@ -28,7 +28,31 @@ def authorize(
     object_id: uuid.UUID,
     write: bool = False,
 ) -> None:
-    if kind in ("lab_request", "lab_execution", "lab_report"):
+    if kind == "matter":
+        from app.modules.matters.policy import matter_access, matter_filter
+        from app.modules.matters.models import DepartmentMatter
+
+        matter_obj = matter_access(session, user, object_id, lock=write)
+        if write:
+            writable = session.exec(
+                select(DepartmentMatter).where(
+                    col(DepartmentMatter.id) == object_id,
+                    matter_filter(
+                        session,
+                        user,
+                        "matters.update"
+                        if matter_obj.status == "draft"
+                        else "matters.work",
+                    ),
+                )
+            ).first()
+            if not writable or matter_obj.status not in (
+                "draft",
+                "received",
+                "processing",
+            ):
+                raise HTTPException(409, "仅草稿编制者或当前处理阶段授权人员可追加凭证")
+    elif kind in ("lab_request", "lab_execution", "lab_report"):
         from app.modules.customers.models import Customer
         from app.modules.laboratory.models import LabRequest
         from app.modules.laboratory.policy import (
@@ -303,6 +327,7 @@ def list_files(
         "finance_business",
         "expense",
         "payment",
+        "matter",
         "lab_request",
         "lab_execution",
         "lab_report",
@@ -337,6 +362,7 @@ def upload(
         "finance_business",
         "expense",
         "payment",
+        "matter",
         "lab_request",
         "lab_execution",
         "lab_report",

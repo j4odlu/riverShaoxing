@@ -23,14 +23,22 @@ def clear_m5(session: Session) -> None:
         LabReport,
         LabRequest,
     )
+    from app.modules.matters.models import (
+        DepartmentMatter,
+        MatterHistory,
+        MatterRouting,
+    )
     from app.modules.sales.models import FulfillmentTask
 
     session.exec(
         delete(FulfillmentTask).where(
-            col(FulfillmentTask.kind).in_(["feedback", "laboratory"])
+            col(FulfillmentTask.kind).in_(["feedback", "laboratory", "matter"])
         )
     )
     for model in (
+        MatterHistory,
+        DepartmentMatter,
+        MatterRouting,
         LabReport,
         LabExecution,
         LabHistory,

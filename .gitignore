@@ -16,3 +16,6 @@ frontend/playwright/.auth/
 frontend/playwright-report/
 frontend/test-results/
 .pytest_cache/
+
+# Python helper caches are local build artifacts.
+**/__pycache__/

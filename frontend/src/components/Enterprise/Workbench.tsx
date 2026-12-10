@@ -3,6 +3,7 @@ import { can, formatTime, useEnterprise } from "@/lib/enterprise"
 import { NotificationInbox } from "./DispatchTasks"
 import { RelatedFeedback } from "./Feedback"
 import { RelatedLaboratory } from "./Laboratory"
+import { MatterWorkbench } from "./Matters"
 import { OrderWorkbench } from "./Orders"
 
 export function Workbench({ home = false }: { home?: boolean }) {
@@ -64,6 +65,7 @@ export function Workbench({ home = false }: { home?: boolean }) {
         </>
       )}
       <NotificationInbox />
+      <MatterWorkbench />
       <OrderWorkbench />
       {can(data, "lab.read") && (
         <>

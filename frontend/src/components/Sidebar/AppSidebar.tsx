@@ -114,7 +114,14 @@ export function AppSidebar() {
       disabled: !can(context, "lab.read"),
       unavailable: false,
     },
-    ...["宣传管理", "人事管理", "行政管理", "数据报表"].map((title) => ({
+    {
+      icon: Users,
+      title: "部门协作（演示）",
+      path: "/matters",
+      disabled: !can(context, "matters.read"),
+      unavailable: false,
+    },
+    ...["人事管理", "数据报表"].map((title) => ({
       icon: Users,
       title,
       path: "",

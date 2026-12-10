@@ -1822,6 +1822,64 @@ export type HTTPValidationError = {
 };
 
 /**
+ * HistoryView
+ */
+export type HistoryView = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Matter Id
+     */
+    matter_id?: string;
+    /**
+     * Sequence
+     */
+    sequence?: number;
+    /**
+     * Action
+     */
+    action?: string;
+    /**
+     * From Status
+     */
+    from_status?: string;
+    /**
+     * To Status
+     */
+    to_status?: string;
+    /**
+     * Actor Id
+     */
+    actor_id?: string;
+    /**
+     * Assignee Id
+     */
+    assignee_id?: string | null;
+    /**
+     * Reason
+     */
+    reason?: string;
+    /**
+     * Content
+     */
+    content?: string;
+    /**
+     * Created At
+     */
+    created_at?: string;
+    /**
+     * Actor Name
+     */
+    actor_name: string;
+    /**
+     * Assignee Name
+     */
+    assignee_name: string;
+};
+
+/**
  * ItemCategory
  */
 export type ItemCategory = {
@@ -2371,6 +2429,232 @@ export type MaterialCreate = {
      * Lines
      */
     lines: Array<StockLineInput>;
+};
+
+/**
+ * MatterAction
+ */
+export type MatterAction = {
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Reason
+     */
+    reason?: string;
+    /**
+     * Content
+     */
+    content?: string;
+    /**
+     * Assignee Id
+     */
+    assignee_id?: string | null;
+};
+
+/**
+ * MatterCreate
+ */
+export type MatterCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Kind
+     */
+    kind?: 'administrative' | 'publicity' | 'supervision';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Requested Date
+     */
+    requested_date?: string | null;
+    /**
+     * Request Id
+     */
+    request_id: string;
+};
+
+/**
+ * MatterOptions
+ */
+export type MatterOptions = {
+    /**
+     * Routes
+     */
+    routes: Array<app__modules__matters__router__RoutingView>;
+    /**
+     * People
+     */
+    people: Array<PersonChoice>;
+};
+
+/**
+ * MatterPage
+ */
+export type MatterPage = {
+    /**
+     * Data
+     */
+    data: Array<MatterView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * MatterRoutingInput
+ */
+export type MatterRoutingInput = {
+    /**
+     * Kind
+     */
+    kind: 'administrative' | 'publicity' | 'supervision';
+    /**
+     * Department Id
+     */
+    department_id: string;
+};
+
+/**
+ * MatterUpdate
+ */
+export type MatterUpdate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Kind
+     */
+    kind?: 'administrative' | 'publicity' | 'supervision';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Requested Date
+     */
+    requested_date?: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * MatterView
+ */
+export type MatterView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Requested Date
+     */
+    requested_date: string | null;
+    /**
+     * Creator Id
+     */
+    creator_id: string;
+    /**
+     * Creator Name
+     */
+    creator_name: string;
+    /**
+     * Creator Department Id
+     */
+    creator_department_id: string;
+    /**
+     * Department Id
+     */
+    department_id: string | null;
+    /**
+     * Department Name
+     */
+    department_name: string;
+    /**
+     * Assignee Id
+     */
+    assignee_id: string | null;
+    /**
+     * Assignee Name
+     */
+    assignee_name: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Result
+     */
+    result: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Submitted At
+     */
+    submitted_at: string | null;
+    /**
+     * Completed At
+     */
+    completed_at: string | null;
+    /**
+     * Overdue
+     */
+    overdue: boolean;
+    /**
+     * Task Id
+     */
+    task_id: string | null;
+    /**
+     * Task Status
+     */
+    task_status: string;
+    /**
+     * History
+     */
+    history: Array<HistoryView>;
 };
 
 /**
@@ -2944,6 +3228,24 @@ export type PaymentView = {
 };
 
 /**
+ * PersonChoice
+ */
+export type PersonChoice = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+};
+
+/**
  * PersonOption
  */
 export type PersonOption = {
@@ -3456,22 +3758,11 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'lab.read' | 'lab.create' | 'lab.update' | 'lab.submit' | 'lab.cancel' | 'lab.receive' | 'lab.assign' | 'lab.work' | 'lab.report' | 'lab.confirm' | 'lab.publish' | 'feedback.read' | 'feedback.create' | 'feedback.update' | 'feedback.submit' | 'feedback.receive' | 'feedback.assign' | 'feedback.work' | 'feedback.close' | 'services.read' | 'services.create' | 'services.update' | 'services.submit' | 'services.supplement' | 'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
+    permissions?: Array<'matters.read' | 'matters.create' | 'matters.update' | 'matters.submit' | 'matters.receive' | 'matters.assign' | 'matters.work' | 'lab.read' | 'lab.create' | 'lab.update' | 'lab.submit' | 'lab.cancel' | 'lab.receive' | 'lab.assign' | 'lab.work' | 'lab.report' | 'lab.confirm' | 'lab.publish' | 'feedback.read' | 'feedback.create' | 'feedback.update' | 'feedback.submit' | 'feedback.receive' | 'feedback.assign' | 'feedback.work' | 'feedback.close' | 'services.read' | 'services.create' | 'services.update' | 'services.submit' | 'services.supplement' | 'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
     /**
      * Customer Scope
      */
     customer_scope?: 'own' | 'department' | 'granted' | 'all';
-};
-
-/**
- * RoutingView
- */
-export type RoutingView = {
-    routing: OrderRouting | null;
-    /**
-     * Departments
-     */
-    departments: Array<Department>;
 };
 
 /**
@@ -5053,6 +5344,17 @@ export type WorkView = {
 };
 
 /**
+ * RoutingView
+ */
+export type app__modules__catalog__router__RoutingView = {
+    routing: OrderRouting | null;
+    /**
+     * Departments
+     */
+    departments: Array<Department>;
+};
+
+/**
  * RoutingInput
  */
 export type app__modules__feedback__models__RoutingInput = {
@@ -5064,6 +5366,24 @@ export type app__modules__feedback__models__RoutingInput = {
      * Office Department Id
      */
     office_department_id: string;
+};
+
+/**
+ * RoutingView
+ */
+export type app__modules__matters__router__RoutingView = {
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Department Name
+     */
+    department_name: string;
 };
 
 /**
@@ -5864,7 +6184,7 @@ export type catalogRoutingResponses = {
     /**
      * Successful Response
      */
-    200: RoutingView;
+    200: app__modules__catalog__router__RoutingView;
 };
 
 export type catalogRoutingResponse = catalogRoutingResponses[keyof catalogRoutingResponses];
@@ -6394,7 +6714,7 @@ export type businessFilesListFilesData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'lab_request' | 'lab_execution' | 'lab_report' | 'feedback' | 'service_record' | 'service_supplement';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'matter' | 'lab_request' | 'lab_execution' | 'lab_report' | 'feedback' | 'service_record' | 'service_supplement';
         /**
          * Object Id
          */
@@ -6430,7 +6750,7 @@ export type businessFilesUploadData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'lab_request' | 'lab_execution' | 'lab_report' | 'feedback' | 'service_record' | 'service_supplement';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'matter' | 'lab_request' | 'lab_execution' | 'lab_report' | 'feedback' | 'service_record' | 'service_supplement';
         /**
          * Object Id
          */
@@ -9685,3 +10005,293 @@ export type laboratoryAuditResponses = {
 };
 
 export type laboratoryAuditResponse = laboratoryAuditResponses[keyof laboratoryAuditResponses];
+
+export type mattersRoutingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/matters/routing';
+};
+
+export type mattersRoutingResponses = {
+    /**
+     * Response Matters-Routing
+     *
+     * Successful Response
+     */
+    200: Array<app__modules__matters__router__RoutingView>;
+};
+
+export type mattersRoutingResponse = mattersRoutingResponses[keyof mattersRoutingResponses];
+
+export type mattersSaveRoutingData = {
+    body: MatterRoutingInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/matters/routing';
+};
+
+export type mattersSaveRoutingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type mattersSaveRoutingError = mattersSaveRoutingErrors[keyof mattersSaveRoutingErrors];
+
+export type mattersSaveRoutingResponses = {
+    /**
+     * Successful Response
+     */
+    200: app__modules__matters__router__RoutingView;
+};
+
+export type mattersSaveRoutingResponse = mattersSaveRoutingResponses[keyof mattersSaveRoutingResponses];
+
+export type mattersOptionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Object Id
+         */
+        object_id?: string | null;
+    };
+    url: '/api/v1/matters/options';
+};
+
+export type mattersOptionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type mattersOptionsError = mattersOptionsErrors[keyof mattersOptionsErrors];
+
+export type mattersOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: MatterOptions;
+};
+
+export type mattersOptionsResponse = mattersOptionsResponses[keyof mattersOptionsResponses];
+
+export type mattersRecordsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Kind
+         */
+        kind?: 'administrative' | 'publicity' | 'supervision' | null;
+        /**
+         * Status
+         */
+        status?: string | null;
+        /**
+         * Creator Id
+         */
+        creator_id?: string | null;
+        /**
+         * Assignee Id
+         */
+        assignee_id?: string | null;
+        /**
+         * Date From
+         */
+        date_from?: string | null;
+        /**
+         * Date To
+         */
+        date_to?: string | null;
+        /**
+         * Mine
+         */
+        mine?: boolean;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/matters/';
+};
+
+export type mattersRecordsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type mattersRecordsError = mattersRecordsErrors[keyof mattersRecordsErrors];
+
+export type mattersRecordsResponses = {
+    /**
+     * Successful Response
+     */
+    200: MatterPage;
+};
+
+export type mattersRecordsResponse = mattersRecordsResponses[keyof mattersRecordsResponses];
+
+export type mattersCreateMatterData = {
+    body: MatterCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/matters/';
+};
+
+export type mattersCreateMatterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type mattersCreateMatterError = mattersCreateMatterErrors[keyof mattersCreateMatterErrors];
+
+export type mattersCreateMatterResponses = {
+    /**
+     * Successful Response
+     */
+    200: MatterView;
+};
+
+export type mattersCreateMatterResponse = mattersCreateMatterResponses[keyof mattersCreateMatterResponses];
+
+export type mattersDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/matters/{object_id}';
+};
+
+export type mattersDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type mattersDetailError = mattersDetailErrors[keyof mattersDetailErrors];
+
+export type mattersDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: MatterView;
+};
+
+export type mattersDetailResponse = mattersDetailResponses[keyof mattersDetailResponses];
+
+export type mattersUpdateMatterData = {
+    body: MatterUpdate;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/matters/{object_id}';
+};
+
+export type mattersUpdateMatterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type mattersUpdateMatterError = mattersUpdateMatterErrors[keyof mattersUpdateMatterErrors];
+
+export type mattersUpdateMatterResponses = {
+    /**
+     * Successful Response
+     */
+    200: MatterView;
+};
+
+export type mattersUpdateMatterResponse = mattersUpdateMatterResponses[keyof mattersUpdateMatterResponses];
+
+export type mattersActionData = {
+    body: MatterAction;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+        /**
+         * Action
+         */
+        action: 'submit' | 'cancel' | 'receive' | 'assign' | 'start' | 'progress' | 'complete';
+    };
+    query?: never;
+    url: '/api/v1/matters/{object_id}/{action}';
+};
+
+export type mattersActionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type mattersActionError = mattersActionErrors[keyof mattersActionErrors];
+
+export type mattersActionResponses = {
+    /**
+     * Successful Response
+     */
+    200: MatterView;
+};
+
+export type mattersActionResponse = mattersActionResponses[keyof mattersActionResponses];
+
+export type mattersAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/matters/{object_id}/audit';
+};
+
+export type mattersAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type mattersAuditError = mattersAuditErrors[keyof mattersAuditErrors];
+
+export type mattersAuditResponses = {
+    /**
+     * Response Matters-Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type mattersAuditResponse = mattersAuditResponses[keyof mattersAuditResponses];
