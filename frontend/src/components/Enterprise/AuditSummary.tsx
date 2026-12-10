@@ -3,6 +3,10 @@ import { formatTime } from "@/lib/enterprise"
 import { decimalText } from "@/lib/sales"
 
 const actions: Record<string, string> = {
+  "shipment.create": "起草发货",
+  "shipment.confirm": "确认发货并销售出库",
+  "shipment.cancel": "取消发货草稿",
+  "shipment.reverse": "冲销发货",
   "production.create": "建立生产工单",
   "production.release": "下达生产工单",
   "production.cancel": "取消生产工单",
@@ -35,6 +39,7 @@ const actions: Record<string, string> = {
   "account.create": "建立登录账号",
 }
 const fields: Record<string, string> = {
+  order_code: "来源订单",
   planned_quantity: "计划数量",
   completed_quantity: "累计合格数量",
   good_quantity: "本次合格数量",

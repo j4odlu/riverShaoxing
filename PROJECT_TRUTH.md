@@ -1,6 +1,6 @@
 # 项目核心事实
 
-更新：2026-12-09。客户业务依据：docs/requirements/project-brief.md。
+更新：2026-12-10。客户业务依据：docs/requirements/project-brief.md。
 
 目标：中国中小制造企业综合经营管理系统，统一业务对象与跨部门协作；核心业务独立于 AI。
 
@@ -17,7 +17,7 @@
 
 ## 当前实际状态
 
-M0 本地验证结果已获用户接受。固定官方0.12.0，M0基线提交62ab067及标签baseline/m0-local；当前分支codex/m3-production-inventory。独立PostgreSQL18.6仅监听127.0.0.1:55439，river_dev与river_test隔离。Docker/Compose仍未执行，单独保留，不阻塞本地业务。
+M0 本地验证结果已获用户接受。固定官方0.12.0，M0基线提交62ab067及标签baseline/m0-local；当前分支codex/m4-fulfillment-finance。独立PostgreSQL18.6仅监听127.0.0.1:55439，river_dev与river_test隔离。Docker/Compose仍未执行，单独保留，不阻塞本地业务。
 
 M1 已实现组织上下级、岗位、员工/账号关联及启停、多角色/操作和客户数据范围、客户建档编辑查询分页分类、销售/技术绑定及历史、指定客户授权、操作审计、中文首页/工作台/客户360及系统管理页面。OpenAPI客户端从真实API重新生成。演示数据只允许手动在指定本地开发/测试库生成，不在应用启动或生产迁移自动创建。
 
@@ -46,3 +46,5 @@ M2基线1c685cc / milestone/m2-local已被用户接受。M3.1 9e270b8 / mileston
 最终真实PostgreSQL137通过/0失败/0跳过，Chromium29通过/0失败/0跳过，含390×844记录/确认/查询；前端构建及类型检查、模块严格mypy、全新库及M3.3/M3.2/M3.1/M2/M1回退升级通过。完整数值链原料100+50-30+5=125，成品实际合格20、未入库0、入库12+8=20、重放不变、冲销和对账正确。证据m3-results/m3-acceptance/m3-review；操作m3-local，规则m3-rules。
 
 仅本地模拟验证，不是客户正式验收。返工/生产记录纠错、不合格补产、正式权限/批次/计量换算/预留/成本规则仍待确认；Docker、云及实体手机验证未完成。
+
+M3本地结果已由用户接受，M4以61699a1/milestone/m3-local为基线。M4.1分批发货/销售出库/履约查询及权限已实现，迁移82fbb8c04035；M4.2/4.3继续开发，证据docs/testing/m4-results.md。

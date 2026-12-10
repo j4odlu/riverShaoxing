@@ -36,6 +36,10 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "shipments.read": "查看发货",
+  "shipments.create": "起草发货",
+  "shipments.confirm": "确认销售出库",
+  "shipments.reverse": "冲销发货",
   "inventory.read": "查看库存",
   "inventory.manage": "管理仓库",
   "inventory.receipt": "确认入库",

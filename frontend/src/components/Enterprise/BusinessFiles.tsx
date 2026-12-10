@@ -9,7 +9,12 @@ export function BusinessFiles({
   objectId,
   writable,
 }: {
-  kind: "catalog_item" | "sales_order" | "stock_document" | "production_record"
+  kind:
+    | "catalog_item"
+    | "sales_order"
+    | "stock_document"
+    | "production_record"
+    | "shipment"
   objectId: string
   writable: boolean
 }) {

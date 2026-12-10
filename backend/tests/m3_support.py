@@ -10,6 +10,9 @@ from app.modules.inventory.models import (
 
 
 def clear_m3(session: Session) -> None:
+    from tests.m4_support import clear_m4
+
+    clear_m4(session)
     from app.modules.production.models import ProductionRecord, WorkOrder
 
     for model in (

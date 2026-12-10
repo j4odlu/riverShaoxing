@@ -294,6 +294,19 @@ def cancel_order(
         return order
     if order.version != data.version or not data.reason.strip():
         raise HTTPException(409, "请提供当前版本及取消原因")
+    from app.modules.inventory.models import StockDocument
+    from app.modules.shipping.models import Shipment
+
+    history = session.exec(
+        select(Shipment)
+        .join(StockDocument, col(StockDocument.id) == col(Shipment.stock_document_id))
+        .where(
+            col(Shipment.order_id) == order.id,
+            col(StockDocument.status).in_(["confirmed", "reversed"]),
+        )
+    ).first()
+    if history:
+        raise HTTPException(409, "订单已有实际发货历史，不能直接取消")
     tasks = session.exec(
         select(FulfillmentTask)
         .where(col(FulfillmentTask.order_id) == order.id)

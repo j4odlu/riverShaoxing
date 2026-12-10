@@ -23,6 +23,7 @@ import { BusinessFiles } from "./BusinessFiles"
 
 export const stockKind: Record<string, string> = {
   receipt: "材料入库",
+  sales_issue: "销售出库",
   adjust_in: "调整增加",
   adjust_out: "调整减少",
   material_issue: "生产领料",
@@ -164,6 +165,15 @@ export function Inventory() {
                 search={{ id: doc.work_order_id }}
               >
                 查看来源生产工单及确认操作
+              </Link>
+            )}
+            {doc.shipment_id && (
+              <Link
+                className="underline block"
+                to="/shipments"
+                search={{ id: doc.shipment_id }}
+              >
+                查看来源发货单及履约操作
               </Link>
             )}
             <p>经办时间：{formatTime(doc.created_at)}</p>

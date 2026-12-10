@@ -249,6 +249,7 @@ def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[Audit
         session.exec(
             select(AuditLog)
             .where(stock_audit_filter(session, user))
+            .where(shipping_audit_filter(session, user))
             .where(
                 or_(
                     col(AuditLog.object_type) != "sales_order",
@@ -286,4 +287,16 @@ def stock_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
         col(AuditLog.object_id).in_(warehouses),
         col(AuditLog.object_id).in_(works),
         col(AuditLog.object_id).in_(records),
+    )
+
+
+def shipping_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
+    from sqlalchemy import or_
+
+    from app.modules.shipping.models import Shipment
+    from app.modules.shipping.policy import shipment_filter
+
+    shipments = select(col(Shipment.id)).where(shipment_filter(session, user))
+    return or_(
+        col(AuditLog.object_type) != "shipment", col(AuditLog.object_id).in_(shipments)
     )

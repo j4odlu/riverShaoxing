@@ -37,6 +37,7 @@ class StockView(BaseModel):
     code: str
     warehouse_id: uuid.UUID
     work_order_id: uuid.UUID | None
+    shipment_id: uuid.UUID | None = None
     original_issue_id: uuid.UUID | None
     kind: str
     business_date: date
@@ -89,7 +90,10 @@ class ReconcileResult(BaseModel):
 
 
 def view_document(session: SessionDep, obj: StockDocument) -> StockView:
+    from app.modules.shipping.models import Shipment
+    shipment = session.exec(select(Shipment).where(col(Shipment.stock_document_id) == obj.id)).first() if obj.kind == "sales_issue" else None
     return StockView(
+        shipment_id=shipment.id if shipment else None,
         **obj.model_dump(exclude={"request_id", "request_hash"}),
         lines=document_lines(session, obj.id),
     )

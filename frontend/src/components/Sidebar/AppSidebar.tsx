@@ -72,8 +72,14 @@ export function AppSidebar() {
       disabled: !can(context, "production.read"),
       unavailable: false,
     },
+    {
+      icon: Users,
+      title: "发货物流",
+      path: "/shipments",
+      disabled: !can(context, "shipments.read"),
+      unavailable: false,
+    },
     ...[
-      "发货物流",
       "技术服务",
       "实验室",
       "财务管理",

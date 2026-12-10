@@ -27,14 +27,43 @@ def authorize(
     object_id: uuid.UUID,
     write: bool = False,
 ) -> None:
-    if kind == "production_record":
+    if kind == "shipment":
+        from app.modules.inventory.models import StockDocument
+        from app.modules.sales.models import SalesOrder
+        from app.modules.shipping.policy import shipment_access
+
+        obj_shipping = shipment_access(
+            session, user, object_id, "shipments.create" if write else "shipments.read"
+        )
+        if write:
+            session.exec(
+                select(SalesOrder)
+                .where(col(SalesOrder.id) == obj_shipping.order_id)
+                .with_for_update()
+            ).one()
+            doc_shipping = session.exec(
+                select(StockDocument)
+                .where(col(StockDocument.id) == obj_shipping.stock_document_id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            ).one()
+            if doc_shipping.status != "draft":
+                raise HTTPException(
+                    409, "仅发货草稿可以追加发货附件，物流凭证在物流记录上传"
+                )
+    elif kind == "production_record":
         from app.modules.production.models import ProductionRecord
         from app.modules.production.policy import work_access
 
         obj_record = session.get(ProductionRecord, object_id)
         if not obj_record:
             raise HTTPException(404, "生产记录不存在")
-        work_access(session, user, obj_record.work_order_id, "production.record" if write else "production.read")
+        work_access(
+            session,
+            user,
+            obj_record.work_order_id,
+            "production.record" if write else "production.read",
+        )
     elif kind == "stock_document":
         from app.modules.inventory.models import StockDocument
         from app.modules.inventory.policy import warehouse_access
@@ -76,7 +105,9 @@ def authorize(
 
 @router.get("/{kind}/{object_id}", response_model=list[BusinessAttachment])
 def list_files(
-    kind: Literal["catalog_item", "sales_order", "stock_document", "production_record"],
+    kind: Literal[
+        "catalog_item", "sales_order", "stock_document", "production_record", "shipment"
+    ],
     object_id: uuid.UUID,
     session: SessionDep,
     user: CurrentUser,
@@ -94,7 +125,9 @@ def list_files(
 
 @router.post("/{kind}/{object_id}", response_model=BusinessAttachment)
 def upload(
-    kind: Literal["catalog_item", "sales_order", "stock_document", "production_record"],
+    kind: Literal[
+        "catalog_item", "sales_order", "stock_document", "production_record", "shipment"
+    ],
     object_id: uuid.UUID,
     file: UploadFile,
     session: SessionDep,

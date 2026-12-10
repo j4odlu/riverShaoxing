@@ -61,6 +61,11 @@ export function Workbench({ home = false }: { home?: boolean }) {
         </>
       )}
       <OrderWorkbench />
+      {can(data, "shipments.read") && (
+        <Link className="underline block" to="/shipments">
+          发货单与履约
+        </Link>
+      )}
       {can(data, "production.read") && (
         <Link className="underline block" to="/production">
           生产工单与领退料

@@ -8,6 +8,7 @@ import {
   type OrderPricing,
   type OrderView,
   SalesService,
+  ShippingService,
 } from "@/client"
 import { Button } from "@/components/ui/button"
 import {
@@ -282,6 +283,7 @@ export function Orders() {
               )}
             </section>
             <OrderProduction orderId={order.id} />
+            <OrderFulfillment orderId={order.id} />
             {priceAllowed && !pricing.error && (
               <>
                 <BusinessFiles
@@ -831,6 +833,61 @@ export function OrderWorkbench() {
       <Link className="block underline" to="/orders">
         进入销售订单
       </Link>
+    </section>
+  )
+}
+
+function OrderFulfillment({ orderId }: { orderId: string }) {
+  const q = useQuery({
+    queryKey: ["order-fulfillment", orderId],
+    queryFn: async () =>
+      (await ShippingService.fulfillment({ path: { order_id: orderId } })).data,
+  })
+  const states: Record<string, string> = {
+    pending: "未发货",
+    partial: "部分发货",
+    completed: "已全部发货",
+  }
+  return (
+    <section
+      className="border rounded-lg p-4 space-y-3"
+      data-testid="order-fulfillment"
+    >
+      <h2 className="font-semibold">真实发货履约</h2>
+      {q.error && <p role="alert">{errorText(q.error)}</p>}
+      <p>履约状态：{states[q.data?.status || "pending"]}</p>
+      {q.data?.lines.map((r) => (
+        <p key={r.order_line_id}>
+          {r.item_code} · {r.item_name} · 订单 {decimalText(r.ordered)} · 已发{" "}
+          {decimalText(r.shipped)} · 待发 {decimalText(r.remaining)} · 已冲销{" "}
+          {decimalText(r.reversed)} {r.unit_name}
+        </p>
+      ))}
+      <p className="text-sm text-muted-foreground">
+        正式退货/补发规则尚未开放。
+      </p>
+      {q.data?.shipments.map((s) => (
+        <div className="border rounded-lg p-3" key={s.id}>
+          <Link className="underline" to="/shipments" search={{ id: s.id }}>
+            {s.code}
+          </Link>
+          <span>
+            {" "}
+            ·{" "}
+            {
+              (
+                {
+                  draft: "草稿",
+                  confirmed: "已确认出库",
+                  cancelled: "已取消",
+                  reversed: "已冲销",
+                } as Record<string, string>
+              )[s.status]
+            }{" "}
+            · {s.shipping_date}
+          </span>
+        </div>
+      ))}
     </section>
   )
 }

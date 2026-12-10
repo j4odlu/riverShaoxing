@@ -24,6 +24,10 @@ from app.modules.inventory.policy import warehouse_access
 
 
 def stock_permission(kind: str) -> str:
+    if kind == "sales_issue":
+        return "shipments.confirm"
+    if kind not in {"receipt", "adjust_in", "adjust_out", "material_issue", "material_return", "finished_receipt"}:
+        raise HTTPException(422, "未知库存业务类型")
     return (
         "inventory.adjust"
         if kind.startswith("adjust_")
@@ -188,7 +192,8 @@ def apply_movement(
             .with_for_update(key_share=True)
         ).all()
     }
-    direction = -1 if document.kind in ("adjust_out", "material_issue") else 1
+    stock_permission(document.kind)  # Reject unknown source types before any balance write.
+    direction = -1 if document.kind in ("adjust_out", "material_issue", "sales_issue") else 1
     if reverse:
         direction *= -1
     for line in lines:

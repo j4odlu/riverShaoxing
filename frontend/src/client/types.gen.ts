@@ -792,6 +792,66 @@ export type FinishedReceiptCreate = {
 };
 
 /**
+ * FulfillmentLine
+ */
+export type FulfillmentLine = {
+    /**
+     * Order Line Id
+     */
+    order_line_id: string;
+    /**
+     * Item Code
+     */
+    item_code: string;
+    /**
+     * Item Name
+     */
+    item_name: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+    /**
+     * Ordered
+     */
+    ordered: string;
+    /**
+     * Shipped
+     */
+    shipped: string;
+    /**
+     * Remaining
+     */
+    remaining: string;
+    /**
+     * Reversed
+     */
+    reversed: string;
+    /**
+     * Returned
+     */
+    returned?: string;
+};
+
+/**
+ * FulfillmentView
+ */
+export type FulfillmentView = {
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Lines
+     */
+    lines: Array<FulfillmentLine>;
+    /**
+     * Shipments
+     */
+    shipments: Array<ShipmentView>;
+};
+
+/**
  * GrantInput
  */
 export type GrantInput = {
@@ -1652,7 +1712,7 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
+    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
     /**
      * Customer Scope
      */
@@ -1682,6 +1742,236 @@ export type RoutingView = {
      * Departments
      */
     departments: Array<Department>;
+};
+
+/**
+ * ShipmentCreate
+ */
+export type ShipmentCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Shipping Date
+     */
+    shipping_date: string;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Lines
+     */
+    lines: Array<ShipmentLineInput>;
+};
+
+/**
+ * ShipmentLineInput
+ */
+export type ShipmentLineInput = {
+    /**
+     * Order Line Id
+     */
+    order_line_id: string;
+    /**
+     * Quantity
+     */
+    quantity: number | string;
+};
+
+/**
+ * ShipmentLineView
+ */
+export type ShipmentLineView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Order Line Id
+     */
+    order_line_id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Item Code
+     */
+    item_code: string;
+    /**
+     * Item Name
+     */
+    item_name: string;
+    /**
+     * Specification
+     */
+    specification: string;
+    /**
+     * Quantity
+     */
+    quantity: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+};
+
+/**
+ * ShipmentOptions
+ */
+export type ShipmentOptions = {
+    /**
+     * Orders
+     */
+    orders: Array<SourceOrder>;
+    /**
+     * Warehouses
+     */
+    warehouses: Array<WarehouseOption>;
+};
+
+/**
+ * ShipmentPage
+ */
+export type ShipmentPage = {
+    /**
+     * Data
+     */
+    data: Array<ShipmentView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * ShipmentView
+ */
+export type ShipmentView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Order Code
+     */
+    order_code: string;
+    /**
+     * Stock Document Id
+     */
+    stock_document_id: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Warehouse Name
+     */
+    warehouse_name: string;
+    /**
+     * Customer Code
+     */
+    customer_code: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+    /**
+     * Sales Employee Id
+     */
+    sales_employee_id: string;
+    /**
+     * Recipient
+     */
+    recipient: string;
+    /**
+     * Recipient Phone
+     */
+    recipient_phone: string;
+    /**
+     * Delivery Address
+     */
+    delivery_address: string;
+    /**
+     * Shipping Date
+     */
+    shipping_date: string;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Created By
+     */
+    created_by: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Confirmed At
+     */
+    confirmed_at: string | null;
+    /**
+     * Reversal Reason
+     */
+    reversal_reason: string;
+    /**
+     * Lines
+     */
+    lines: Array<ShipmentLineView>;
+};
+
+/**
+ * SourceOrder
+ */
+export type SourceOrder = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+    /**
+     * Fulfillment
+     */
+    fulfillment: Array<FulfillmentLine>;
 };
 
 /**
@@ -1916,6 +2206,10 @@ export type StockView = {
      * Work Order Id
      */
     work_order_id: string | null;
+    /**
+     * Shipment Id
+     */
+    shipment_id?: string | null;
     /**
      * Original Issue Id
      */
@@ -2356,6 +2650,20 @@ export type WarehouseInput = {
      * Notes
      */
     notes?: string;
+};
+
+/**
+ * WarehouseOption
+ */
+export type WarehouseOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -3838,7 +4146,7 @@ export type businessFilesListFilesData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment';
         /**
          * Object Id
          */
@@ -3874,7 +4182,7 @@ export type businessFilesUploadData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment';
         /**
          * Object Id
          */
@@ -5151,3 +5459,222 @@ export type privateCreateUserResponses = {
 };
 
 export type privateCreateUserResponse = privateCreateUserResponses[keyof privateCreateUserResponses];
+
+export type shippingOptionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+    };
+    url: '/api/v1/shipments/options';
+};
+
+export type shippingOptionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type shippingOptionsError = shippingOptionsErrors[keyof shippingOptionsErrors];
+
+export type shippingOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShipmentOptions;
+};
+
+export type shippingOptionsResponse = shippingOptionsResponses[keyof shippingOptionsResponses];
+
+export type shippingShipmentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/shipments/';
+};
+
+export type shippingShipmentsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type shippingShipmentsError = shippingShipmentsErrors[keyof shippingShipmentsErrors];
+
+export type shippingShipmentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShipmentPage;
+};
+
+export type shippingShipmentsResponse = shippingShipmentsResponses[keyof shippingShipmentsResponses];
+
+export type shippingCreateData = {
+    body: ShipmentCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/shipments/';
+};
+
+export type shippingCreateErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type shippingCreateError = shippingCreateErrors[keyof shippingCreateErrors];
+
+export type shippingCreateResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShipmentView;
+};
+
+export type shippingCreateResponse = shippingCreateResponses[keyof shippingCreateResponses];
+
+export type shippingDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Shipment Id
+         */
+        shipment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/shipments/{shipment_id}';
+};
+
+export type shippingDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type shippingDetailError = shippingDetailErrors[keyof shippingDetailErrors];
+
+export type shippingDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShipmentView;
+};
+
+export type shippingDetailResponse = shippingDetailResponses[keyof shippingDetailResponses];
+
+export type shippingChangeData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Shipment Id
+         */
+        shipment_id: string;
+        /**
+         * Action
+         */
+        action: 'confirm' | 'cancel' | 'reverse';
+    };
+    query?: never;
+    url: '/api/v1/shipments/{shipment_id}/actions/{action}';
+};
+
+export type shippingChangeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type shippingChangeError = shippingChangeErrors[keyof shippingChangeErrors];
+
+export type shippingChangeResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShipmentView;
+};
+
+export type shippingChangeResponse = shippingChangeResponses[keyof shippingChangeResponses];
+
+export type shippingAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Shipment Id
+         */
+        shipment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/shipments/{shipment_id}/audit';
+};
+
+export type shippingAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type shippingAuditError = shippingAuditErrors[keyof shippingAuditErrors];
+
+export type shippingAuditResponses = {
+    /**
+     * Response Shipping-Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type shippingAuditResponse = shippingAuditResponses[keyof shippingAuditResponses];
+
+export type shippingFulfillmentData = {
+    body?: never;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}/fulfillment';
+};
+
+export type shippingFulfillmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type shippingFulfillmentError = shippingFulfillmentErrors[keyof shippingFulfillmentErrors];
+
+export type shippingFulfillmentResponses = {
+    /**
+     * Successful Response
+     */
+    200: FulfillmentView;
+};
+
+export type shippingFulfillmentResponse = shippingFulfillmentResponses[keyof shippingFulfillmentResponses];
