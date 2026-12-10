@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { can, formatTime, useEnterprise } from "@/lib/enterprise"
 import { NotificationInbox } from "./DispatchTasks"
+import { RelatedFeedback } from "./Feedback"
 import { OrderWorkbench } from "./Orders"
 
 export function Workbench({ home = false }: { home?: boolean }) {
@@ -63,6 +64,18 @@ export function Workbench({ home = false }: { home?: boolean }) {
       )}
       <NotificationInbox />
       <OrderWorkbench />
+      {can(data, "feedback.read") && (
+        <>
+          <Link
+            className="underline block"
+            to="/feedback"
+            search={{ mine: true }}
+          >
+            反馈与总经办待办处理
+          </Link>
+          <RelatedFeedback />
+        </>
+      )}
       {can(data, "services.read") && (
         <Link className="underline block" to="/services">
           技术服务与客户回传

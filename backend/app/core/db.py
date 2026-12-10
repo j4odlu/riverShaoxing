@@ -6,6 +6,7 @@ from app.models import User, UserCreate
 from app.modules.audit import models as audit_models  # noqa: F401
 from app.modules.catalog import models as catalog_models  # noqa: F401
 from app.modules.customers import models as customer_models  # noqa: F401
+from app.modules.feedback import models as feedback_models  # noqa: F401
 from app.modules.files import models as file_models  # noqa: F401
 from app.modules.finance import models as finance_models  # noqa: F401
 from app.modules.inventory import models as inventory_models  # noqa: F401

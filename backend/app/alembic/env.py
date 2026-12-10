@@ -1,14 +1,15 @@
-from app.modules.service_records import models as service_models  # noqa: F401
-from app.modules.finance import models as finance_models  # noqa: F401
-from app.modules.shipping import dispatch_models, logistics_models  # noqa: F401
-from app.modules.shipping import models as shipping_models  # noqa: F401
-from app.modules.production import models as production_models  # noqa: F401
-from app.modules.inventory import models as inventory_models  # noqa: F401
-import os
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+
+from app.modules.feedback import models as feedback_models  # noqa: F401
+from app.modules.finance import models as finance_models  # noqa: F401
+from app.modules.inventory import models as inventory_models  # noqa: F401
+from app.modules.production import models as production_models  # noqa: F401
+from app.modules.service_records import models as service_models  # noqa: F401
+from app.modules.shipping import dispatch_models, logistics_models  # noqa: F401
+from app.modules.shipping import models as shipping_models  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

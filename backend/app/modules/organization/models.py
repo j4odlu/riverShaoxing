@@ -7,6 +7,14 @@ from sqlmodel import Field, SQLModel
 from app.modules.input import BusinessInput
 
 Permission = Literal[
+    "feedback.read",
+    "feedback.create",
+    "feedback.update",
+    "feedback.submit",
+    "feedback.receive",
+    "feedback.assign",
+    "feedback.work",
+    "feedback.close",
     "services.read",
     "services.create",
     "services.update",

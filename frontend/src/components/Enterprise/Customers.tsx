@@ -13,6 +13,7 @@ import {
   useEnterprise,
 } from "@/lib/enterprise"
 import { AuditSummary } from "./AuditSummary"
+import { RelatedFeedback } from "./Feedback"
 import { RelatedOrders } from "./Orders"
 import { RelatedServices } from "./Services"
 
@@ -26,7 +27,6 @@ const unopened = [
   "发货及物流",
 
   "实验申请及报告",
-  "产品问题反馈",
   "业务财务记录",
 ]
 
@@ -197,6 +197,7 @@ export function Customers() {
             </section>
             <RelatedOrders customerId={c.id!} />
             <RelatedServices customerId={c.id!} />
+            <RelatedFeedback customerId={c.id!} />
             <div className="grid gap-3 sm:grid-cols-2">
               {unopened.map((name) => (
                 <section key={name} className="rounded-lg border p-4">

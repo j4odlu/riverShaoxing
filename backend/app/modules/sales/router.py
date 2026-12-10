@@ -270,6 +270,7 @@ def audit(
 
 
 def task_view(session: SessionDep, task: FulfillmentTask) -> TaskView:
+    assert task.order_id is not None
     order = session.get(SalesOrder, task.order_id)
     assert order
     department = session.get(Department, task.department_id)

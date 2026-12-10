@@ -1,7 +1,7 @@
 import uuid
 
 from fastapi import HTTPException
-from sqlalchemy import true
+from sqlalchemy import and_
 from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col, select
 
@@ -42,9 +42,15 @@ def accessible_order(
 
 
 def task_filter(session: Session, user: User) -> ColumnElement[bool]:
+    legacy_tasks = and_(
+        col(FulfillmentTask.kind).in_(["production", "warehouse"]),
+        col(FulfillmentTask.order_id).is_not(None),
+    )
     if user.is_superuser:
-        return true()
+        return legacy_tasks
     employee = employee_for(session, user)
     if not employee:
         raise HTTPException(403, "未关联员工档案")
-    return col(FulfillmentTask.department_id) == employee.department_id
+    return and_(
+        legacy_tasks, col(FulfillmentTask.department_id) == employee.department_id
+    )

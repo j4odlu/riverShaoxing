@@ -31,6 +31,7 @@ import {
 } from "@/lib/sales"
 import { AuditSummary } from "./AuditSummary"
 import { BusinessFiles } from "./BusinessFiles"
+import { RelatedFeedback } from "./Feedback"
 import { Logistics } from "./Logistics"
 import { RelatedServices } from "./Services"
 
@@ -288,6 +289,7 @@ export function Orders() {
             </section>
             <OrderProduction orderId={order.id} />
             <RelatedServices orderId={order.id} />
+            <RelatedFeedback orderId={order.id} />
             <OrderFulfillment orderId={order.id} />
             <OrderFinanceStatus orderId={order.id} />
             {priceAllowed && !pricing.error && (

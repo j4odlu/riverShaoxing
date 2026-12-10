@@ -19,6 +19,7 @@ export function BusinessFiles({
     | "finance_business"
     | "expense"
     | "payment"
+    | "feedback"
     | "service_record"
     | "service_supplement"
   objectId: string

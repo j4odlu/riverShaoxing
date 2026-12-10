@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import and_
+from sqlalchemy import and_, or_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.sql.elements import ColumnElement
@@ -8,6 +8,8 @@ from sqlmodel import Session, col, select
 
 from app.models import User
 from app.modules.customers.models import Customer
+from app.modules.feedback.models import BusinessFeedback
+from app.modules.feedback.policy import feedback_filter
 from app.modules.organization.models import Employee
 from app.modules.service_records.models import ServiceRecord
 from app.modules.service_records.policy import service_filter
@@ -17,34 +19,64 @@ from app.modules.shipping.models import ShippingEvent
 
 def notice_filter(session: Session, user: User) -> ColumnElement[bool]:
     records = select(col(ServiceRecord.id)).where(service_filter(session, user))
-    return and_(
-        col(InboxNotice.source_type) == "service_record",
-        col(InboxNotice.source_id).in_(records),
+    feedback = select(col(BusinessFeedback.id)).where(feedback_filter(session, user))
+    return or_(
+        and_(
+            col(InboxNotice.source_type) == "service_record",
+            col(InboxNotice.source_id).in_(records),
+        ),
+        and_(
+            col(InboxNotice.source_type) == "feedback",
+            col(InboxNotice.source_id).in_(feedback),
+        ),
     )
 
 
 def source_code(session: Session, notice: InboxNotice) -> str:
-    obj = (
-        session.get(ServiceRecord, notice.source_id)
-        if notice.source_type == "service_record"
-        else None
-    )
+    obj = get_source(session, notice.source_type, notice.source_id)
     return obj.code if obj else ""
+
+
+def get_source(
+    session: Session, kind: str, source_id: object
+) -> ServiceRecord | BusinessFeedback | None:
+    if kind == "service_record":
+        return session.get(ServiceRecord, source_id)
+    if kind == "feedback":
+        return session.get(BusinessFeedback, source_id)
+    return None
 
 
 def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
     counts = {"events": 0, "failed": 0}
     with Session(engine) as session:
         candidates = [
-            (event.id, record.customer_id)
-            for event, record in session.exec(
-                select(ShippingEvent, ServiceRecord)
-                .join(
-                    ServiceRecord, col(ServiceRecord.id) == col(ShippingEvent.source_id)
+            (event.id, customer.id)
+            for event, customer in session.exec(
+                select(ShippingEvent, Customer)
+                .outerjoin(
+                    ServiceRecord,
+                    and_(
+                        col(ShippingEvent.source_type) == "service_record",
+                        col(ServiceRecord.id) == col(ShippingEvent.source_id),
+                    ),
                 )
-                .join(Customer, col(Customer.id) == col(ServiceRecord.customer_id))
+                .outerjoin(
+                    BusinessFeedback,
+                    and_(
+                        col(ShippingEvent.source_type) == "feedback",
+                        col(BusinessFeedback.id) == col(ShippingEvent.source_id),
+                    ),
+                )
+                .join(
+                    Customer,
+                    or_(
+                        col(Customer.id) == col(ServiceRecord.customer_id),
+                        col(Customer.id) == col(BusinessFeedback.customer_id),
+                    ),
+                )
                 .where(
-                    col(ShippingEvent.source_type) == "service_record",
+                    col(ShippingEvent.source_type).in_(["service_record", "feedback"]),
                     col(ShippingEvent.state) != "processed",
                 )
                 .order_by(col(ShippingEvent.attempts), col(ShippingEvent.created_at))
@@ -70,27 +102,58 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
                 ).first()
                 if not event or event.state == "processed":
                     continue
-                record = session.get(ServiceRecord, event.source_id)
-                if not record or record.status != "submitted":
+                record = get_source(session, event.source_type, event.source_id)
+                if not record or record.status in ("draft", "cancelled"):
                     raise ValueError("invalid source state")
+                recipients = [
+                    customer.sales_employee_id,
+                    customer.technical_employee_id,
+                ]
+                if isinstance(record, BusinessFeedback):
+                    if record.assignee_id:
+                        recipients.append(record.assignee_id)
+                    if record.office_department_id:
+                        recipients.extend(
+                            session.exec(
+                                select(col(Employee.id)).where(
+                                    col(Employee.department_id)
+                                    == record.office_department_id
+                                )
+                            ).all()
+                        )
                 people = session.exec(
                     select(Employee)
                     .join(User, col(User.id) == col(Employee.user_id))
                     .where(
-                        col(Employee.id).in_(
-                            [customer.sales_employee_id, customer.technical_employee_id]
-                        ),
+                        col(Employee.id).in_(recipients),
                         col(Employee.is_active).is_(True),
                         col(User.is_active).is_(True),
                     )
                 ).all()
+                authorized = []
+                for person in people:
+                    account = session.get(User, person.user_id)
+                    if not account:
+                        continue
+                    scope = (
+                        service_filter(session, account)
+                        if isinstance(record, ServiceRecord)
+                        else feedback_filter(session, account)
+                    )
+                    if session.exec(
+                        select(type(record)).where(
+                            col(type(record).id) == record.id, scope
+                        )
+                    ).first():
+                        authorized.append(person)
+                people = authorized
                 if not people:
                     raise ValueError("no active recipients")
                 for person in people:
                     notice = InboxNotice(
                         dedupe_key=f"{event.id}:{person.id}",
                         recipient_id=person.id,
-                        source_type="service_record",
+                        source_type=event.source_type,
                         source_id=record.id,
                         order_id=record.order_id,
                         kind=event.kind,

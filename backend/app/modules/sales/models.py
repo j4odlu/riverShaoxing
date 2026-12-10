@@ -138,13 +138,19 @@ class OrderRouting(RoutingInput, table=True):
 class FulfillmentTask(SQLModel, table=True):
     __table_args__ = (
         UniqueConstraint("order_id", "kind", name="uq_order_task_kind"),
+        UniqueConstraint("kind", "source_id", name="uq_task_business_source"),
         CheckConstraint(
-            "kind IN ('production','warehouse') AND status IN ('pending','received','cancelled')",
+            "(kind IN ('production','warehouse') AND order_id IS NOT NULL AND source_id IS NULL AND status IN ('pending','received','cancelled')) OR (kind = 'feedback' AND order_id IS NULL AND source_id IS NOT NULL AND customer_id IS NOT NULL AND status IN ('pending','received','processing','resolved','completed','cancelled'))",
             name="ck_fulfillment_task_state",
         ),
     )
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    order_id: uuid.UUID = Field(foreign_key="salesorder.id", index=True)
+    order_id: uuid.UUID | None = Field(
+        default=None, foreign_key="salesorder.id", index=True
+    )
+    source_id: uuid.UUID | None = Field(default=None, index=True)
+    customer_id: uuid.UUID | None = Field(default=None, foreign_key="customer.id")
+    assignee_id: uuid.UUID | None = Field(default=None, foreign_key="employee.id")
     department_id: uuid.UUID = Field(foreign_key="department.id", index=True)
     kind: str = Field(max_length=20)
     status: str = Field(default="pending", max_length=20)

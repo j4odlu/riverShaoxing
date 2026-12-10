@@ -100,13 +100,19 @@ export function AppSidebar() {
       disabled: !can(context, "services.read"),
       unavailable: false,
     },
+    {
+      icon: Users,
+      title: "反馈与总经办",
+      path: "/feedback",
+      disabled: !can(context, "feedback.read"),
+      unavailable: false,
+    },
     ...[
       "实验室",
 
       "宣传管理",
       "人事管理",
       "行政管理",
-      "总经办",
       "数据报表",
     ].map((title) => ({
       icon: Users,

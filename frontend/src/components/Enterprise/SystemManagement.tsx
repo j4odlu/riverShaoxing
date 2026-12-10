@@ -19,6 +19,7 @@ import {
   useEnterprise,
 } from "@/lib/enterprise"
 import { AuditSummary } from "./AuditSummary"
+import { ServiceRouting } from "./ServiceRouting"
 
 type Section =
   | "departments"
@@ -36,6 +37,14 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "feedback.read": "反馈查看",
+  "feedback.create": "反馈新建",
+  "feedback.update": "反馈草稿编辑",
+  "feedback.submit": "反馈提交",
+  "feedback.receive": "总经办接收反馈",
+  "feedback.assign": "反馈责任分派",
+  "feedback.work": "反馈任务处理",
+  "feedback.close": "反馈关闭及退回",
   "services.read": "查看技术服务",
   "services.create": "新建技术服务",
   "services.update": "编辑服务草稿",
@@ -210,6 +219,7 @@ export function SystemManagement() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold">系统管理</h1>
+      <ServiceRouting />
       <p className="text-sm text-muted-foreground">
         初始角色为测试演示配置，正式权限矩阵待客户确认。
       </p>

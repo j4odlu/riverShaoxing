@@ -13,6 +13,7 @@ import {
   useEnterprise,
 } from "@/lib/enterprise"
 import { BusinessFiles } from "./BusinessFiles"
+import { RelatedFeedback } from "./Feedback"
 
 const states: Record<string, string> = {
   draft: "草稿",
@@ -198,6 +199,25 @@ export function Services() {
         {detail.data && (
           <>
             <ServiceContent record={detail.data} />
+            {detail.data.status === "submitted" &&
+              can(context, "feedback.create") && (
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    nav({
+                      to: "/feedback",
+                      search: {
+                        new: true,
+                        customer_id: detail.data!.customer_id,
+                        service_id: detail.data!.id,
+                      },
+                    })
+                  }
+                >
+                  从服务发起反馈
+                </Button>
+              )}
+            <RelatedFeedback serviceId={detail.data.id} />
             {detail.data.status === "draft" && (
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-3">

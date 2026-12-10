@@ -46,5 +46,49 @@ def seed_m5(session: Session) -> dict[str, Any]:
             ) or key.startswith("tech_"):
                 role.permissions = sorted(set(role.permissions) | set(permissions))
                 session.add(role)
+    # Specific demo roles; shared M1 "no customer access" role is never widened.
+    from app.modules.feedback.models import ServiceRouting
+    from app.modules.organization.models import Employee
+
+    for key in (
+        "tech_a",
+        "tech_b",
+        "office",
+        "warehouse",
+        "production",
+        "lab",
+        "sales_a",
+        "sales_b",
+        "manager",
+    ):
+        permissions = ["feedback.read"]
+        if key.startswith("tech_"):
+            permissions += [
+                "feedback.create",
+                "feedback.update",
+                "feedback.submit",
+                "feedback.work",
+            ]
+        if key in ("warehouse", "production", "lab"):
+            permissions += ["feedback.work"]
+        if key == "office":
+            permissions += ["feedback.receive", "feedback.assign", "feedback.close"]
+        role_name = "测试-M5反馈-" + key
+        role = session.exec(select(Role).where(col(Role.name) == role_name)).first()
+        if not role:
+            role = Role(
+                name=role_name,
+                permissions=permissions,
+                customer_scope="department" if key == "office" else "own",
+            )
+            session.add(role)
+            session.flush()
+        employee_id = uuid.UUID(accounts[key]["employee_id"])
+        if not session.get(EmployeeRole, (employee_id, role.id)):
+            session.add(EmployeeRole(employee_id=employee_id, role_id=role.id))
+    if not session.get(ServiceRouting, 1):
+        office = session.get(Employee, uuid.UUID(accounts["office"]["employee_id"]))
+        assert office
+        session.add(ServiceRouting(office_department_id=office.department_id))
     session.commit()
     return accounts

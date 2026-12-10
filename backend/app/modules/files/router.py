@@ -28,7 +28,37 @@ def authorize(
     object_id: uuid.UUID,
     write: bool = False,
 ) -> None:
-    if kind in ("service_record", "service_supplement"):
+    if kind == "feedback":
+        from app.modules.customers.models import Customer
+        from app.modules.feedback.models import BusinessFeedback
+        from app.modules.feedback.policy import feedback_access, feedback_filter
+
+        feedback = feedback_access(session, user, object_id)
+        if write:
+            session.exec(
+                select(Customer)
+                .where(col(Customer.id) == feedback.customer_id)
+                .with_for_update()
+            ).one()
+            feedback = feedback_access(session, user, object_id, lock=True)
+            editable = session.exec(
+                select(BusinessFeedback).where(
+                    col(BusinessFeedback.id) == object_id,
+                    feedback_filter(session, user, "feedback.update"),
+                )
+            ).first()
+            workable = session.exec(
+                select(BusinessFeedback).where(
+                    col(BusinessFeedback.id) == object_id,
+                    feedback_filter(session, user, "feedback.work"),
+                )
+            ).first()
+            if not (
+                (editable and feedback.status == "draft")
+                or (workable and feedback.status in ("assigned", "processing"))
+            ):
+                raise HTTPException(409, "仅草稿编制或当前分派处理阶段可追加反馈凭证")
+    elif kind in ("service_record", "service_supplement"):
         from app.modules.customers.models import Customer
         from app.modules.service_records.models import ServiceSupplement
         from app.modules.service_records.policy import service_access
@@ -223,6 +253,7 @@ def list_files(
         "finance_business",
         "expense",
         "payment",
+        "feedback",
         "service_record",
         "service_supplement",
     ],
@@ -253,6 +284,7 @@ def upload(
         "finance_business",
         "expense",
         "payment",
+        "feedback",
         "service_record",
         "service_supplement",
     ],

@@ -1170,6 +1170,358 @@ export type ExpenseView = {
 };
 
 /**
+ * FeedbackAction
+ */
+export type FeedbackAction = {
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Reason
+     */
+    reason?: string;
+    /**
+     * Department Id
+     */
+    department_id?: string | null;
+    /**
+     * Assignee Id
+     */
+    assignee_id?: string | null;
+    /**
+     * Content
+     */
+    content?: string;
+};
+
+/**
+ * FeedbackCreate
+ */
+export type FeedbackCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Category
+     */
+    category: 'quality' | 'usage' | 'need' | 'improvement' | 'other';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Urgency
+     */
+    urgency?: 'normal' | 'urgent';
+    /**
+     * Product Ids
+     */
+    product_ids?: Array<string>;
+    /**
+     * Order Id
+     */
+    order_id?: string | null;
+    /**
+     * Service Id
+     */
+    service_id?: string | null;
+    /**
+     * Request Id
+     */
+    request_id: string;
+};
+
+/**
+ * FeedbackHistoryView
+ */
+export type FeedbackHistoryView = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Feedback Id
+     */
+    feedback_id?: string;
+    /**
+     * Sequence
+     */
+    sequence?: number;
+    /**
+     * Action
+     */
+    action?: string;
+    /**
+     * From Status
+     */
+    from_status?: string;
+    /**
+     * To Status
+     */
+    to_status?: string;
+    /**
+     * Actor Id
+     */
+    actor_id?: string;
+    /**
+     * Department Id
+     */
+    department_id?: string | null;
+    /**
+     * Assignee Id
+     */
+    assignee_id?: string | null;
+    /**
+     * Reason
+     */
+    reason?: string;
+    /**
+     * Content
+     */
+    content?: string;
+    /**
+     * Created At
+     */
+    created_at?: string;
+    /**
+     * Actor Name
+     */
+    actor_name: string;
+    /**
+     * Department Name
+     */
+    department_name: string;
+    /**
+     * Assignee Name
+     */
+    assignee_name: string;
+};
+
+/**
+ * FeedbackOptions
+ */
+export type FeedbackOptions = {
+    /**
+     * Customers
+     */
+    customers: Array<CustomerOption>;
+    /**
+     * Products
+     */
+    products: Array<CustomerOption>;
+    /**
+     * Orders
+     */
+    orders: Array<OrderOption>;
+    /**
+     * Services
+     */
+    services: Array<OrderOption>;
+    /**
+     * Departments
+     */
+    departments: Array<CustomerOption>;
+    /**
+     * People
+     */
+    people: Array<PersonOption>;
+};
+
+/**
+ * FeedbackPage
+ */
+export type FeedbackPage = {
+    /**
+     * Data
+     */
+    data: Array<FeedbackView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * FeedbackUpdate
+ */
+export type FeedbackUpdate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Category
+     */
+    category: 'quality' | 'usage' | 'need' | 'improvement' | 'other';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Urgency
+     */
+    urgency?: 'normal' | 'urgent';
+    /**
+     * Product Ids
+     */
+    product_ids?: Array<string>;
+    /**
+     * Order Id
+     */
+    order_id?: string | null;
+    /**
+     * Service Id
+     */
+    service_id?: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * FeedbackView
+ */
+export type FeedbackView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Customer Code
+     */
+    customer_code: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+    /**
+     * Creator Id
+     */
+    creator_id: string;
+    /**
+     * Creator Name
+     */
+    creator_name: string;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Urgency
+     */
+    urgency: string;
+    /**
+     * Products
+     */
+    products: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Order Id
+     */
+    order_id: string | null;
+    /**
+     * Service Id
+     */
+    service_id: string | null;
+    /**
+     * Department Id
+     */
+    department_id: string | null;
+    /**
+     * Department Name
+     */
+    department_name: string;
+    /**
+     * Assignee Id
+     */
+    assignee_id: string | null;
+    /**
+     * Assignee Name
+     */
+    assignee_name: string;
+    /**
+     * Office Department Id
+     */
+    office_department_id: string | null;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Result
+     */
+    result: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Submitted At
+     */
+    submitted_at: string | null;
+    /**
+     * Completed At
+     */
+    completed_at: string | null;
+    /**
+     * History
+     */
+    history: Array<FeedbackHistoryView>;
+    /**
+     * Task Id
+     */
+    task_id: string | null;
+    /**
+     * Task Status
+     */
+    task_status: string;
+};
+
+/**
  * FinanceOptions
  */
 export type FinanceOptions = {
@@ -2108,6 +2460,24 @@ export type PaymentView = {
 };
 
 /**
+ * PersonOption
+ */
+export type PersonOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+};
+
+/**
  * Position
  */
 export type Position = {
@@ -2432,25 +2802,11 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'services.read' | 'services.create' | 'services.update' | 'services.submit' | 'services.supplement' | 'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
+    permissions?: Array<'feedback.read' | 'feedback.create' | 'feedback.update' | 'feedback.submit' | 'feedback.receive' | 'feedback.assign' | 'feedback.work' | 'feedback.close' | 'services.read' | 'services.create' | 'services.update' | 'services.submit' | 'services.supplement' | 'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
     /**
      * Customer Scope
      */
     customer_scope?: 'own' | 'department' | 'granted' | 'all';
-};
-
-/**
- * RoutingInput
- */
-export type RoutingInput = {
-    /**
-     * Production Department Id
-     */
-    production_department_id: string;
-    /**
-     * Warehouse Department Id
-     */
-    warehouse_department_id: string;
 };
 
 /**
@@ -2552,6 +2908,20 @@ export type ServicePage = {
      * Count
      */
     count: number;
+};
+
+/**
+ * ServiceRouting
+ */
+export type ServiceRouting = {
+    /**
+     * Id
+     */
+    id?: number;
+    /**
+     * Office Department Id
+     */
+    office_department_id: string;
 };
 
 /**
@@ -4024,6 +4394,30 @@ export type WorkView = {
     records: Array<RecordView>;
 };
 
+/**
+ * RoutingInput
+ */
+export type app__modules__feedback__models__RoutingInput = {
+    /**
+     * Office Department Id
+     */
+    office_department_id: string;
+};
+
+/**
+ * RoutingInput
+ */
+export type app__modules__sales__models__RoutingInput = {
+    /**
+     * Production Department Id
+     */
+    production_department_id: string;
+    /**
+     * Warehouse Department Id
+     */
+    warehouse_department_id: string;
+};
+
 export type productionOptionsData = {
     body?: never;
     path?: never;
@@ -4814,7 +5208,7 @@ export type catalogRoutingResponses = {
 export type catalogRoutingResponse = catalogRoutingResponses[keyof catalogRoutingResponses];
 
 export type catalogSaveRoutingData = {
-    body: RoutingInput;
+    body: app__modules__sales__models__RoutingInput;
     path?: never;
     query?: never;
     url: '/api/v1/catalog/routing';
@@ -5338,7 +5732,7 @@ export type businessFilesListFilesData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'service_record' | 'service_supplement';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'feedback' | 'service_record' | 'service_supplement';
         /**
          * Object Id
          */
@@ -5374,7 +5768,7 @@ export type businessFilesUploadData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'service_record' | 'service_supplement';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'feedback' | 'service_record' | 'service_supplement';
         /**
          * Object Id
          */
@@ -7880,3 +8274,297 @@ export type servicesRecordAuditResponses = {
 };
 
 export type servicesRecordAuditResponse = servicesRecordAuditResponses[keyof servicesRecordAuditResponses];
+
+export type feedbackRoutingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/feedback/routing';
+};
+
+export type feedbackRoutingResponses = {
+    /**
+     * Response Feedback-Routing
+     *
+     * Successful Response
+     */
+    200: ServiceRouting | null;
+};
+
+export type feedbackRoutingResponse = feedbackRoutingResponses[keyof feedbackRoutingResponses];
+
+export type feedbackSaveRoutingData = {
+    body: app__modules__feedback__models__RoutingInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/feedback/routing';
+};
+
+export type feedbackSaveRoutingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackSaveRoutingError = feedbackSaveRoutingErrors[keyof feedbackSaveRoutingErrors];
+
+export type feedbackSaveRoutingResponses = {
+    /**
+     * Successful Response
+     */
+    200: ServiceRouting;
+};
+
+export type feedbackSaveRoutingResponse = feedbackSaveRoutingResponses[keyof feedbackSaveRoutingResponses];
+
+export type feedbackOptionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
+         * For Create
+         */
+        for_create?: boolean;
+    };
+    url: '/api/v1/feedback/options';
+};
+
+export type feedbackOptionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackOptionsError = feedbackOptionsErrors[keyof feedbackOptionsErrors];
+
+export type feedbackOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: FeedbackOptions;
+};
+
+export type feedbackOptionsResponse = feedbackOptionsResponses[keyof feedbackOptionsResponses];
+
+export type feedbackRecordsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Category
+         */
+        category?: string | null;
+        /**
+         * Status
+         */
+        status?: string | null;
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
+         * Service Id
+         */
+        service_id?: string | null;
+        /**
+         * Order Id
+         */
+        order_id?: string | null;
+        /**
+         * Item Id
+         */
+        item_id?: string | null;
+        /**
+         * Mine
+         */
+        mine?: boolean;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/feedback/';
+};
+
+export type feedbackRecordsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackRecordsError = feedbackRecordsErrors[keyof feedbackRecordsErrors];
+
+export type feedbackRecordsResponses = {
+    /**
+     * Successful Response
+     */
+    200: FeedbackPage;
+};
+
+export type feedbackRecordsResponse = feedbackRecordsResponses[keyof feedbackRecordsResponses];
+
+export type feedbackCreateFeedbackData = {
+    body: FeedbackCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/feedback/';
+};
+
+export type feedbackCreateFeedbackErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackCreateFeedbackError = feedbackCreateFeedbackErrors[keyof feedbackCreateFeedbackErrors];
+
+export type feedbackCreateFeedbackResponses = {
+    /**
+     * Successful Response
+     */
+    200: FeedbackView;
+};
+
+export type feedbackCreateFeedbackResponse = feedbackCreateFeedbackResponses[keyof feedbackCreateFeedbackResponses];
+
+export type feedbackDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/feedback/{object_id}';
+};
+
+export type feedbackDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackDetailError = feedbackDetailErrors[keyof feedbackDetailErrors];
+
+export type feedbackDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: FeedbackView;
+};
+
+export type feedbackDetailResponse = feedbackDetailResponses[keyof feedbackDetailResponses];
+
+export type feedbackUpdateFeedbackData = {
+    body: FeedbackUpdate;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/feedback/{object_id}';
+};
+
+export type feedbackUpdateFeedbackErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackUpdateFeedbackError = feedbackUpdateFeedbackErrors[keyof feedbackUpdateFeedbackErrors];
+
+export type feedbackUpdateFeedbackResponses = {
+    /**
+     * Successful Response
+     */
+    200: FeedbackView;
+};
+
+export type feedbackUpdateFeedbackResponse = feedbackUpdateFeedbackResponses[keyof feedbackUpdateFeedbackResponses];
+
+export type feedbackActionData = {
+    body: FeedbackAction;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+        /**
+         * Action
+         */
+        action: 'submit' | 'cancel' | 'receive' | 'assign' | 'start' | 'progress' | 'resolve' | 'close' | 'return';
+    };
+    query?: never;
+    url: '/api/v1/feedback/{object_id}/{action}';
+};
+
+export type feedbackActionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackActionError = feedbackActionErrors[keyof feedbackActionErrors];
+
+export type feedbackActionResponses = {
+    /**
+     * Successful Response
+     */
+    200: FeedbackView;
+};
+
+export type feedbackActionResponse = feedbackActionResponses[keyof feedbackActionResponses];
+
+export type feedbackAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/feedback/{object_id}/audit';
+};
+
+export type feedbackAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type feedbackAuditError = feedbackAuditErrors[keyof feedbackAuditErrors];
+
+export type feedbackAuditResponses = {
+    /**
+     * Response Feedback-Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type feedbackAuditResponse = feedbackAuditResponses[keyof feedbackAuditResponses];

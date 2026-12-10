@@ -4,6 +4,7 @@ from app.api.routes import items, login, private, users, utils
 from app.core.config import settings
 from app.modules.catalog.router import router as catalog_router
 from app.modules.customers.router import router as customers_router
+from app.modules.feedback.router import router as feedback_router
 from app.modules.files.router import router as files_router
 from app.modules.finance.router import router as finance_router
 from app.modules.inventory.router import router as inventory_router
@@ -40,3 +41,5 @@ api_router.include_router(dispatch_router)
 api_router.include_router(finance_router)
 
 api_router.include_router(services_router)
+
+api_router.include_router(feedback_router)
