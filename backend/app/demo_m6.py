@@ -83,5 +83,19 @@ def seed_m6(session: Session) -> dict[str, Any]:
             person = session.get(Employee, uuid.UUID(accounts[key]["employee_id"]))
             assert person
             session.add(MatterRouting(kind=kind, department_id=person.department_id))
+    role = session.exec(
+        select(Role).where(col(Role.name) == "测试-M6人员基础管理")
+    ).first()
+    if not role:
+        role = Role(
+            name="测试-M6人员基础管理",
+            permissions=["people.read", "people.manage"],
+            customer_scope="all",
+        )
+        session.add(role)
+        session.flush()
+    eid = uuid.UUID(accounts["hr"]["employee_id"])
+    if not session.get(EmployeeRole, (eid, role.id)):
+        session.add(EmployeeRole(employee_id=eid, role_id=role.id))
     session.commit()
     return accounts

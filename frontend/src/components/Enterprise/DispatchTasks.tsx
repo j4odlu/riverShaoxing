@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
-import { DispatchService } from "@/client"
+import { DispatchService,WorkbenchService } from "@/client"
 import { Button } from "@/components/ui/button"
 import {
   can,
@@ -175,10 +175,12 @@ export function NotificationInbox() {
   const navigate = useNavigate()
   const [error, setError] = useState("")
   const [busy, setBusy] = useState("")
+  const [noticeState,setNoticeState]=useState("")
+  const [noticeOffset,setNoticeOffset]=useState(0)
   const notices = useQuery({
-    queryKey: ["business-notices"],
+    queryKey: ["business-notices",noticeState,noticeOffset],
     refetchInterval: 10000,
-    queryFn: async () => (await DispatchService.notices()).data,
+    queryFn: async () => (await WorkbenchService.notifications({query:{unread:noticeState?noticeState==="unread":undefined,offset:noticeOffset,limit:10}})).data,
     enabled: Boolean(context),
   })
   return (
@@ -187,13 +189,15 @@ export function NotificationInbox() {
       <p className="text-sm text-muted-foreground">
         仅显示当前授权范围内的站内业务通知。
       </p>
+      {notices.data&&<p data-testid="notification-totals">共{notices.data.count}条授权通知 · 未读{notices.data.unread_count}条</p>}
+      <Field label="通知状态"><select className={selectClass} value={noticeState} onChange={e=>{setNoticeState(e.target.value);setNoticeOffset(0)}}><option value="">全部通知</option><option value="unread">只看未读</option><option value="read">只看已读</option></select></Field>
       {(notices.error || error) && (
         <p role="alert">{error || errorText(notices.error)}</p>
       )}
-      {!notices.isLoading && !notices.error && !notices.data?.length && (
+      {!notices.isLoading && !notices.error && !notices.data?.data.length && (
         <p>暂无业务通知</p>
       )}
-      {notices.data?.map((notice) => (
+      {notices.data?.data.map((notice) => (
         <article
           className="rounded-lg border p-3 space-y-2 break-words"
           key={notice.id}
@@ -221,7 +225,7 @@ export function NotificationInbox() {
                   await DispatchService.readNotice({
                     path: { notice_id: notice.id },
                   })
-                await qc.invalidateQueries({ queryKey: ["business-notices"] })
+                await Promise.all([qc.invalidateQueries({ queryKey: ["business-notices"] }),qc.invalidateQueries({queryKey:["workbench-summary"]})])
                 if (notice.source_type === "matter")
                   navigate({ to: "/matters", search: { id: notice.source_id } })
                 else if (notice.source_type === "service_record")
@@ -266,6 +270,7 @@ export function NotificationInbox() {
           </Button>
         </article>
       ))}
+      <div className="flex flex-wrap gap-3"><Button variant="outline" disabled={!noticeOffset} onClick={()=>setNoticeOffset(noticeOffset-10)}>上一页通知</Button><Button variant="outline" disabled={noticeOffset+10>=(notices.data?.count||0)} onClick={()=>setNoticeOffset(noticeOffset+10)}>下一页通知</Button></div>
     </section>
   )
 }

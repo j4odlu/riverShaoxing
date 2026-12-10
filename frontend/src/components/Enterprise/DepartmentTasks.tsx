@@ -12,13 +12,14 @@ import {
 import { decimalText, taskKind, taskStatus } from "@/lib/sales"
 
 export function DepartmentTasks({
-  kind,
+  kind, initialSearch,
 }: {
+  initialSearch?:string
   kind: "production" | "warehouse"
 }) {
   const { data: context } = useEnterprise()
   const qc = useQueryClient()
-  const [search, setSearch] = useState("")
+  const [search, setSearch] = useState(initialSearch||"")
   const [offset, setOffset] = useState(0)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)

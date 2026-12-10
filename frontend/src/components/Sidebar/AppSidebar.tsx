@@ -121,7 +121,9 @@ export function AppSidebar() {
       disabled: !can(context, "matters.read"),
       unavailable: false,
     },
-    ...["人事管理", "数据报表"].map((title) => ({
+    {icon:Users,title:"统一业务查询",path:"/business-query",unavailable:false},
+    {icon:Users,title:"人事基础（演示）",path:"/personnel",disabled:!can(context,"people.read"),unavailable:false},
+    ...["数据报表"].map((title) => ({
       icon: Users,
       title,
       path: "",

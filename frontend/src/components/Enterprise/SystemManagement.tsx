@@ -38,6 +38,8 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "people.read":"查询人员基本档案",
+  "people.manage":"维护人员基本档案和状态（不含账号角色）",
   "matters.read": "查看授权部门事项",
   "matters.create": "提交本人事项草稿",
   "matters.update": "编辑/取消本人草稿",

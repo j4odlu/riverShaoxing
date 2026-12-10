@@ -1,4 +1,5 @@
 import uuid
+from typing import cast
 
 from fastapi import HTTPException
 from sqlalchemy import false, or_, true
@@ -11,22 +12,32 @@ from app.modules.organization.models import Employee, EmployeeRole, Role
 
 
 def employee_for(session: Session, user: User) -> Employee | None:
-    return session.exec(
-        select(Employee).where(col(Employee.user_id) == user.id)
-    ).first()
+    cache = session.info.get("business_read_context")
+    if cache is not None and user.id in cache["employees"]:
+        return cast(Employee | None, cache["employees"][user.id])
+    obj = session.exec(select(Employee).where(col(Employee.user_id) == user.id)).first()
+    if cache is not None:
+        cache["employees"][user.id] = obj
+    return obj
 
 
 def roles_for(session: Session, user: User) -> list[Role]:
     employee = employee_for(session, user)
     if not employee or not employee.is_active:
         return []
-    return list(
+    cache = session.info.get("business_read_context")
+    if cache is not None and user.id in cache["roles"]:
+        return cast(list[Role], cache["roles"][user.id])
+    result = list(
         session.exec(
             select(Role)
             .join(EmployeeRole)
             .where(col(EmployeeRole.employee_id) == employee.id)
         ).all()
     )
+    if cache is not None:
+        cache["roles"][user.id] = result
+    return result
 
 
 def require(session: Session, user: User, permission: str) -> None:

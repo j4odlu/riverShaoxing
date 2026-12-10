@@ -209,17 +209,69 @@ export type BusinessAttachment = {
 };
 
 /**
- * BusinessPage
+ * BusinessEntry
  */
-export type BusinessPage = {
+export type BusinessEntry = {
     /**
-     * Data
+     * Domain
      */
-    data: Array<BusinessView>;
+    domain: string;
     /**
-     * Count
+     * Id
      */
-    count: number;
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Occurred At
+     */
+    occurred_at: string;
+    /**
+     * Business Date
+     */
+    business_date: string;
+    /**
+     * Route
+     */
+    route: string;
+    /**
+     * Link Id
+     */
+    link_id: string;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string | null;
+    /**
+     * Todo
+     */
+    todo: boolean;
+    /**
+     * Done
+     */
+    done: boolean;
+    /**
+     * Due Date
+     */
+    due_date: string | null;
+    /**
+     * Due At
+     */
+    due_at: string | null;
 };
 
 /**
@@ -1009,6 +1061,24 @@ export type EmployeeView = {
      * Id
      */
     id: string;
+};
+
+/**
+ * EntityChoice
+ */
+export type EntityChoice = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -2696,6 +2766,24 @@ export type NewPassword = {
 };
 
 /**
+ * NoticePage
+ */
+export type NoticePage = {
+    /**
+     * Data
+     */
+    data: Array<NoticeView>;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Unread Count
+     */
+    unread_count: number;
+};
+
+/**
  * NoticeView
  */
 export type NoticeView = {
@@ -3246,6 +3334,28 @@ export type PersonChoice = {
 };
 
 /**
+ * PersonInput
+ */
+export type PersonInput = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Position Id
+     */
+    position_id?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+};
+
+/**
  * PersonOption
  */
 export type PersonOption = {
@@ -3261,6 +3371,62 @@ export type PersonOption = {
      * Department Id
      */
     department_id: string;
+};
+
+/**
+ * PersonView
+ */
+export type PersonView = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Position Id
+     */
+    position_id?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Department Name
+     */
+    department_name: string;
+    /**
+     * Position Name
+     */
+    position_name: string;
+};
+
+/**
+ * PersonnelPage
+ */
+export type PersonnelPage = {
+    /**
+     * Data
+     */
+    data: Array<PersonView>;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Departments
+     */
+    departments: Array<Department>;
+    /**
+     * Positions
+     */
+    positions: Array<Position>;
 };
 
 /**
@@ -3431,6 +3597,24 @@ export type ProductionProgress = {
      * Status
      */
     status: string;
+};
+
+/**
+ * QueryOptions
+ */
+export type QueryOptions = {
+    /**
+     * Customers
+     */
+    customers: Array<EntityChoice>;
+    /**
+     * Products
+     */
+    products: Array<EntityChoice>;
+    /**
+     * People
+     */
+    people: Array<EntityChoice>;
 };
 
 /**
@@ -3758,7 +3942,7 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'matters.read' | 'matters.create' | 'matters.update' | 'matters.submit' | 'matters.receive' | 'matters.assign' | 'matters.work' | 'lab.read' | 'lab.create' | 'lab.update' | 'lab.submit' | 'lab.cancel' | 'lab.receive' | 'lab.assign' | 'lab.work' | 'lab.report' | 'lab.confirm' | 'lab.publish' | 'feedback.read' | 'feedback.create' | 'feedback.update' | 'feedback.submit' | 'feedback.receive' | 'feedback.assign' | 'feedback.work' | 'feedback.close' | 'services.read' | 'services.create' | 'services.update' | 'services.submit' | 'services.supplement' | 'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
+    permissions?: Array<'people.read' | 'people.manage' | 'matters.read' | 'matters.create' | 'matters.update' | 'matters.submit' | 'matters.receive' | 'matters.assign' | 'matters.work' | 'lab.read' | 'lab.create' | 'lab.update' | 'lab.submit' | 'lab.cancel' | 'lab.receive' | 'lab.assign' | 'lab.work' | 'lab.report' | 'lab.confirm' | 'lab.publish' | 'feedback.read' | 'feedback.create' | 'feedback.update' | 'feedback.submit' | 'feedback.receive' | 'feedback.assign' | 'feedback.work' | 'feedback.close' | 'services.read' | 'services.create' | 'services.update' | 'services.submit' | 'services.supplement' | 'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
     /**
      * Customer Scope
      */
@@ -4574,6 +4758,32 @@ export type StockView = {
 };
 
 /**
+ * SummaryView
+ */
+export type SummaryView = {
+    /**
+     * Todo
+     */
+    todo: number;
+    /**
+     * Done
+     */
+    done: number;
+    /**
+     * Overdue
+     */
+    overdue: number;
+    /**
+     * Unread
+     */
+    unread: number;
+    /**
+     * Recent
+     */
+    recent: Array<BusinessEntry>;
+};
+
+/**
  * SupplementCreate
  */
 export type SupplementCreate = {
@@ -5369,6 +5579,20 @@ export type app__modules__feedback__models__RoutingInput = {
 };
 
 /**
+ * BusinessPage
+ */
+export type app__modules__finance__router__BusinessPage = {
+    /**
+     * Data
+     */
+    data: Array<BusinessView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * RoutingView
  */
 export type app__modules__matters__router__RoutingView = {
@@ -5398,6 +5622,26 @@ export type app__modules__sales__models__RoutingInput = {
      * Warehouse Department Id
      */
     warehouse_department_id: string;
+};
+
+/**
+ * BusinessPage
+ */
+export type app__modules__workbench__router__BusinessPage = {
+    /**
+     * Data
+     */
+    data: Array<BusinessEntry>;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Available Domains
+     */
+    available_domains: {
+        [key: string]: string;
+    };
 };
 
 export type productionOptionsData = {
@@ -8577,7 +8821,7 @@ export type financeBusinessRecordsResponses = {
     /**
      * Successful Response
      */
-    200: BusinessPage;
+    200: app__modules__finance__router__BusinessPage;
 };
 
 export type financeBusinessRecordsResponse = financeBusinessRecordsResponses[keyof financeBusinessRecordsResponses];
@@ -10295,3 +10539,248 @@ export type mattersAuditResponses = {
 };
 
 export type mattersAuditResponse = mattersAuditResponses[keyof mattersAuditResponses];
+
+export type workbenchBusinessData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Domain
+         */
+        domain?: 'customers' | 'catalog' | 'orders' | 'production' | 'stock' | 'shipments' | 'logistics' | 'finance' | 'expenses' | 'services' | 'feedback' | 'lab_requests' | 'lab_reports' | 'matters' | 'department_tasks' | 'dispatch' | null;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: string;
+        /**
+         * Category
+         */
+        category?: string;
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
+         * Employee Id
+         */
+        employee_id?: string | null;
+        /**
+         * Item Id
+         */
+        item_id?: string | null;
+        /**
+         * Date From
+         */
+        date_from?: string | null;
+        /**
+         * Date To
+         */
+        date_to?: string | null;
+        /**
+         * Tab
+         */
+        tab?: 'all' | 'todo' | 'done' | 'overdue' | 'recent';
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workbench/business';
+};
+
+export type workbenchBusinessErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type workbenchBusinessError = workbenchBusinessErrors[keyof workbenchBusinessErrors];
+
+export type workbenchBusinessResponses = {
+    /**
+     * Successful Response
+     */
+    200: app__modules__workbench__router__BusinessPage;
+};
+
+export type workbenchBusinessResponse = workbenchBusinessResponses[keyof workbenchBusinessResponses];
+
+export type workbenchSummaryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/workbench/summary';
+};
+
+export type workbenchSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: SummaryView;
+};
+
+export type workbenchSummaryResponse = workbenchSummaryResponses[keyof workbenchSummaryResponses];
+
+export type workbenchNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Unread
+         */
+        unread?: boolean | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/workbench/notices';
+};
+
+export type workbenchNotificationsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type workbenchNotificationsError = workbenchNotificationsErrors[keyof workbenchNotificationsErrors];
+
+export type workbenchNotificationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: NoticePage;
+};
+
+export type workbenchNotificationsResponse = workbenchNotificationsResponses[keyof workbenchNotificationsResponses];
+
+export type workbenchOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/workbench/options';
+};
+
+export type workbenchOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: QueryOptions;
+};
+
+export type workbenchOptionsResponse = workbenchOptionsResponses[keyof workbenchOptionsResponses];
+
+export type personnelRecordsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Department Id
+         */
+        department_id?: string | null;
+        /**
+         * Is Active
+         */
+        is_active?: boolean | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/personnel/';
+};
+
+export type personnelRecordsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type personnelRecordsError = personnelRecordsErrors[keyof personnelRecordsErrors];
+
+export type personnelRecordsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PersonnelPage;
+};
+
+export type personnelRecordsResponse = personnelRecordsResponses[keyof personnelRecordsResponses];
+
+export type personnelCreatePersonData = {
+    body: PersonInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/personnel/';
+};
+
+export type personnelCreatePersonErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type personnelCreatePersonError = personnelCreatePersonErrors[keyof personnelCreatePersonErrors];
+
+export type personnelCreatePersonResponses = {
+    /**
+     * Successful Response
+     */
+    200: PersonView;
+};
+
+export type personnelCreatePersonResponse = personnelCreatePersonResponses[keyof personnelCreatePersonResponses];
+
+export type personnelUpdatePersonData = {
+    body: PersonInput;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/personnel/{object_id}';
+};
+
+export type personnelUpdatePersonErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type personnelUpdatePersonError = personnelUpdatePersonErrors[keyof personnelUpdatePersonErrors];
+
+export type personnelUpdatePersonResponses = {
+    /**
+     * Successful Response
+     */
+    200: PersonView;
+};
+
+export type personnelUpdatePersonResponse = personnelUpdatePersonResponses[keyof personnelUpdatePersonResponses];

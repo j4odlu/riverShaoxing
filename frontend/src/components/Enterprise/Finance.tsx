@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useSearch } from "@tanstack/react-router"
-import { useState } from "react"
+import { useState,useEffect } from "react"
 import {
   type BusinessView,
   type ExpenseCreate,
@@ -44,7 +44,8 @@ export function Finance() {
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState("")
   const [offset, setOffset] = useState(0)
-  const [expenseId, setExpenseId] = useState<string | null>(null)
+  const [expenseId, setExpenseId] = useState<string | null>(tab==="expenses"?id||null:null)
+  useEffect(()=>{setExpenseId(tab==="expenses"?id||null:null)},[id,tab])
   const [newExpense, setNewExpense] = useState(false)
   const [paymentTarget, setPaymentTarget] = useState<{
     business?: BusinessView

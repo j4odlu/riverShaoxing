@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
+import { Link,useSearch } from "@tanstack/react-router"
 import { useState } from "react"
 import { type CatalogInput, type CatalogItem, CatalogService } from "@/client"
 import { Button } from "@/components/ui/button"
@@ -18,7 +18,8 @@ import { BusinessFiles } from "./BusinessFiles"
 export function Catalog() {
   const { data: context } = useEnterprise()
   const qc = useQueryClient()
-  const [search, setSearch] = useState("")
+  const route=useSearch({from:"/_layout/catalog"})
+  const [search, setSearch] = useState(route.code||"")
   const [category, setCategory] = useState("")
   const [active, setActive] = useState("")
   const [offset, setOffset] = useState(0)

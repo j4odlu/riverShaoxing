@@ -1,6 +1,6 @@
 # 项目核心事实
 
-更新：2026-12-10。客户业务依据：docs/requirements/project-brief.md。
+更新：2026-12-11。客户业务依据：docs/requirements/project-brief.md。
 
 目标：中国中小制造企业综合经营管理系统，统一业务对象与跨部门协作；核心业务独立于 AI。
 
@@ -90,3 +90,8 @@ M5最终浏览器收尾：39通过/0失败/0跳过（3.3分钟，含setup），�
 ## M6 开发中（2026-12-11）
 
 用户接受f56d418 / milestone/m5-local；当前分支codex/m6-trial-readiness。M6.1已实现同源部门事项/历史/路由，行政/宣传/督办共用原task/Inbox/worker/files/audit，全部暂定演示配置。191项真实PG与3项切片Chromium通过、构建及迁移通过，head=7a2989c3fa3a；M6.2/3及最终M6.4继续开发。M5基线真实备份→独立库/独立附件恢复已演练，最终M6数据还需复验，不能冒充全部M6恢复完成。Docker仍缺失，未改宿主机；云部署未做。客户正式验收未完成。
+
+
+## M6 当前权威状态（2026-12-11，覆盖上文阶段性“当前”）
+
+M5本地结果获用户接受，基线f56d418/milestone/m5-local；分支codex/m6-trial-readiness。M6.1 a8a4454/milestone/m6-1-local已本地验证。M6.2统一工作台/通知分页/授权联合查询/基本人员管理已通过200项全量真实PG和4项切片Chromium；当前迁移head=7a2989c3fa3a。M6.3历史与移动、M6.4最终备份恢复及交付材料开发中，不宣称M6完成。Docker仍缺失，部署、云、实体手机、规模压测及客户正式验收未完成。

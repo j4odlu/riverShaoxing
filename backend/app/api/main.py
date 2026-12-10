@@ -10,6 +10,7 @@ from app.modules.finance.router import router as finance_router
 from app.modules.inventory.router import router as inventory_router
 from app.modules.laboratory.router import router as laboratory_router
 from app.modules.matters.router import router as matters_router
+from app.modules.organization.personnel import router as personnel_router
 from app.modules.organization.router import router as organization_router
 from app.modules.production.router import router as production_router
 from app.modules.sales.router import router as sales_router
@@ -17,6 +18,7 @@ from app.modules.service_records.router import router as services_router
 from app.modules.shipping.dispatch import router as dispatch_router
 from app.modules.shipping.logistics import router as logistics_router
 from app.modules.shipping.router import router as shipping_router
+from app.modules.workbench.router import router as workbench_router
 
 api_router = APIRouter()
 api_router.include_router(production_router)
@@ -49,3 +51,7 @@ api_router.include_router(feedback_router)
 api_router.include_router(laboratory_router)
 
 api_router.include_router(matters_router)
+
+api_router.include_router(workbench_router)
+
+api_router.include_router(personnel_router)

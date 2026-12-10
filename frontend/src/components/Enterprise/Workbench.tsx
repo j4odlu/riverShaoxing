@@ -1,13 +1,56 @@
+import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { can, formatTime, useEnterprise } from "@/lib/enterprise"
+import { useState } from "react"
+import { WorkbenchService } from "@/client"
+import { Button } from "@/components/ui/button"
+import {
+  can,
+  errorText,
+  Field,
+  selectClass,
+  TextField,
+  useEnterprise,
+} from "@/lib/enterprise"
 import { NotificationInbox } from "./DispatchTasks"
-import { RelatedFeedback } from "./Feedback"
-import { RelatedLaboratory } from "./Laboratory"
-import { MatterWorkbench } from "./Matters"
-import { OrderWorkbench } from "./Orders"
+import {
+  BusinessEntries,
+  BusinessPager,
+  type BusinessTab,
+} from "./UnifiedQueries"
 
 export function Workbench({ home = false }: { home?: boolean }) {
   const { data, isLoading, error } = useEnterprise()
+  const [tab, setTab] = useState<BusinessTab>("todo")
+  const [domain, setDomain] = useState("")
+  const [search, setSearch] = useState("")
+  const [offset, setOffset] = useState(0)
+  const summary = useQuery({
+    queryKey: ["workbench-summary"],
+    queryFn: async () => (await WorkbenchService.summary()).data,
+    enabled: Boolean(data),
+    refetchInterval: 15000,
+  })
+  const records = useQuery({
+    queryKey: ["unified-workbench", tab, domain, search, offset],
+    queryFn: async () =>
+      (
+        await WorkbenchService.business({
+          query: {
+            tab,
+            domain: (domain || undefined) as "matters" | undefined,
+            search,
+            offset,
+            limit: 10,
+          },
+        })
+      ).data,
+    enabled: Boolean(data),
+    refetchInterval: 15000,
+  })
+  const selectTab = (value: BusinessTab) => {
+    setTab(value)
+    setOffset(0)
+  }
   if (isLoading) return <p>正在加载工作台…</p>
   if (error) return <p role="alert">工作台加载失败，请刷新重试</p>
   return (
@@ -36,106 +79,180 @@ export function Workbench({ home = false }: { home?: boolean }) {
           {new Intl.NumberFormat("zh-CN").format(data?.customer_count || 0)}
         </strong>
       </p>
-      {can(data, "customers.read") && (
-        <>
-          <Link className="underline" to="/customers">
-            进入客户管理
-          </Link>
-          <h2 className="text-lg font-semibold">最近新增的授权客户</h2>
-          {data?.recent_customers.length ? (
-            <ul className="space-y-3">
-              {data.recent_customers.map((c) => (
-                <li key={c.id}>
-                  <Link
-                    className="underline"
-                    to="/customers"
-                    search={{ id: c.id }}
-                  >
-                    {c.code} · {c.name}
-                  </Link>
-                  <span className="ml-3 text-sm text-muted-foreground">
-                    {formatTime(c.created_at)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>暂无授权客户</p>
-          )}
-        </>
-      )}
-      <NotificationInbox />
-      <MatterWorkbench />
-      <OrderWorkbench />
-      {can(data, "lab.read") && (
-        <>
-          <Link
-            className="underline block"
-            to="/laboratory"
-            search={{ mine: true }}
+      {summary.error && <p role="alert">{errorText(summary.error)}</p>}
+      <section
+        className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+        data-testid="workbench-summary"
+      >
+        {(
+          [
+            ["todo", "我的待办", summary.data?.todo],
+            ["done", "我的已办", summary.data?.done],
+            ["overdue", "超时任务", summary.data?.overdue],
+          ] as const
+        ).map(([key, label, count]) => (
+          <Button
+            key={key}
+            variant={tab === key ? "default" : "outline"}
+            className="h-auto p-4 flex-col gap-2"
+            onClick={() => selectTab(key)}
           >
-            实验申请、任务及报告
-          </Link>
-          <RelatedLaboratory />
-        </>
-      )}
-      {can(data, "feedback.read") && (
-        <>
-          <Link
-            className="underline block"
-            to="/feedback"
-            search={{ mine: true }}
+            {label}
+            <strong>
+              {count === undefined
+                ? "—"
+                : new Intl.NumberFormat("zh-CN").format(count)}
+            </strong>
+          </Button>
+        ))}
+        <a
+          href="#business-notifications"
+          className="rounded-lg border p-4 text-center space-y-2"
+        >
+          <p>未读通知</p>
+          <strong>
+            {summary.data
+              ? new Intl.NumberFormat("zh-CN").format(summary.data.unread)
+              : "—"}
+          </strong>
+        </a>
+      </section>
+      <section className="space-y-4" data-testid="workbench-business">
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant={tab === "recent" ? "default" : "outline"}
+            onClick={() => selectTab("recent")}
           >
-            反馈与总经办待办处理
-          </Link>
-          <RelatedFeedback />
-        </>
-      )}
-      {can(data, "services.read") && (
-        <Link className="underline block" to="/services">
-          技术服务与客户回传
-        </Link>
-      )}
-      {(can(data, "finance.read") || can(data, "expenses.read")) && (
-        <Link className="underline block" to="/finance">
-          业务财务、收付款及独立费用
-        </Link>
-      )}
-      {can(data, "dispatch.read") && (
-        <Link className="underline block" to="/dispatch-tasks">
-          待发货与12小时提醒
-        </Link>
-      )}
-      {can(data, "shipments.read") && (
-        <Link className="underline block" to="/shipments">
-          发货单与履约
-        </Link>
-      )}
-      {can(data, "production.read") && (
-        <Link className="underline block" to="/production">
-          生产工单与领退料
-        </Link>
-      )}
-      {can(data, "inventory.read") && (
-        <Link className="underline block" to="/inventory">
-          仓库与库存业务
-        </Link>
-      )}
-      {can(data, "tasks.read") && (
-        <div className="flex flex-wrap gap-4">
-          <Link className="underline" to="/production-tasks">
-            生产部门任务
-          </Link>
-          <Link className="underline" to="/warehouse-tasks">
-            仓库履约任务
+            最近业务
+          </Button>
+          <Link className="underline self-center" to="/business-query">
+            统一业务查询
           </Link>
         </div>
-      )}
-      {can(data, "organization.manage") && (
-        <Link className="block underline" to="/system">
-          管理组织与权限
-        </Link>
-      )}
+        <p className="text-sm text-muted-foreground">
+          已办按当前授权的已处理或已接收记录展示。部门接收订单需求不代表实际生产、发货或财务业务已完成。
+        </p>
+        <TextField
+          label="搜索工作台编号或标题"
+          value={search}
+          onChange={(v) => {
+            setSearch(v)
+            setOffset(0)
+          }}
+        />
+        <Field label="工作台业务类型">
+          <select
+            className={selectClass}
+            value={domain}
+            onChange={(e) => {
+              setDomain(e.target.value)
+              setOffset(0)
+            }}
+          >
+            <option value="">全部授权业务</option>
+            {Object.entries(records.data?.available_domains || {}).map(
+              ([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ),
+            )}
+          </select>
+        </Field>
+        {records.error && <p role="alert">{errorText(records.error)}</p>}
+        <p>共 {records.data?.count || 0} 条授权记录</p>
+        <BusinessEntries
+          entries={records.data?.data || []}
+          empty={tab === "todo" ? "暂无授权待办" : "暂无授权业务记录"}
+        />
+        <BusinessPager
+          offset={offset}
+          count={records.data?.count || 0}
+          onChange={setOffset}
+        />
+      </section>
+      <div id="business-notifications">
+        <NotificationInbox />
+      </div>
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">常用功能</h2>
+        <div className="flex flex-wrap gap-4">
+          {can(data, "customers.read") && (
+            <Link className="underline" to="/customers">
+              客户管理
+            </Link>
+          )}
+          {can(data, "catalog.read") && (
+            <Link className="underline" to="/catalog">
+              产品及物料
+            </Link>
+          )}
+          {can(data, "orders.read") && (
+            <Link className="underline" to="/orders">
+              销售订单
+            </Link>
+          )}
+          {can(data, "production.read") && (
+            <Link className="underline" to="/production">
+              生产工单与领退料
+            </Link>
+          )}
+          {can(data, "inventory.read") && (
+            <Link className="underline" to="/inventory">
+              仓库与库存业务
+            </Link>
+          )}
+          {can(data, "shipments.read") && (
+            <Link className="underline" to="/shipments">
+              发货与物流
+            </Link>
+          )}
+          {can(data, "dispatch.read") && (
+            <Link className="underline" to="/dispatch-tasks">
+              待发货与12小时提醒
+            </Link>
+          )}
+          {(can(data, "finance.read") || can(data, "expenses.read")) && (
+            <Link className="underline" to="/finance">
+              业务财务与费用
+            </Link>
+          )}
+          {can(data, "services.read") && (
+            <Link className="underline" to="/services">
+              技术服务
+            </Link>
+          )}
+          {can(data, "feedback.read") && (
+            <Link className="underline" to="/feedback" search={{ mine: true }}>
+              反馈与总经办处理
+            </Link>
+          )}
+          {can(data, "lab.read") && (
+            <Link
+              className="underline"
+              to="/laboratory"
+              search={{ mine: true }}
+            >
+              实验申请与报告
+            </Link>
+          )}
+          {can(data, "matters.read") && (
+            <Link className="underline" to="/matters" search={{ mine: true }}>
+              部门事项（暂定演示）
+            </Link>
+          )}
+          {can(data, "people.read") && (
+            <Link className="underline" to="/personnel">
+              基础人员（暂定演示）
+            </Link>
+          )}
+          {can(data, "organization.manage") && (
+            <Link className="underline" to="/system">
+              组织账号与权限
+            </Link>
+          )}
+        </div>
+      </section>
     </div>
   )
 }

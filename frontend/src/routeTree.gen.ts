@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutBusinessQueryRouteImport } from './routes/_layout/business-query'
 import { Route as LayoutCatalogRouteImport } from './routes/_layout/catalog'
 import { Route as LayoutCustomersRouteImport } from './routes/_layout/customers'
 import { Route as LayoutDictionariesRouteImport } from './routes/_layout/dictionaries'
@@ -27,6 +28,7 @@ import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutLaboratoryRouteImport } from './routes/_layout/laboratory'
 import { Route as LayoutMattersRouteImport } from './routes/_layout/matters'
 import { Route as LayoutOrdersRouteImport } from './routes/_layout/orders'
+import { Route as LayoutPersonnelRouteImport } from './routes/_layout/personnel'
 import { Route as LayoutProductionRouteImport } from './routes/_layout/production'
 import { Route as LayoutProductionTasksRouteImport } from './routes/_layout/production-tasks'
 import { Route as LayoutServicesRouteImport } from './routes/_layout/services'
@@ -68,6 +70,11 @@ const LayoutIndexRoute = LayoutIndexRouteImport.update({
 const LayoutAdminRoute = LayoutAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutBusinessQueryRoute = LayoutBusinessQueryRouteImport.update({
+  id: '/business-query',
+  path: '/business-query',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutCatalogRoute = LayoutCatalogRouteImport.update({
@@ -125,6 +132,11 @@ const LayoutOrdersRoute = LayoutOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutPersonnelRoute = LayoutPersonnelRouteImport.update({
+  id: '/personnel',
+  path: '/personnel',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutProductionRoute = LayoutProductionRouteImport.update({
   id: '/production',
   path: '/production',
@@ -173,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/business-query': typeof LayoutBusinessQueryRoute
   '/catalog': typeof LayoutCatalogRoute
   '/customers': typeof LayoutCustomersRoute
   '/dictionaries': typeof LayoutDictionariesRoute
@@ -184,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/laboratory': typeof LayoutLaboratoryRoute
   '/matters': typeof LayoutMattersRoute
   '/orders': typeof LayoutOrdersRoute
+  '/personnel': typeof LayoutPersonnelRoute
   '/production': typeof LayoutProductionRoute
   '/production-tasks': typeof LayoutProductionTasksRoute
   '/services': typeof LayoutServicesRoute
@@ -199,6 +213,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/business-query': typeof LayoutBusinessQueryRoute
   '/catalog': typeof LayoutCatalogRoute
   '/customers': typeof LayoutCustomersRoute
   '/dictionaries': typeof LayoutDictionariesRoute
@@ -210,6 +225,7 @@ export interface FileRoutesByTo {
   '/laboratory': typeof LayoutLaboratoryRoute
   '/matters': typeof LayoutMattersRoute
   '/orders': typeof LayoutOrdersRoute
+  '/personnel': typeof LayoutPersonnelRoute
   '/production': typeof LayoutProductionRoute
   '/production-tasks': typeof LayoutProductionTasksRoute
   '/services': typeof LayoutServicesRoute
@@ -228,6 +244,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
+  '/_layout/business-query': typeof LayoutBusinessQueryRoute
   '/_layout/catalog': typeof LayoutCatalogRoute
   '/_layout/customers': typeof LayoutCustomersRoute
   '/_layout/dictionaries': typeof LayoutDictionariesRoute
@@ -239,6 +256,7 @@ export interface FileRoutesById {
   '/_layout/laboratory': typeof LayoutLaboratoryRoute
   '/_layout/matters': typeof LayoutMattersRoute
   '/_layout/orders': typeof LayoutOrdersRoute
+  '/_layout/personnel': typeof LayoutPersonnelRoute
   '/_layout/production': typeof LayoutProductionRoute
   '/_layout/production-tasks': typeof LayoutProductionTasksRoute
   '/_layout/services': typeof LayoutServicesRoute
@@ -258,6 +276,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/business-query'
     | '/catalog'
     | '/customers'
     | '/dictionaries'
@@ -269,6 +288,7 @@ export interface FileRouteTypes {
     | '/laboratory'
     | '/matters'
     | '/orders'
+    | '/personnel'
     | '/production'
     | '/production-tasks'
     | '/services'
@@ -284,6 +304,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/business-query'
     | '/catalog'
     | '/customers'
     | '/dictionaries'
@@ -295,6 +316,7 @@ export interface FileRouteTypes {
     | '/laboratory'
     | '/matters'
     | '/orders'
+    | '/personnel'
     | '/production'
     | '/production-tasks'
     | '/services'
@@ -312,6 +334,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_layout/admin'
+    | '/_layout/business-query'
     | '/_layout/catalog'
     | '/_layout/customers'
     | '/_layout/dictionaries'
@@ -323,6 +346,7 @@ export interface FileRouteTypes {
     | '/_layout/laboratory'
     | '/_layout/matters'
     | '/_layout/orders'
+    | '/_layout/personnel'
     | '/_layout/production'
     | '/_layout/production-tasks'
     | '/_layout/services'
@@ -391,6 +415,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof LayoutAdminRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/business-query': {
+      id: '/_layout/business-query'
+      path: '/business-query'
+      fullPath: '/business-query'
+      preLoaderRoute: typeof LayoutBusinessQueryRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/catalog': {
@@ -470,6 +501,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutOrdersRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/personnel': {
+      id: '/_layout/personnel'
+      path: '/personnel'
+      fullPath: '/personnel'
+      preLoaderRoute: typeof LayoutPersonnelRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/production': {
       id: '/_layout/production'
       path: '/production'
@@ -531,6 +569,7 @@ declare module '@tanstack/react-router' {
 
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
+  LayoutBusinessQueryRoute: typeof LayoutBusinessQueryRoute
   LayoutCatalogRoute: typeof LayoutCatalogRoute
   LayoutCustomersRoute: typeof LayoutCustomersRoute
   LayoutDictionariesRoute: typeof LayoutDictionariesRoute
@@ -542,6 +581,7 @@ interface LayoutRouteChildren {
   LayoutLaboratoryRoute: typeof LayoutLaboratoryRoute
   LayoutMattersRoute: typeof LayoutMattersRoute
   LayoutOrdersRoute: typeof LayoutOrdersRoute
+  LayoutPersonnelRoute: typeof LayoutPersonnelRoute
   LayoutProductionRoute: typeof LayoutProductionRoute
   LayoutProductionTasksRoute: typeof LayoutProductionTasksRoute
   LayoutServicesRoute: typeof LayoutServicesRoute
@@ -555,6 +595,7 @@ interface LayoutRouteChildren {
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
+  LayoutBusinessQueryRoute: LayoutBusinessQueryRoute,
   LayoutCatalogRoute: LayoutCatalogRoute,
   LayoutCustomersRoute: LayoutCustomersRoute,
   LayoutDictionariesRoute: LayoutDictionariesRoute,
@@ -566,6 +607,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutLaboratoryRoute: LayoutLaboratoryRoute,
   LayoutMattersRoute: LayoutMattersRoute,
   LayoutOrdersRoute: LayoutOrdersRoute,
+  LayoutPersonnelRoute: LayoutPersonnelRoute,
   LayoutProductionRoute: LayoutProductionRoute,
   LayoutProductionTasksRoute: LayoutProductionTasksRoute,
   LayoutServicesRoute: LayoutServicesRoute,
