@@ -238,6 +238,18 @@ def post_shipment(
     if order.status != "confirmed":
         raise HTTPException(409, "未确认或取消订单不能发货")
     if action == "reverse":
+        from app.modules.shipping.logistics_models import Tracking
+
+        handed = session.exec(
+            select(Tracking).where(
+                col(Tracking.shipment_id) == obj.id,
+                col(Tracking.handoff_at).is_not(None),
+            )
+        ).first()
+        if handed:
+            raise HTTPException(
+                409, "已经实际交物流，不能作为未交付错误直接冲销；请等待正式退货规则"
+            )
         latest = session.exec(
             select(Shipment)
             .join(
@@ -275,6 +287,33 @@ def post_shipment(
             get_datetime_utc() if action == "confirm" else None
         )
         session.add(doc)
+        session.flush()
+        from app.modules.shipping.dispatch import sync_deadline
+
+        sync_deadline(session, order)
+        if action == "reverse":
+            for tracking in session.exec(
+                select(Tracking).where(col(Tracking.shipment_id) == obj.id)
+            ).all():
+                record(
+                    session,
+                    user,
+                    "logistics.auto_cancel",
+                    "logistics",
+                    tracking.id,
+                    tracking.tracking_number,
+                    {"status": tracking.status, "version": tracking.version},
+                    {
+                        "status": "cancelled",
+                        "version": tracking.version + 1,
+                        "reason": data.reason,
+                        "shipment_code": obj.code,
+                    },
+                )
+                tracking.updated_at = get_datetime_utc()
+                tracking.status = "cancelled"
+                tracking.version += 1
+                session.add(tracking)
         record(
             session,
             user,

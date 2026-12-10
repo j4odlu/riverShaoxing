@@ -608,6 +608,52 @@ export type CustomerUpdate = {
 };
 
 /**
+ * DeadlineView
+ */
+export type DeadlineView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+    /**
+     * Ready At
+     */
+    ready_at: string;
+    /**
+     * Due At
+     */
+    due_at: string;
+    /**
+     * State
+     */
+    state: string;
+    /**
+     * Reminder State
+     */
+    reminder_state: string;
+    /**
+     * Attempts
+     */
+    attempts: number;
+    /**
+     * Error
+     */
+    error: string;
+};
+
+/**
  * Department
  */
 export type Department = {
@@ -665,6 +711,70 @@ export type DictionaryInput = {
      * Is Active
      */
     is_active?: boolean;
+};
+
+/**
+ * DispatchTaskPage
+ */
+export type DispatchTaskPage = {
+    /**
+     * Data
+     */
+    data: Array<DispatchTaskView>;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Warehouses
+     */
+    warehouses: Array<WarehouseOption>;
+};
+
+/**
+ * DispatchTaskView
+ */
+export type DispatchTaskView = {
+    /**
+     * Id
+     */
+    id: string | null;
+    /**
+     * Task Id
+     */
+    task_id: string;
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Order Code
+     */
+    order_code: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string | null;
+    /**
+     * Ready At
+     */
+    ready_at: string | null;
+    /**
+     * Due At
+     */
+    due_at: string | null;
+    /**
+     * Reminder State
+     */
+    reminder_state: string | null;
+    /**
+     * Lines
+     */
+    lines: Array<FulfillmentLine>;
 };
 
 /**
@@ -1087,6 +1197,44 @@ export type NewPassword = {
      * New Password
      */
     new_password: string;
+};
+
+/**
+ * NoticeView
+ */
+export type NoticeView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Source Type
+     */
+    source_type: string;
+    /**
+     * Source Id
+     */
+    source_id: string;
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Order Code
+     */
+    order_code: string;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Is Read
+     */
+    is_read: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -1572,6 +1720,20 @@ export type ProductionProgress = {
 };
 
 /**
+ * ReadyInput
+ */
+export type ReadyInput = {
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Warehouse Id
+     */
+    warehouse_id: string;
+};
+
+/**
  * ReconcileResult
  */
 export type ReconcileResult = {
@@ -1712,7 +1874,7 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
+    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
     /**
      * Customer Scope
      */
@@ -2386,6 +2548,156 @@ export type Token = {
      * Token Type
      */
     token_type?: string;
+};
+
+/**
+ * TrackingCreate
+ */
+export type TrackingCreate = {
+    /**
+     * Carrier
+     */
+    carrier: string;
+    /**
+     * Tracking Number
+     */
+    tracking_number: string;
+    /**
+     * Contact
+     */
+    contact?: string;
+    /**
+     * Status
+     */
+    status?: 'registered' | 'in_transit' | 'delivered' | 'exception' | 'cancelled';
+    /**
+     * Shipping At
+     */
+    shipping_at?: string | null;
+    /**
+     * Expected At
+     */
+    expected_at?: string | null;
+    /**
+     * Signed At
+     */
+    signed_at?: string | null;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Request Id
+     */
+    request_id: string;
+};
+
+/**
+ * TrackingUpdate
+ */
+export type TrackingUpdate = {
+    /**
+     * Carrier
+     */
+    carrier: string;
+    /**
+     * Tracking Number
+     */
+    tracking_number: string;
+    /**
+     * Contact
+     */
+    contact?: string;
+    /**
+     * Status
+     */
+    status?: 'registered' | 'in_transit' | 'delivered' | 'exception' | 'cancelled';
+    /**
+     * Shipping At
+     */
+    shipping_at?: string | null;
+    /**
+     * Expected At
+     */
+    expected_at?: string | null;
+    /**
+     * Signed At
+     */
+    signed_at?: string | null;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
+ * TrackingView
+ */
+export type TrackingView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Shipment Id
+     */
+    shipment_id: string;
+    /**
+     * Carrier
+     */
+    carrier: string;
+    /**
+     * Tracking Number
+     */
+    tracking_number: string;
+    /**
+     * Contact
+     */
+    contact: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Shipping At
+     */
+    shipping_at: string | null;
+    /**
+     * Expected At
+     */
+    expected_at: string | null;
+    /**
+     * Signed At
+     */
+    signed_at: string | null;
+    /**
+     * Handoff At
+     */
+    handoff_at: string | null;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Version
+     */
+    version: number;
 };
 
 /**
@@ -4146,7 +4458,7 @@ export type businessFilesListFilesData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics';
         /**
          * Object Id
          */
@@ -4182,7 +4494,7 @@ export type businessFilesUploadData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics';
         /**
          * Object Id
          */
@@ -5678,3 +5990,288 @@ export type shippingFulfillmentResponses = {
 };
 
 export type shippingFulfillmentResponse = shippingFulfillmentResponses[keyof shippingFulfillmentResponses];
+
+export type logisticsListTrackingData = {
+    body?: never;
+    path: {
+        /**
+         * Shipment Id
+         */
+        shipment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/shipments/{shipment_id}/tracking';
+};
+
+export type logisticsListTrackingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type logisticsListTrackingError = logisticsListTrackingErrors[keyof logisticsListTrackingErrors];
+
+export type logisticsListTrackingResponses = {
+    /**
+     * Response Logistics-List Tracking
+     *
+     * Successful Response
+     */
+    200: Array<TrackingView>;
+};
+
+export type logisticsListTrackingResponse = logisticsListTrackingResponses[keyof logisticsListTrackingResponses];
+
+export type logisticsCreateTrackingData = {
+    body: TrackingCreate;
+    path: {
+        /**
+         * Shipment Id
+         */
+        shipment_id: string;
+    };
+    query?: never;
+    url: '/api/v1/shipments/{shipment_id}/tracking';
+};
+
+export type logisticsCreateTrackingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type logisticsCreateTrackingError = logisticsCreateTrackingErrors[keyof logisticsCreateTrackingErrors];
+
+export type logisticsCreateTrackingResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrackingView;
+};
+
+export type logisticsCreateTrackingResponse = logisticsCreateTrackingResponses[keyof logisticsCreateTrackingResponses];
+
+export type logisticsUpdateTrackingData = {
+    body: TrackingUpdate;
+    path: {
+        /**
+         * Tracking Id
+         */
+        tracking_id: string;
+    };
+    query?: never;
+    url: '/api/v1/tracking/{tracking_id}';
+};
+
+export type logisticsUpdateTrackingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type logisticsUpdateTrackingError = logisticsUpdateTrackingErrors[keyof logisticsUpdateTrackingErrors];
+
+export type logisticsUpdateTrackingResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrackingView;
+};
+
+export type logisticsUpdateTrackingResponse = logisticsUpdateTrackingResponses[keyof logisticsUpdateTrackingResponses];
+
+export type logisticsTrackingAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Tracking Id
+         */
+        tracking_id: string;
+    };
+    query?: never;
+    url: '/api/v1/tracking/{tracking_id}/audit';
+};
+
+export type logisticsTrackingAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type logisticsTrackingAuditError = logisticsTrackingAuditErrors[keyof logisticsTrackingAuditErrors];
+
+export type logisticsTrackingAuditResponses = {
+    /**
+     * Response Logistics-Tracking Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type logisticsTrackingAuditResponse = logisticsTrackingAuditResponses[keyof logisticsTrackingAuditResponses];
+
+export type dispatchTasksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/dispatch-tasks/';
+};
+
+export type dispatchTasksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type dispatchTasksError = dispatchTasksErrors[keyof dispatchTasksErrors];
+
+export type dispatchTasksResponses = {
+    /**
+     * Successful Response
+     */
+    200: DispatchTaskPage;
+};
+
+export type dispatchTasksResponse = dispatchTasksResponses[keyof dispatchTasksResponses];
+
+export type dispatchReadyData = {
+    body: ReadyInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/dispatch-tasks/ready';
+};
+
+export type dispatchReadyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type dispatchReadyError = dispatchReadyErrors[keyof dispatchReadyErrors];
+
+export type dispatchReadyResponses = {
+    /**
+     * Successful Response
+     */
+    200: DeadlineView;
+};
+
+export type dispatchReadyResponse = dispatchReadyResponses[keyof dispatchReadyResponses];
+
+export type dispatchNoticesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/notices/';
+};
+
+export type dispatchNoticesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type dispatchNoticesError = dispatchNoticesErrors[keyof dispatchNoticesErrors];
+
+export type dispatchNoticesResponses = {
+    /**
+     * Response Dispatch-Notices
+     *
+     * Successful Response
+     */
+    200: Array<NoticeView>;
+};
+
+export type dispatchNoticesResponse = dispatchNoticesResponses[keyof dispatchNoticesResponses];
+
+export type dispatchReadNoticeData = {
+    body?: never;
+    path: {
+        /**
+         * Notice Id
+         */
+        notice_id: string;
+    };
+    query?: never;
+    url: '/api/v1/notices/{notice_id}/read';
+};
+
+export type dispatchReadNoticeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type dispatchReadNoticeError = dispatchReadNoticeErrors[keyof dispatchReadNoticeErrors];
+
+export type dispatchReadNoticeResponses = {
+    /**
+     * Successful Response
+     */
+    200: NoticeView;
+};
+
+export type dispatchReadNoticeResponse = dispatchReadNoticeResponses[keyof dispatchReadNoticeResponses];
+
+export type dispatchOrderDeadlineData = {
+    body?: never;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}/dispatch-status';
+};
+
+export type dispatchOrderDeadlineErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type dispatchOrderDeadlineError = dispatchOrderDeadlineErrors[keyof dispatchOrderDeadlineErrors];
+
+export type dispatchOrderDeadlineResponses = {
+    /**
+     * Response Dispatch-Order Deadline
+     *
+     * Successful Response
+     */
+    200: DeadlineView | null;
+};
+
+export type dispatchOrderDeadlineResponse = dispatchOrderDeadlineResponses[keyof dispatchOrderDeadlineResponses];

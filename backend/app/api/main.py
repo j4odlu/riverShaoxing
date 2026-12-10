@@ -9,6 +9,8 @@ from app.modules.inventory.router import router as inventory_router
 from app.modules.organization.router import router as organization_router
 from app.modules.production.router import router as production_router
 from app.modules.sales.router import router as sales_router
+from app.modules.shipping.dispatch import router as dispatch_router
+from app.modules.shipping.logistics import router as logistics_router
 from app.modules.shipping.router import router as shipping_router
 
 api_router = APIRouter()
@@ -29,3 +31,6 @@ if settings.FASTAPI_ENV == "development":
     api_router.include_router(private.router)
 
 api_router.include_router(shipping_router)
+
+api_router.include_router(logistics_router)
+api_router.include_router(dispatch_router)

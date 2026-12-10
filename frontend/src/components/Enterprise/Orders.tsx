@@ -4,6 +4,7 @@ import { useState } from "react"
 import {
   CatalogService,
   CustomersService,
+  DispatchService,
   type OrderCreate,
   type OrderPricing,
   type OrderView,
@@ -29,6 +30,7 @@ import {
 } from "@/lib/sales"
 import { AuditSummary } from "./AuditSummary"
 import { BusinessFiles } from "./BusinessFiles"
+import { Logistics } from "./Logistics"
 
 type OrderInput = Omit<OrderCreate, "request_id">
 
@@ -838,6 +840,12 @@ export function OrderWorkbench() {
 }
 
 function OrderFulfillment({ orderId }: { orderId: string }) {
+  const deadline = useQuery({
+    queryKey: ["order-deadline", orderId],
+    queryFn: async () =>
+      (await DispatchService.orderDeadline({ path: { order_id: orderId } }))
+        .data,
+  })
   const q = useQuery({
     queryKey: ["order-fulfillment", orderId],
     queryFn: async () =>
@@ -854,6 +862,19 @@ function OrderFulfillment({ orderId }: { orderId: string }) {
       data-testid="order-fulfillment"
     >
       <h2 className="font-semibold">真实发货履约</h2>
+      {deadline.data ? (
+        <p>
+          备货就绪：{formatTime(deadline.data.ready_at)} · 截止：
+          {formatTime(deadline.data.due_at)} ·{" "}
+          {deadline.data.state === "completed"
+            ? "已完成"
+            : deadline.data.reminder_state === "sent"
+              ? "超时提醒已送达站内"
+              : "按持久化截止时间等待扫描"}
+        </p>
+      ) : (
+        <p>尚未确认备货就绪，不虚构12小时起点。</p>
+      )}
       {q.error && <p role="alert">{errorText(q.error)}</p>}
       <p>履约状态：{states[q.data?.status || "pending"]}</p>
       {q.data?.lines.map((r) => (
@@ -886,6 +907,7 @@ function OrderFulfillment({ orderId }: { orderId: string }) {
             }{" "}
             · {s.shipping_date}
           </span>
+          <Logistics shipmentId={s.id} />
         </div>
       ))}
     </section>

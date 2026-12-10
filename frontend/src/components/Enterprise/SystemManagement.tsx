@@ -36,6 +36,9 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "dispatch.read": "查看发货任务与提醒",
+  "dispatch.ready": "确认备货就绪计时",
+  "logistics.manage": "维护物流信息",
   "shipments.read": "查看发货",
   "shipments.create": "起草发货",
   "shipments.confirm": "确认销售出库",

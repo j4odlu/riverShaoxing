@@ -293,10 +293,25 @@ def stock_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
 def shipping_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
     from sqlalchemy import or_
 
+    from app.modules.sales.models import FulfillmentTask
+    from app.modules.shipping.dispatch import task_condition
+    from app.modules.shipping.dispatch_models import DispatchDeadline
+    from app.modules.shipping.logistics_models import Tracking
     from app.modules.shipping.models import Shipment
     from app.modules.shipping.policy import shipment_filter
 
+    deadlines = (
+        select(col(DispatchDeadline.id))
+        .join(FulfillmentTask, col(FulfillmentTask.id) == col(DispatchDeadline.task_id))
+        .where(task_condition(session, user))
+    )
     shipments = select(col(Shipment.id)).where(shipment_filter(session, user))
+    logistics = select(col(Tracking.id)).where(col(Tracking.shipment_id).in_(shipments))
     return or_(
-        col(AuditLog.object_type) != "shipment", col(AuditLog.object_id).in_(shipments)
+        col(AuditLog.object_type).notin_(
+            ["shipment", "logistics", "dispatch_deadline"]
+        ),
+        col(AuditLog.object_id).in_(logistics),
+        col(AuditLog.object_id).in_(deadlines),
+        col(AuditLog.object_id).in_(shipments),
     )

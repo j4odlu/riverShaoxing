@@ -93,7 +93,13 @@ def customer_filter(
     grants = select(col(CustomerGrant.customer_id)).where(
         col(CustomerGrant.employee_id) == employee.id
     )
-    if permission not in ("customers.read", "orders.read", "orders.price", "shipments.read"):
+    if permission not in (
+        "customers.read",
+        "orders.read",
+        "orders.price",
+        "shipments.read",
+        "dispatch.read",
+    ):
         grants = grants.where(col(CustomerGrant.access) == "update")
     clauses.append(col(Customer.id).in_(grants))
     return or_(*clauses)

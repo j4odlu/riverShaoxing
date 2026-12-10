@@ -27,7 +27,36 @@ def authorize(
     object_id: uuid.UUID,
     write: bool = False,
 ) -> None:
-    if kind == "shipment":
+    if kind == "logistics":
+        from app.modules.inventory.models import StockDocument
+        from app.modules.sales.models import SalesOrder
+        from app.modules.shipping.logistics_models import Tracking
+        from app.modules.shipping.policy import shipment_access
+
+        tracking_file = session.get(Tracking, object_id)
+        if not tracking_file:
+            raise HTTPException(404, "物流记录不存在")
+        shipment_file = shipment_access(
+            session,
+            user,
+            tracking_file.shipment_id,
+            "logistics.manage" if write else "shipments.read",
+        )
+        if write:
+            session.exec(
+                select(SalesOrder)
+                .where(col(SalesOrder.id) == shipment_file.order_id)
+                .with_for_update()
+            ).one()
+            document_file = session.exec(
+                select(StockDocument)
+                .where(col(StockDocument.id) == shipment_file.stock_document_id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            ).one()
+            if document_file.status != "confirmed":
+                raise HTTPException(409, "无效发货仅可读取历史物流凭证")
+    elif kind == "shipment":
         from app.modules.inventory.models import StockDocument
         from app.modules.sales.models import SalesOrder
         from app.modules.shipping.policy import shipment_access
@@ -106,7 +135,12 @@ def authorize(
 @router.get("/{kind}/{object_id}", response_model=list[BusinessAttachment])
 def list_files(
     kind: Literal[
-        "catalog_item", "sales_order", "stock_document", "production_record", "shipment"
+        "catalog_item",
+        "sales_order",
+        "stock_document",
+        "production_record",
+        "shipment",
+        "logistics",
     ],
     object_id: uuid.UUID,
     session: SessionDep,
@@ -126,7 +160,12 @@ def list_files(
 @router.post("/{kind}/{object_id}", response_model=BusinessAttachment)
 def upload(
     kind: Literal[
-        "catalog_item", "sales_order", "stock_document", "production_record", "shipment"
+        "catalog_item",
+        "sales_order",
+        "stock_document",
+        "production_record",
+        "shipment",
+        "logistics",
     ],
     object_id: uuid.UUID,
     file: UploadFile,

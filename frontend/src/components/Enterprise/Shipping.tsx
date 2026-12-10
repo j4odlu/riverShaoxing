@@ -18,6 +18,7 @@ import {
 } from "@/lib/enterprise"
 import { decimalText } from "@/lib/sales"
 import { BusinessFiles } from "./BusinessFiles"
+import { Logistics } from "./Logistics"
 
 const states: Record<string, string> = {
   draft: "草稿",
@@ -211,6 +212,7 @@ export function Shipping() {
                 </p>
               </form>
             )}
+            <Logistics shipmentId={shipment.id} />
             <BusinessFiles
               kind="shipment"
               objectId={shipment.id}

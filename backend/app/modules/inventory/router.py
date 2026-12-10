@@ -91,7 +91,14 @@ class ReconcileResult(BaseModel):
 
 def view_document(session: SessionDep, obj: StockDocument) -> StockView:
     from app.modules.shipping.models import Shipment
-    shipment = session.exec(select(Shipment).where(col(Shipment.stock_document_id) == obj.id)).first() if obj.kind == "sales_issue" else None
+
+    shipment = (
+        session.exec(
+            select(Shipment).where(col(Shipment.stock_document_id) == obj.id)
+        ).first()
+        if obj.kind == "sales_issue"
+        else None
+    )
     return StockView(
         shipment_id=shipment.id if shipment else None,
         **obj.model_dump(exclude={"request_id", "request_hash"}),
@@ -167,6 +174,15 @@ def save_warehouse(
     ):
         raise HTTPException(403, "仓库归属超出授权范围")
     if obj and not data.is_active:
+        from app.modules.shipping.dispatch_models import DispatchDeadline
+
+        if session.exec(
+            select(DispatchDeadline).where(
+                col(DispatchDeadline.warehouse_id) == obj.id,
+                col(DispatchDeadline.state) == "active",
+            )
+        ).first():
+            raise HTTPException(409, "仓库存在计时中的待发货任务，不能停用")
         if (
             session.exec(
                 select(StockBalance).where(

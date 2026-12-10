@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { can, formatTime, useEnterprise } from "@/lib/enterprise"
+import { NotificationInbox } from "./DispatchTasks"
 import { OrderWorkbench } from "./Orders"
 
 export function Workbench({ home = false }: { home?: boolean }) {
@@ -60,7 +61,13 @@ export function Workbench({ home = false }: { home?: boolean }) {
           )}
         </>
       )}
+      <NotificationInbox />
       <OrderWorkbench />
+      {can(data, "dispatch.read") && (
+        <Link className="underline block" to="/dispatch-tasks">
+          待发货与12小时提醒
+        </Link>
+      )}
       {can(data, "shipments.read") && (
         <Link className="underline block" to="/shipments">
           发货单与履约

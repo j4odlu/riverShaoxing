@@ -18,6 +18,7 @@ env = dict(os.environ, **{k: v for k, v in values.items() if v is not None})
 env["DATABASE_URL"] = url.set(database="river_test").render_as_string(
     hide_password=False
 )
+env["BUSINESS_WORKER_ENABLED"] = "false"
 backend = root / "backend"
 subprocess.run(
     ["uv", "run", "alembic", "upgrade", "head"], cwd=backend, env=env, check=True

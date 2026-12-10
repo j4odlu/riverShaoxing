@@ -15,6 +15,7 @@ export function BusinessFiles({
     | "stock_document"
     | "production_record"
     | "shipment"
+    | "logistics"
   objectId: string
   writable: boolean
 }) {

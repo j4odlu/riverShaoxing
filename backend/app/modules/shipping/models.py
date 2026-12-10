@@ -61,7 +61,7 @@ class ShippingEvent(SQLModel, table=True):
     )
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     shipment_id: uuid.UUID = Field(foreign_key="shipment.id", index=True)
-    kind: str = Field(max_length=30)
+    kind: str = Field(max_length=100)
     state: str = Field(default="pending", max_length=20)
     attempts: int = 0
     error: str = Field(default="", max_length=500)

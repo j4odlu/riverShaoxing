@@ -79,6 +79,13 @@ export function AppSidebar() {
       disabled: !can(context, "shipments.read"),
       unavailable: false,
     },
+    {
+      icon: Users,
+      title: "待发货及提醒",
+      path: "/dispatch-tasks",
+      disabled: !can(context, "dispatch.read"),
+      unavailable: false,
+    },
     ...[
       "技术服务",
       "实验室",

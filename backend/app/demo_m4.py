@@ -27,6 +27,10 @@ def seed_m4(session: Session) -> dict[str, Any]:
         session.flush()
     if not session.get(EmployeeRole, (employee.id, role.id)):
         session.add(EmployeeRole(employee_id=employee.id, role_id=role.id))
+    role.permissions = sorted(
+        set(role.permissions) | {"dispatch.read", "dispatch.ready", "logistics.manage"}
+    )
+    session.add(role)
     for key in ("sales_a", "sales_b", "manager", "office"):
         emp = session.get(Employee, uuid.UUID(accounts[key]["employee_id"]))
         assert emp
@@ -36,7 +40,9 @@ def seed_m4(session: Session) -> dict[str, Any]:
             .where(col(EmployeeRole.employee_id) == emp.id)
         ).all():
             if "orders.read" in r.permissions:
-                r.permissions = sorted(set(r.permissions) | {"shipments.read"})
+                r.permissions = sorted(
+                    set(r.permissions) | {"shipments.read", "dispatch.read"}
+                )
                 session.add(r)
     session.commit()
     return accounts
