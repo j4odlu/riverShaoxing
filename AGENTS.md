@@ -39,3 +39,13 @@
 - 订单价格经独立权限与对象范围控制，包括写入、审计和附件；部门任务只能返回明确白名单，不借任务访问完整客户/订单。
 - M2只下达/接收需求，不扣库存、不生成正式应收。计价/取消测试策略见docs/business/m2-rules.md，上线前确认。
 - M2演示需手动 `uv run python scripts/seed_m2.py --confirm-demo`，仍限指定本地库；完整浏览器回归包括login.spec.ts、m1.spec.ts、m2.spec.ts。数据库测试仅river_test，清理附件只能删除该测试库引用的UUID，不得清空开发附件目录。
+
+
+## M6 已建立约束
+
+- 统一工作台/查询是固定来源授权读投影；不能复制业务权威数据，统计/筛选/分页先沿原scope。GET局部角色缓存须finally清除，不用于mutation权限。
+- 部门事项一个来源复用既有task/Inbox/files/audit，行政/宣传/内部督办仍D暂定演示；基本人事仍原Employee，不允许从人员表单改user_id/role_ids。
+- 演示初始化只能修改每账号类别精确定义的测试角色，不能因tech账号持有某角色就扩大该共享角色。重复seed须保留最小权限回归。
+- 历史夹具手动 `uv run python scripts/seed_history.py --confirm-demo`；仅新前缀及其子记录可导入模拟时间，原值留manifest。浏览器HISTORY_MANIFEST可指定完整清单，默认发现最近成功清单，不自动造业务或skip。
+- 备份恢复脚本仅指定本地dev源→新river_restore_库与独立附件；不覆盖dev/test，不把它改成任意生产恢复工具。秘密、备份、附件、浏览器认证状态不得进入Git或Docker构建上下文。
+- M6本地证据不代表Docker/云/实体手机/真实规模或客户正式验收；非必要新功能冻结，下一阶段M7，不提前M8。

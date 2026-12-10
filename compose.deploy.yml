@@ -35,8 +35,11 @@ services:
     restart: always
 
   adminer:
+    profiles: ["maintenance"]
     restart: always
     labels:
+      - traefik.enable=false
+      # Kept private even when the maintenance profile is explicitly enabled.
       # Route HTTPS traffic for the Adminer subdomain
       - traefik.http.routers.adminer-https.rule=Host(`adminer.${DOMAIN:?Variable not set}`)
       - traefik.http.routers.adminer-https.entrypoints=https
@@ -46,6 +49,8 @@ services:
 
   backend:
     restart: always
+    volumes:
+      - business-attachments:/app/.local/attachments
     environment:
       FRONTEND_HOST: https://${DOMAIN:?Variable not set}
     labels:
@@ -59,3 +64,4 @@ services:
 volumes:
   # Create a volume to store the certificates, even if the container is recreated
   traefik-certificates:
+  business-attachments:

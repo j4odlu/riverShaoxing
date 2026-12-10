@@ -40,3 +40,7 @@
 - [M6独立审查](docs/testing/m6-review.md)。
 
 - [M6三年历史实际证据](docs/testing/m6-history.md)。
+
+- [M6十四项验收映射](docs/testing/m6-acceptance.md)、[已知问题和上线门槛](docs/testing/m6-known-issues.md)。
+- [客户本地试用说明](docs/deployment/m6-trial-guide.md)、[客户业务确认清单](docs/deployment/m6-business-confirmation.md)。
+- [M6数据库及附件实际恢复](docs/deployment/m6-recovery.md)、[Docker缺失及用户手动操作](docs/deployment/m6-docker-blocker.md)、[国内云部署执行准备](docs/deployment/m6-cloud-deployment.md)。

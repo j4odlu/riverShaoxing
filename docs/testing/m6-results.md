@@ -53,3 +53,24 @@ M6.1最终：全量191通过/0失败/0跳过，209.35秒，原185无回归；Chr
 最终核心Chromium：46通过/0失败/0跳过，4.4分钟。命令：frontend目录，`$env:PLAYWRIGHT_BASE_URL="http://localhost:8000"; bun x playwright test tests/login.spec.ts tests/m1.spec.ts tests/m2.spec.ts tests/m3_1.spec.ts tests/m3_2.spec.ts tests/m3_3.spec.ts tests/m4_1.spec.ts tests/m4_2.spec.ts tests/m4_3.spec.ts tests/m5_1.spec.ts tests/m5_2.spec.ts tests/m5_3.spec.ts tests/m5_360.spec.ts tests/m6_1.spec.ts tests/m6_2.spec.ts tests/m6_history.spec.ts --project=chromium --workers=1 --reporter=line`（含setup）。完整本地日志.local/m6-browser-final.log。已验证PC与390×844手机视口，特别重新验证销售服务补充及上传均隐藏且直接API403。实体手机/Firefox/WebKit/生产负载未执行；其余模板注册/密码恢复/用户设置等非本轮选定端到端未以46项冒充全浏览器套件，后端原185核心全回归已执行。
 
 历史浏览器可复现性收口：HISTORY_MANIFEST优先，否则自动选择本地最近四年完整passed清单；缺数据明确要求手动seed，不自动造业务/不skip。仅测试发现逻辑修改后，定向setup+2业务3通过/0失败/0跳过，20.3秒（.local/m6-history-browser-final.log），不重复加进46项unique统计。
+
+
+## M6.4 最终备份恢复与部署准备
+
+`uv run python scripts/backup_restore.py exercise --confirm-local`退出0：50表6246行134附件从一致快照恢复新独立库river_restore_16982a5752f34651，全部表完整行摘要一致；2188条实际数据/权限断言通过、0失败，库存difference0、1868来源、15角色实际登录/工作台、5类附件内容与正反访问通过。当前M6最终备份为.local/backups/20261210T191730Z_312a6f3b49，验证脚本SHA记录在manifest，独立Agent已只读核对证据。不是2188个pytest，详见m6-recovery.md。
+
+Docker/Compose命令及所查常见路径不存在；未安装/改宿主机，未执行容器/云/HTTPS/实体。compose.deploy补私有附件卷与Adminer维护隔离；Dockerfile锁定bun install；.dockerignore排除.env/.local/认证状态。现有PyYAML safe_load实际解析两份Compose成功，私密路径排除文本核对通过；这不是docker compose config/build/up运行证明。具体用户手动解除步骤m6-docker-blocker.md，国内云执行说明m6-cloud-deployment.md。客户试用和业务确认材料已提供，未代客户确认D规则。
+
+## 最终数量与未执行
+
+|项目|通过|失败|跳过/未执行|
+|---|---:|---:|---|
+|真实PostgreSQL后端pytest（全量）|204|0|0跳过|
+|Chromium核心PC/390手机（含setup）|46|0|0跳过|
+|历史发现逻辑改动后定向复验|3|0|0；与上述unique重叠，不加总|
+|跨年度实际业务演练断言|126|0|不是pytest数量|
+|最终恢复数据/权限断言|2188|0|验证器内0；不是pytest数量|
+|新库/逐阶段迁移及模型check、构建/类型、mypy/Ruff/窄Biome|实际通过|0|不伪造统一用例数|
+|Docker/Compose运行、云/HTTPS/云存储、实体手机、Firefox/WebKit、生产规模/长期运行、客户正式验收|未执行|—|环境或授权/真实规模未具备；已知门槛见m6-known-issues.md|
+
+`.local/`为本机原始日志、截图、清单、备份及恢复库线索，全部忽略不提交。提交的是可重跑脚本、测试和脱敏证据说明；生产数据及正式发布不在授权范围。M6本地可执行交付收口后冻结非必要新功能，下一阶段M7。

@@ -8,3 +8,13 @@ frontend/node_modules
 frontend/playwright-report
 frontend/test-results
 node_modules
+
+# Private development data, credentials and browser authentication never enter builds.
+.env
+.env.*
+!.env.example
+.local/
+**/playwright/.auth/
+**/.auth/
+**/test-results/
+**/playwright-report/
