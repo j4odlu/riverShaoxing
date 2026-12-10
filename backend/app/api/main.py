@@ -5,6 +5,7 @@ from app.core.config import settings
 from app.modules.catalog.router import router as catalog_router
 from app.modules.customers.router import router as customers_router
 from app.modules.files.router import router as files_router
+from app.modules.finance.router import router as finance_router
 from app.modules.inventory.router import router as inventory_router
 from app.modules.organization.router import router as organization_router
 from app.modules.production.router import router as production_router
@@ -34,3 +35,5 @@ api_router.include_router(shipping_router)
 
 api_router.include_router(logistics_router)
 api_router.include_router(dispatch_router)
+
+api_router.include_router(finance_router)

@@ -250,6 +250,7 @@ def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[Audit
             select(AuditLog)
             .where(stock_audit_filter(session, user))
             .where(shipping_audit_filter(session, user))
+            .where(finance_audit_filter(session, user))
             .where(
                 or_(
                     col(AuditLog.object_type) != "sales_order",
@@ -314,4 +315,25 @@ def shipping_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
         col(AuditLog.object_id).in_(logistics),
         col(AuditLog.object_id).in_(deadlines),
         col(AuditLog.object_id).in_(shipments),
+    )
+
+
+def finance_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
+    from sqlalchemy import or_
+
+    from app.modules.finance.models import Expense, FinancialBusiness, Payment
+    from app.modules.finance.policy import (
+        business_filter,
+        expense_filter,
+        payment_filter,
+    )
+
+    businesses = select(col(FinancialBusiness.id)).where(business_filter(session, user))
+    expenses = select(col(Expense.id)).where(expense_filter(session, user))
+    payments = select(col(Payment.id)).where(payment_filter(session, user))
+    return or_(
+        col(AuditLog.object_type).notin_(["finance_business", "expense", "payment"]),
+        col(AuditLog.object_id).in_(businesses),
+        col(AuditLog.object_id).in_(expenses),
+        col(AuditLog.object_id).in_(payments),
     )

@@ -278,6 +278,13 @@ def post_shipment(
                     > source.quantity
                 ):
                     raise HTTPException(409, "超过订单剩余待发数量")
+        from app.modules.finance.service import (
+            allocate_shipment,
+            reverse_shipment_finance,
+        )
+
+        if action == "reverse":
+            reverse_shipment_finance(session, user, obj, data.reason)
         if action != "cancel":
             doc.reversal_reason = data.reason if action == "reverse" else ""
             apply_movement(session, user, doc, action == "reverse")
@@ -288,6 +295,8 @@ def post_shipment(
         )
         session.add(doc)
         session.flush()
+        if action == "confirm":
+            allocate_shipment(session, user, obj)
         from app.modules.shipping.dispatch import sync_deadline
 
         sync_deadline(session, order)

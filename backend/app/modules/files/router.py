@@ -27,7 +27,44 @@ def authorize(
     object_id: uuid.UUID,
     write: bool = False,
 ) -> None:
-    if kind == "logistics":
+    if kind in ("finance_business", "expense", "payment"):
+        from app.modules.finance.models import Payment
+        from app.modules.finance.policy import business_access, expense_access
+        from app.modules.finance.router import authorize_object
+        from app.modules.finance.service import payment_source
+        from app.modules.sales.models import SalesOrder
+
+        if not write:
+            authorize_object(session, user, kind, object_id)
+        elif kind == "finance_business":
+            finance_file = business_access(session, user, object_id, "finance.confirm")
+            session.exec(
+                select(SalesOrder)
+                .where(col(SalesOrder.id) == finance_file.order_id)
+                .with_for_update()
+            ).one()
+            finance_file = business_access(
+                session, user, object_id, "finance.confirm", lock=True
+            )
+            if finance_file.status != "pending":
+                raise HTTPException(409, "仅待确认业务可追加财务附件")
+        elif kind == "expense":
+            expense_file = expense_access(
+                session, user, object_id, "expenses.create", lock=True
+            )
+            if expense_file.status != "draft":
+                raise HTTPException(409, "仅费用草稿可追加凭证")
+        else:
+            authorize_object(session, user, kind, object_id)
+            payment_file = session.get(Payment, object_id)
+            assert payment_file
+            payment_source(
+                session, user, payment_file.business_id, payment_file.expense_id
+            )
+            session.refresh(payment_file)
+            if payment_file.status != "draft":
+                raise HTTPException(409, "仅收付款草稿可追加凭证")
+    elif kind == "logistics":
         from app.modules.inventory.models import StockDocument
         from app.modules.sales.models import SalesOrder
         from app.modules.shipping.logistics_models import Tracking
@@ -141,6 +178,9 @@ def list_files(
         "production_record",
         "shipment",
         "logistics",
+        "finance_business",
+        "expense",
+        "payment",
     ],
     object_id: uuid.UUID,
     session: SessionDep,
@@ -166,6 +206,9 @@ def upload(
         "production_record",
         "shipment",
         "logistics",
+        "finance_business",
+        "expense",
+        "payment",
     ],
     object_id: uuid.UUID,
     file: UploadFile,

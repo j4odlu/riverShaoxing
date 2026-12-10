@@ -56,11 +56,9 @@ async function balance(page: Page, code = "DEMO-FG-1") {
   const exists = data.data.some(
     (row) => row.warehouse_name === "测试成品仓" && row.item_code === code,
   )
-  const row = page
-    .locator("section")
-    .filter({
-      has: page.locator("strong").filter({ hasText: `测试成品仓 · ${code}` }),
-    })
+  const row = page.locator("section").filter({
+    has: page.locator("strong").filter({ hasText: `测试成品仓 · ${code}` }),
+  })
   await expect(row).toHaveCount(exists ? 1 : 0)
   if (!exists) return 0n
   const quantity = (await row.innerText()).match(/实际库存：([\d,.]+)/)
@@ -220,13 +218,11 @@ test("实际发货12加8、超量拒绝、确认幂等、库存对账及销售�
     page.getByText("收货地址：仅供本地真实分批发货验证", { exact: true }),
   ).toBeVisible()
   await expect(page.getByText(/订单金额：|单价：/)).toHaveCount(0)
-  await page
-    .getByLabel("上传附件", { exact: true })
-    .setInputFiles({
-      name: "测试发货凭证.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("M4 LOCAL SHIPPING TEST"),
-    })
+  await page.getByLabel("上传附件", { exact: true }).setInputFiles({
+    name: "测试发货凭证.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("M4 LOCAL SHIPPING TEST"),
+  })
   await expect(
     page.getByRole("button", { name: "下载测试发货凭证.txt" }),
   ).toBeVisible()

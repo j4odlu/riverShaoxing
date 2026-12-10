@@ -1,3 +1,4 @@
+from app.modules.finance import models as finance_models  # noqa: F401
 from app.modules.shipping import dispatch_models, logistics_models  # noqa: F401
 from app.modules.shipping import models as shipping_models  # noqa: F401
 from app.modules.production import models as production_models  # noqa: F401

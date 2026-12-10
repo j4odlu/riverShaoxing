@@ -5,6 +5,36 @@ export type ClientOptions = {
 };
 
 /**
+ * AllocationView
+ */
+export type AllocationView = {
+    /**
+     * Item Code
+     */
+    item_code: string;
+    /**
+     * Item Name
+     */
+    item_name: string;
+    /**
+     * Unit Name
+     */
+    unit_name: string;
+    /**
+     * Quantity
+     */
+    quantity: string;
+    /**
+     * Unit Price
+     */
+    unit_price: string;
+    /**
+     * Amount
+     */
+    amount: string;
+};
+
+/**
  * AuditLog
  */
 export type AuditLog = {
@@ -172,6 +202,94 @@ export type BusinessAttachment = {
      * Created At
      */
     created_at?: string;
+};
+
+/**
+ * BusinessPage
+ */
+export type BusinessPage = {
+    /**
+     * Data
+     */
+    data: Array<BusinessView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * BusinessView
+ */
+export type BusinessView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Shipment Id
+     */
+    shipment_id: string;
+    /**
+     * Shipment Code
+     */
+    shipment_code: string;
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Order Code
+     */
+    order_code: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+    /**
+     * Order Amount
+     */
+    order_amount: string;
+    /**
+     * Amount
+     */
+    amount: string;
+    /**
+     * Currency
+     */
+    currency: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Paid
+     */
+    paid: string;
+    /**
+     * Outstanding
+     */
+    outstanding: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Confirmed At
+     */
+    confirmed_at: string | null;
+    /**
+     * Policy
+     */
+    policy: string;
+    /**
+     * Lines
+     */
+    lines: Array<AllocationView>;
 };
 
 /**
@@ -869,6 +987,242 @@ export type EmployeeView = {
      * Id
      */
     id: string;
+};
+
+/**
+ * ExpenseCreate
+ */
+export type ExpenseCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Occurred On
+     */
+    occurred_on: string;
+    /**
+     * Amount
+     */
+    amount: number | string;
+    /**
+     * Currency
+     */
+    currency?: 'CNY';
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Counterparty
+     */
+    counterparty?: string;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Customer Id
+     */
+    customer_id?: string | null;
+    /**
+     * Order Id
+     */
+    order_id?: string | null;
+    /**
+     * Work Order Id
+     */
+    work_order_id?: string | null;
+};
+
+/**
+ * ExpensePage
+ */
+export type ExpensePage = {
+    /**
+     * Data
+     */
+    data: Array<ExpenseView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * ExpenseView
+ */
+export type ExpenseView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Occurred On
+     */
+    occurred_on: string;
+    /**
+     * Amount
+     */
+    amount: string;
+    /**
+     * Currency
+     */
+    currency: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Department Name
+     */
+    department_name: string;
+    /**
+     * Handler Id
+     */
+    handler_id: string;
+    /**
+     * Handler Name
+     */
+    handler_name: string;
+    /**
+     * Counterparty
+     */
+    counterparty: string;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string | null;
+    /**
+     * Order Id
+     */
+    order_id: string | null;
+    /**
+     * Work Order Id
+     */
+    work_order_id: string | null;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Confirmed At
+     */
+    confirmed_at: string | null;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Paid
+     */
+    paid: string;
+    /**
+     * Outstanding
+     */
+    outstanding: string;
+};
+
+/**
+ * FinanceOptions
+ */
+export type FinanceOptions = {
+    /**
+     * Departments
+     */
+    departments: Array<NamedOption>;
+    /**
+     * Customers
+     */
+    customers: Array<NamedOption>;
+    /**
+     * Orders
+     */
+    orders: Array<NamedOption>;
+    /**
+     * Work Orders
+     */
+    work_orders: Array<NamedOption>;
+};
+
+/**
+ * FinanceStatus
+ */
+export type FinanceStatus = {
+    /**
+     * Pending
+     */
+    pending: number;
+    /**
+     * Confirmed
+     */
+    confirmed: number;
+    /**
+     * Cancelled
+     */
+    cancelled: number;
+    /**
+     * Note
+     */
+    note?: string;
+};
+
+/**
+ * FinanceSummary
+ */
+export type FinanceSummary = {
+    /**
+     * Order Amount
+     */
+    order_amount: string;
+    /**
+     * Pending Amount
+     */
+    pending_amount: string;
+    /**
+     * Confirmed Amount
+     */
+    confirmed_amount: string;
+    /**
+     * Received Amount
+     */
+    received_amount: string;
+    /**
+     * Outstanding Amount
+     */
+    outstanding_amount: string;
+    /**
+     * Expense Amount
+     */
+    expense_amount: string;
+    /**
+     * Paid Expense Amount
+     */
+    paid_expense_amount: string;
 };
 
 /**
@@ -1572,6 +1926,148 @@ export type OwnerView = {
 };
 
 /**
+ * PaymentCreate
+ */
+export type PaymentCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Business Id
+     */
+    business_id?: string | null;
+    /**
+     * Expense Id
+     */
+    expense_id?: string | null;
+    /**
+     * Direction
+     */
+    direction: 'receipt' | 'payment';
+    /**
+     * Amount
+     */
+    amount: number | string;
+    /**
+     * Currency
+     */
+    currency?: 'CNY';
+    /**
+     * Paid On
+     */
+    paid_on: string;
+    /**
+     * Method
+     */
+    method: string;
+    /**
+     * Counterparty
+     */
+    counterparty: string;
+    /**
+     * Notes
+     */
+    notes?: string;
+};
+
+/**
+ * PaymentPage
+ */
+export type PaymentPage = {
+    /**
+     * Data
+     */
+    data: Array<PaymentView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * PaymentView
+ */
+export type PaymentView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Business Id
+     */
+    business_id: string | null;
+    /**
+     * Expense Id
+     */
+    expense_id: string | null;
+    /**
+     * Direction
+     */
+    direction: string;
+    /**
+     * Amount
+     */
+    amount: string;
+    /**
+     * Currency
+     */
+    currency: string;
+    /**
+     * Paid On
+     */
+    paid_on: string;
+    /**
+     * Method
+     */
+    method: string;
+    /**
+     * Counterparty
+     */
+    counterparty: string;
+    /**
+     * Notes
+     */
+    notes: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Handler Id
+     */
+    handler_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Confirmed At
+     */
+    confirmed_at: string | null;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Reversal Of
+     */
+    reversal_of: string | null;
+    /**
+     * Is Reversed
+     */
+    is_reversed: boolean;
+};
+
+/**
  * Position
  */
 export type Position = {
@@ -1874,7 +2370,7 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
+    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
     /**
      * Customer Scope
      */
@@ -4458,7 +4954,7 @@ export type businessFilesListFilesData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment';
         /**
          * Object Id
          */
@@ -4494,7 +4990,7 @@ export type businessFilesUploadData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment';
         /**
          * Object Id
          */
@@ -6275,3 +6771,467 @@ export type dispatchOrderDeadlineResponses = {
 };
 
 export type dispatchOrderDeadlineResponse = dispatchOrderDeadlineResponses[keyof dispatchOrderDeadlineResponses];
+
+export type financeBusinessRecordsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'pending' | 'confirmed' | 'cancelled' | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/finance/business/';
+};
+
+export type financeBusinessRecordsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeBusinessRecordsError = financeBusinessRecordsErrors[keyof financeBusinessRecordsErrors];
+
+export type financeBusinessRecordsResponses = {
+    /**
+     * Successful Response
+     */
+    200: BusinessPage;
+};
+
+export type financeBusinessRecordsResponse = financeBusinessRecordsResponses[keyof financeBusinessRecordsResponses];
+
+export type financeBusinessDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Business Id
+         */
+        business_id: string;
+    };
+    query?: never;
+    url: '/api/v1/finance/business/{business_id}';
+};
+
+export type financeBusinessDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeBusinessDetailError = financeBusinessDetailErrors[keyof financeBusinessDetailErrors];
+
+export type financeBusinessDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: BusinessView;
+};
+
+export type financeBusinessDetailResponse = financeBusinessDetailResponses[keyof financeBusinessDetailResponses];
+
+export type financeConfirmBusinessData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Business Id
+         */
+        business_id: string;
+    };
+    query?: never;
+    url: '/api/v1/finance/business/{business_id}/confirm';
+};
+
+export type financeConfirmBusinessErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeConfirmBusinessError = financeConfirmBusinessErrors[keyof financeConfirmBusinessErrors];
+
+export type financeConfirmBusinessResponses = {
+    /**
+     * Successful Response
+     */
+    200: BusinessView;
+};
+
+export type financeConfirmBusinessResponse = financeConfirmBusinessResponses[keyof financeConfirmBusinessResponses];
+
+export type financeExpensesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/finance/expenses/';
+};
+
+export type financeExpensesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeExpensesError = financeExpensesErrors[keyof financeExpensesErrors];
+
+export type financeExpensesResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExpensePage;
+};
+
+export type financeExpensesResponse = financeExpensesResponses[keyof financeExpensesResponses];
+
+export type financeCreateExpenseData = {
+    body: ExpenseCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/finance/expenses/';
+};
+
+export type financeCreateExpenseErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeCreateExpenseError = financeCreateExpenseErrors[keyof financeCreateExpenseErrors];
+
+export type financeCreateExpenseResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExpenseView;
+};
+
+export type financeCreateExpenseResponse = financeCreateExpenseResponses[keyof financeCreateExpenseResponses];
+
+export type financeExpenseDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Expense Id
+         */
+        expense_id: string;
+    };
+    query?: never;
+    url: '/api/v1/finance/expenses/{expense_id}';
+};
+
+export type financeExpenseDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeExpenseDetailError = financeExpenseDetailErrors[keyof financeExpenseDetailErrors];
+
+export type financeExpenseDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExpenseView;
+};
+
+export type financeExpenseDetailResponse = financeExpenseDetailResponses[keyof financeExpenseDetailResponses];
+
+export type financeExpenseActionData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Expense Id
+         */
+        expense_id: string;
+        /**
+         * Action
+         */
+        action: 'confirm' | 'cancel';
+    };
+    query?: never;
+    url: '/api/v1/finance/expenses/{expense_id}/{action}';
+};
+
+export type financeExpenseActionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeExpenseActionError = financeExpenseActionErrors[keyof financeExpenseActionErrors];
+
+export type financeExpenseActionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExpenseView;
+};
+
+export type financeExpenseActionResponse = financeExpenseActionResponses[keyof financeExpenseActionResponses];
+
+export type financePaymentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Business Id
+         */
+        business_id?: string | null;
+        /**
+         * Expense Id
+         */
+        expense_id?: string | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/finance/payments/';
+};
+
+export type financePaymentsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financePaymentsError = financePaymentsErrors[keyof financePaymentsErrors];
+
+export type financePaymentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentPage;
+};
+
+export type financePaymentsResponse = financePaymentsResponses[keyof financePaymentsResponses];
+
+export type financeCreatePaymentData = {
+    body: PaymentCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/finance/payments/';
+};
+
+export type financeCreatePaymentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeCreatePaymentError = financeCreatePaymentErrors[keyof financeCreatePaymentErrors];
+
+export type financeCreatePaymentResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentView;
+};
+
+export type financeCreatePaymentResponse = financeCreatePaymentResponses[keyof financeCreatePaymentResponses];
+
+export type financePaymentActionData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Payment Id
+         */
+        payment_id: string;
+        /**
+         * Action
+         */
+        action: 'confirm' | 'cancel' | 'reverse';
+    };
+    query?: never;
+    url: '/api/v1/finance/payments/{payment_id}/{action}';
+};
+
+export type financePaymentActionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financePaymentActionError = financePaymentActionErrors[keyof financePaymentActionErrors];
+
+export type financePaymentActionResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentView;
+};
+
+export type financePaymentActionResponse = financePaymentActionResponses[keyof financePaymentActionResponses];
+
+export type financeSummaryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/finance/summary';
+};
+
+export type financeSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: FinanceSummary;
+};
+
+export type financeSummaryResponse = financeSummaryResponses[keyof financeSummaryResponses];
+
+export type financeOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/finance/options';
+};
+
+export type financeOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: FinanceOptions;
+};
+
+export type financeOptionsResponse = financeOptionsResponses[keyof financeOptionsResponses];
+
+export type financeAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Kind
+         */
+        kind: 'finance_business' | 'expense' | 'payment';
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/finance/audit/{kind}/{object_id}';
+};
+
+export type financeAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeAuditError = financeAuditErrors[keyof financeAuditErrors];
+
+export type financeAuditResponses = {
+    /**
+     * Response Finance-Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type financeAuditResponse = financeAuditResponses[keyof financeAuditResponses];
+
+export type financeOrderFinanceStatusData = {
+    body?: never;
+    path: {
+        /**
+         * Order Id
+         */
+        order_id: string;
+    };
+    query?: never;
+    url: '/api/v1/sales-orders/{order_id}/finance-status';
+};
+
+export type financeOrderFinanceStatusErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeOrderFinanceStatusError = financeOrderFinanceStatusErrors[keyof financeOrderFinanceStatusErrors];
+
+export type financeOrderFinanceStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: FinanceStatus;
+};
+
+export type financeOrderFinanceStatusResponse = financeOrderFinanceStatusResponses[keyof financeOrderFinanceStatusResponses];
+
+export type financeExportRowsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Kind
+         */
+        kind?: 'business' | 'expenses' | 'payments';
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'pending' | 'confirmed' | 'cancelled' | null;
+    };
+    url: '/api/v1/finance/export';
+};
+
+export type financeExportRowsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type financeExportRowsError = financeExportRowsErrors[keyof financeExportRowsErrors];
+
+export type financeExportRowsResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};

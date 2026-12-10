@@ -36,6 +36,13 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "finance.read": "查看业务财务",
+  "finance.confirm": "确认财务业务",
+  "finance.payment": "登记确认收付款",
+  "finance.export": "导出授权财务数据",
+  "expenses.read": "查看费用",
+  "expenses.create": "录入费用",
+  "expenses.confirm": "确认费用",
   "dispatch.read": "查看发货任务与提醒",
   "dispatch.ready": "确认备货就绪计时",
   "logistics.manage": "维护物流信息",

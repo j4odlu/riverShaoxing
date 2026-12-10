@@ -20,6 +20,7 @@ import { Route as LayoutCatalogRouteImport } from './routes/_layout/catalog'
 import { Route as LayoutCustomersRouteImport } from './routes/_layout/customers'
 import { Route as LayoutDictionariesRouteImport } from './routes/_layout/dictionaries'
 import { Route as LayoutDispatchTasksRouteImport } from './routes/_layout/dispatch-tasks'
+import { Route as LayoutFinanceRouteImport } from './routes/_layout/finance'
 import { Route as LayoutInventoryRouteImport } from './routes/_layout/inventory'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutOrdersRouteImport } from './routes/_layout/orders'
@@ -85,6 +86,11 @@ const LayoutDispatchTasksRoute = LayoutDispatchTasksRouteImport.update({
   path: '/dispatch-tasks',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutFinanceRoute = LayoutFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutInventoryRoute = LayoutInventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/customers': typeof LayoutCustomersRoute
   '/dictionaries': typeof LayoutDictionariesRoute
   '/dispatch-tasks': typeof LayoutDispatchTasksRoute
+  '/finance': typeof LayoutFinanceRoute
   '/inventory': typeof LayoutInventoryRoute
   '/items': typeof LayoutItemsRoute
   '/orders': typeof LayoutOrdersRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/customers': typeof LayoutCustomersRoute
   '/dictionaries': typeof LayoutDictionariesRoute
   '/dispatch-tasks': typeof LayoutDispatchTasksRoute
+  '/finance': typeof LayoutFinanceRoute
   '/inventory': typeof LayoutInventoryRoute
   '/items': typeof LayoutItemsRoute
   '/orders': typeof LayoutOrdersRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/_layout/customers': typeof LayoutCustomersRoute
   '/_layout/dictionaries': typeof LayoutDictionariesRoute
   '/_layout/dispatch-tasks': typeof LayoutDispatchTasksRoute
+  '/_layout/finance': typeof LayoutFinanceRoute
   '/_layout/inventory': typeof LayoutInventoryRoute
   '/_layout/items': typeof LayoutItemsRoute
   '/_layout/orders': typeof LayoutOrdersRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/customers'
     | '/dictionaries'
     | '/dispatch-tasks'
+    | '/finance'
     | '/inventory'
     | '/items'
     | '/orders'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/customers'
     | '/dictionaries'
     | '/dispatch-tasks'
+    | '/finance'
     | '/inventory'
     | '/items'
     | '/orders'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/_layout/customers'
     | '/_layout/dictionaries'
     | '/_layout/dispatch-tasks'
+    | '/_layout/finance'
     | '/_layout/inventory'
     | '/_layout/items'
     | '/_layout/orders'
@@ -361,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutDispatchTasksRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/finance': {
+      id: '/_layout/finance'
+      path: '/finance'
+      fullPath: '/finance'
+      preLoaderRoute: typeof LayoutFinanceRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/inventory': {
       id: '/_layout/inventory'
       path: '/inventory'
@@ -440,6 +459,7 @@ interface LayoutRouteChildren {
   LayoutCustomersRoute: typeof LayoutCustomersRoute
   LayoutDictionariesRoute: typeof LayoutDictionariesRoute
   LayoutDispatchTasksRoute: typeof LayoutDispatchTasksRoute
+  LayoutFinanceRoute: typeof LayoutFinanceRoute
   LayoutInventoryRoute: typeof LayoutInventoryRoute
   LayoutItemsRoute: typeof LayoutItemsRoute
   LayoutOrdersRoute: typeof LayoutOrdersRoute
@@ -459,6 +479,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutCustomersRoute: LayoutCustomersRoute,
   LayoutDictionariesRoute: LayoutDictionariesRoute,
   LayoutDispatchTasksRoute: LayoutDispatchTasksRoute,
+  LayoutFinanceRoute: LayoutFinanceRoute,
   LayoutInventoryRoute: LayoutInventoryRoute,
   LayoutItemsRoute: LayoutItemsRoute,
   LayoutOrdersRoute: LayoutOrdersRoute,

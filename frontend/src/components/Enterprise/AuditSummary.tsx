@@ -3,6 +3,16 @@ import { formatTime } from "@/lib/enterprise"
 import { decimalText } from "@/lib/sales"
 
 const actions: Record<string, string> = {
+  "finance.receive": "接收发货财务业务",
+  "finance.confirm": "确认业务财务（非会计凭证）",
+  "finance.source.reverse": "冲销来源财务业务",
+  "expense.create": "录入费用",
+  "expense.confirm": "确认费用",
+  "expense.cancel": "取消费用草稿",
+  "payment.create": "登记收付款草稿",
+  "payment.confirm": "确认实际收付款记录",
+  "payment.cancel": "取消收付款草稿",
+  "payment.reverse": "追加收付款冲销记录",
   "shipment.create": "起草发货",
   "shipment.confirm": "确认发货并销售出库",
   "shipment.cancel": "取消发货草稿",
@@ -39,6 +49,11 @@ const actions: Record<string, string> = {
   "account.create": "建立登录账号",
 }
 const fields: Record<string, string> = {
+  amount: "金额",
+  currency: "币种",
+  policy: "测试制度",
+  direction: "收付款方向",
+  reversal_of: "冲销原记录",
   order_code: "来源订单",
   planned_quantity: "计划数量",
   completed_quantity: "累计合格数量",

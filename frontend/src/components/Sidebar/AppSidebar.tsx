@@ -86,10 +86,17 @@ export function AppSidebar() {
       disabled: !can(context, "dispatch.read"),
       unavailable: false,
     },
+    {
+      icon: Users,
+      title: "业务财务",
+      path: "/finance",
+      disabled: !can(context, "finance.read") && !can(context, "expenses.read"),
+      unavailable: false,
+    },
     ...[
       "技术服务",
       "实验室",
-      "财务管理",
+
       "宣传管理",
       "人事管理",
       "行政管理",

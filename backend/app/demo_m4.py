@@ -44,5 +44,32 @@ def seed_m4(session: Session) -> dict[str, Any]:
                     set(r.permissions) | {"shipments.read", "dispatch.read"}
                 )
                 session.add(r)
+    finance_employee = session.get(
+        Employee, uuid.UUID(accounts["finance"]["employee_id"])
+    )
+    assert finance_employee
+    finance_role = session.exec(
+        select(Role).where(col(Role.name) == "测试-M4业务财务")
+    ).first()
+    if not finance_role:
+        finance_role = Role(
+            name="测试-M4业务财务",
+            permissions=[
+                "finance.read",
+                "finance.confirm",
+                "finance.payment",
+                "finance.export",
+                "expenses.read",
+                "expenses.create",
+                "expenses.confirm",
+            ],
+            customer_scope="all",
+        )
+        session.add(finance_role)
+        session.flush()
+    if not session.get(EmployeeRole, (finance_employee.id, finance_role.id)):
+        session.add(
+            EmployeeRole(employee_id=finance_employee.id, role_id=finance_role.id)
+        )
     session.commit()
     return accounts

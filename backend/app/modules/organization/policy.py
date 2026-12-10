@@ -99,6 +99,8 @@ def customer_filter(
         "orders.price",
         "shipments.read",
         "dispatch.read",
+        "finance.read",
+        "finance.export",
     ):
         grants = grants.where(col(CustomerGrant.access) == "update")
     clauses.append(col(Customer.id).in_(grants))

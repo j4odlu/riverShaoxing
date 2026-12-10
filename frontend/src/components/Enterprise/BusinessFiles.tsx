@@ -16,6 +16,9 @@ export function BusinessFiles({
     | "production_record"
     | "shipment"
     | "logistics"
+    | "finance_business"
+    | "expense"
+    | "payment"
   objectId: string
   writable: boolean
 }) {

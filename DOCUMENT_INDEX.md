@@ -28,3 +28,5 @@
 - [M3本地操作](docs/deployment/m3-local.md)、[20项验收映射](docs/testing/m3-acceptance.md)、[独立审查和修复](docs/testing/m3-review.md)。
 
 - [M4用户指令](docs/requirements/m4-directive.md)、[M4规则/测试假设](docs/business/m4-rules.md)、[分切片验证证据](docs/testing/m4-results.md)。
+
+- [M4本地升级与操作](docs/deployment/m4-local.md)、[40项验收映射](docs/testing/m4-acceptance.md)、[M1—M4综合审查](docs/testing/m4-review.md)。

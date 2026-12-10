@@ -5,6 +5,7 @@ import {
   CatalogService,
   CustomersService,
   DispatchService,
+  FinanceService,
   type OrderCreate,
   type OrderPricing,
   type OrderView,
@@ -286,6 +287,7 @@ export function Orders() {
             </section>
             <OrderProduction orderId={order.id} />
             <OrderFulfillment orderId={order.id} />
+            <OrderFinanceStatus orderId={order.id} />
             {priceAllowed && !pricing.error && (
               <>
                 <BusinessFiles
@@ -910,6 +912,33 @@ function OrderFulfillment({ orderId }: { orderId: string }) {
           <Logistics shipmentId={s.id} />
         </div>
       ))}
+    </section>
+  )
+}
+
+function OrderFinanceStatus({ orderId }: { orderId: string }) {
+  const q = useQuery({
+    queryKey: ["order-finance-status", orderId],
+    queryFn: async () =>
+      (await FinanceService.orderFinanceStatus({ path: { order_id: orderId } }))
+        .data,
+  })
+  return (
+    <section
+      className="border rounded-lg p-4 space-y-2"
+      data-testid="order-finance-status"
+    >
+      <h2 className="font-semibold">业务财务处理状态</h2>
+      {q.error && <p role="alert">{errorText(q.error)}</p>}
+      {q.data && (
+        <>
+          <p>
+            待处理 {q.data.pending} 笔 · 业务已确认 {q.data.confirmed} 笔 ·
+            来源已冲销 {q.data.cancelled} 笔
+          </p>
+          <p>{q.data.note}</p>
+        </>
+      )}
     </section>
   )
 }
