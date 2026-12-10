@@ -55,12 +55,19 @@ class ShipmentLine(SQLModel, table=True):
 class ShippingEvent(SQLModel, table=True):
     __table_args__ = (
         UniqueConstraint("shipment_id", "kind"),
+        UniqueConstraint(
+            "source_type", "source_id", "kind", name="uq_event_business_source"
+        ),
         CheckConstraint(
             "state IN ('pending','processed','failed')", name="ck_shipping_event_state"
         ),
     )
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    shipment_id: uuid.UUID = Field(foreign_key="shipment.id", index=True)
+    shipment_id: uuid.UUID | None = Field(
+        default=None, foreign_key="shipment.id", index=True
+    )
+    source_type: str = Field(default="shipment", max_length=30)
+    source_id: uuid.UUID | None = None
     kind: str = Field(max_length=100)
     state: str = Field(default="pending", max_length=20)
     attempts: int = 0

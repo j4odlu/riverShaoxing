@@ -30,3 +30,5 @@
 - [M4用户指令](docs/requirements/m4-directive.md)、[M4规则/测试假设](docs/business/m4-rules.md)、[分切片验证证据](docs/testing/m4-results.md)。
 
 - [M4本地升级与操作](docs/deployment/m4-local.md)、[40项验收映射](docs/testing/m4-acceptance.md)、[M1—M4综合审查](docs/testing/m4-review.md)。
+
+- [M5用户指令](docs/requirements/m5-directive.md)、[业务规则与待确认](docs/business/m5-rules.md)、[分切片结果](docs/testing/m5-results.md)、[独立审查](docs/testing/m5-review.md)、[本地操作](docs/deployment/m5-local.md)。

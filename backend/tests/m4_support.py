@@ -4,6 +4,9 @@ from app.modules.shipping.models import Shipment, ShipmentLine, ShippingEvent
 
 
 def clear_m4(session: Session) -> None:
+    from tests.m5_support import clear_m5
+
+    clear_m5(session)
     from app.modules.finance.models import (
         Expense,
         FinancialAllocation,

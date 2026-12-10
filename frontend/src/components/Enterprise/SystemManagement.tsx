@@ -36,6 +36,11 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "services.read": "查看技术服务",
+  "services.create": "新建技术服务",
+  "services.update": "编辑服务草稿",
+  "services.submit": "提交技术服务",
+  "services.supplement": "补充纠错服务",
   "finance.read": "查看业务财务",
   "finance.confirm": "确认财务业务",
   "finance.payment": "登记确认收付款",

@@ -47,7 +47,9 @@ class InboxNotice(SQLModel, table=True):
     recipient_id: uuid.UUID = Field(foreign_key="employee.id", index=True)
     source_type: str = Field(max_length=30)
     source_id: uuid.UUID
-    order_id: uuid.UUID = Field(foreign_key="salesorder.id", index=True)
+    order_id: uuid.UUID | None = Field(
+        default=None, foreign_key="salesorder.id", index=True
+    )
     kind: str = Field(max_length=100)
     is_read: bool = False
     created_at: datetime = Field(

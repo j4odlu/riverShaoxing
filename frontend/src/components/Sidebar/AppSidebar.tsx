@@ -93,8 +93,14 @@ export function AppSidebar() {
       disabled: !can(context, "finance.read") && !can(context, "expenses.read"),
       unavailable: false,
     },
+    {
+      icon: Users,
+      title: "技术服务",
+      path: "/services",
+      disabled: !can(context, "services.read"),
+      unavailable: false,
+    },
     ...[
-      "技术服务",
       "实验室",
 
       "宣传管理",

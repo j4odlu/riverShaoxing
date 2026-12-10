@@ -63,6 +63,11 @@ export function Workbench({ home = false }: { home?: boolean }) {
       )}
       <NotificationInbox />
       <OrderWorkbench />
+      {can(data, "services.read") && (
+        <Link className="underline block" to="/services">
+          技术服务与客户回传
+        </Link>
+      )}
       {(can(data, "finance.read") || can(data, "expenses.read")) && (
         <Link className="underline block" to="/finance">
           业务财务、收付款及独立费用

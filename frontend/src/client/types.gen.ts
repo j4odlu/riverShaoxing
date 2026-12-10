@@ -187,6 +187,10 @@ export type BusinessAttachment = {
      */
     object_id: string;
     /**
+     * Sha256
+     */
+    sha256?: string | null;
+    /**
      * Filename
      */
     filename: string;
@@ -659,6 +663,24 @@ export type CustomerInput = {
      * Notes
      */
     notes?: string;
+};
+
+/**
+ * CustomerOption
+ */
+export type CustomerOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -1572,11 +1594,15 @@ export type NoticeView = {
     /**
      * Order Id
      */
-    order_id: string;
+    order_id: string | null;
     /**
      * Order Code
      */
     order_code: string;
+    /**
+     * Source Code
+     */
+    source_code?: string;
     /**
      * Kind
      */
@@ -1685,6 +1711,20 @@ export type OrderLineInput = {
      * Unit Price
      */
     unit_price: number | string;
+};
+
+/**
+ * OrderOption
+ */
+export type OrderOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
 };
 
 /**
@@ -2132,6 +2172,28 @@ export type PrivateUserCreate = {
 };
 
 /**
+ * ProductView
+ */
+export type ProductView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Specification
+     */
+    specification: string;
+};
+
+/**
  * ProductionOption
  */
 export type ProductionOption = {
@@ -2370,7 +2432,7 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
+    permissions?: Array<'services.read' | 'services.create' | 'services.update' | 'services.submit' | 'services.supplement' | 'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
     /**
      * Customer Scope
      */
@@ -2400,6 +2462,284 @@ export type RoutingView = {
      * Departments
      */
     departments: Array<Department>;
+};
+
+/**
+ * ServiceCreate
+ */
+export type ServiceCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Service Date
+     */
+    service_date: string;
+    /**
+     * Mode
+     */
+    mode?: 'onsite' | 'remote' | 'other';
+    /**
+     * Location
+     */
+    location?: string;
+    /**
+     * Order Id
+     */
+    order_id?: string | null;
+    /**
+     * Product Ids
+     */
+    product_ids?: Array<string>;
+    /**
+     * Purpose
+     */
+    purpose: string;
+    /**
+     * Content
+     */
+    content: string;
+    /**
+     * Customer Feedback
+     */
+    customer_feedback?: string;
+    /**
+     * Result
+     */
+    result?: string;
+    /**
+     * Follow Up
+     */
+    follow_up?: string;
+    /**
+     * Request Id
+     */
+    request_id: string;
+};
+
+/**
+ * ServiceOptions
+ */
+export type ServiceOptions = {
+    /**
+     * Customers
+     */
+    customers: Array<CustomerOption>;
+    /**
+     * Products
+     */
+    products: Array<CustomerOption>;
+    /**
+     * Orders
+     */
+    orders: Array<OrderOption>;
+};
+
+/**
+ * ServicePage
+ */
+export type ServicePage = {
+    /**
+     * Data
+     */
+    data: Array<ServiceView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * ServiceUpdate
+ */
+export type ServiceUpdate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Service Date
+     */
+    service_date: string;
+    /**
+     * Mode
+     */
+    mode?: 'onsite' | 'remote' | 'other';
+    /**
+     * Location
+     */
+    location?: string;
+    /**
+     * Order Id
+     */
+    order_id?: string | null;
+    /**
+     * Product Ids
+     */
+    product_ids?: Array<string>;
+    /**
+     * Purpose
+     */
+    purpose: string;
+    /**
+     * Content
+     */
+    content: string;
+    /**
+     * Customer Feedback
+     */
+    customer_feedback?: string;
+    /**
+     * Result
+     */
+    result?: string;
+    /**
+     * Follow Up
+     */
+    follow_up?: string;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * ServiceView
+ */
+export type ServiceView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Customer Code
+     */
+    customer_code: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+    /**
+     * Sales Employee Id
+     */
+    sales_employee_id: string;
+    /**
+     * Sales Name
+     */
+    sales_name: string;
+    /**
+     * Technical Employee Id
+     */
+    technical_employee_id: string;
+    /**
+     * Technical Name
+     */
+    technical_name: string;
+    /**
+     * Responsible Technical Name
+     */
+    responsible_technical_name: string;
+    /**
+     * Responsible Technical Id
+     */
+    responsible_technical_id: string;
+    /**
+     * Current Sales Id
+     */
+    current_sales_id: string;
+    /**
+     * Current Sales Name
+     */
+    current_sales_name: string;
+    /**
+     * Current Technical Id
+     */
+    current_technical_id: string;
+    /**
+     * Current Technical Name
+     */
+    current_technical_name: string;
+    /**
+     * Service Date
+     */
+    service_date: string;
+    /**
+     * Mode
+     */
+    mode: string;
+    /**
+     * Location
+     */
+    location: string;
+    /**
+     * Order Id
+     */
+    order_id: string | null;
+    /**
+     * Purpose
+     */
+    purpose: string;
+    /**
+     * Content
+     */
+    content: string;
+    /**
+     * Customer Feedback
+     */
+    customer_feedback: string;
+    /**
+     * Result
+     */
+    result: string;
+    /**
+     * Follow Up
+     */
+    follow_up: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Submitted At
+     */
+    submitted_at: string | null;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Products
+     */
+    products: Array<ProductView>;
+    /**
+     * Supplements
+     */
+    supplements: Array<SupplementView>;
 };
 
 /**
@@ -2912,6 +3252,50 @@ export type StockView = {
      * Lines
      */
     lines: Array<StockLine>;
+};
+
+/**
+ * SupplementCreate
+ */
+export type SupplementCreate = {
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Content
+     */
+    content: string;
+};
+
+/**
+ * SupplementView
+ */
+export type SupplementView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Content
+     */
+    content: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Author Name
+     */
+    author_name: string;
 };
 
 /**
@@ -4954,7 +5338,7 @@ export type businessFilesListFilesData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'service_record' | 'service_supplement';
         /**
          * Object Id
          */
@@ -4990,7 +5374,7 @@ export type businessFilesUploadData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'service_record' | 'service_supplement';
         /**
          * Object Id
          */
@@ -7235,3 +7619,264 @@ export type financeExportRowsResponses = {
      */
     200: unknown;
 };
+
+export type servicesOptionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
+         * For Create
+         */
+        for_create?: boolean;
+    };
+    url: '/api/v1/service-records/options';
+};
+
+export type servicesOptionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type servicesOptionsError = servicesOptionsErrors[keyof servicesOptionsErrors];
+
+export type servicesOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ServiceOptions;
+};
+
+export type servicesOptionsResponse = servicesOptionsResponses[keyof servicesOptionsResponses];
+
+export type servicesRecordsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
+         * Order Id
+         */
+        order_id?: string | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/service-records/';
+};
+
+export type servicesRecordsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type servicesRecordsError = servicesRecordsErrors[keyof servicesRecordsErrors];
+
+export type servicesRecordsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ServicePage;
+};
+
+export type servicesRecordsResponse = servicesRecordsResponses[keyof servicesRecordsResponses];
+
+export type servicesCreateRecordData = {
+    body: ServiceCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/service-records/';
+};
+
+export type servicesCreateRecordErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type servicesCreateRecordError = servicesCreateRecordErrors[keyof servicesCreateRecordErrors];
+
+export type servicesCreateRecordResponses = {
+    /**
+     * Successful Response
+     */
+    200: ServiceView;
+};
+
+export type servicesCreateRecordResponse = servicesCreateRecordResponses[keyof servicesCreateRecordResponses];
+
+export type servicesRecordDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Record Id
+         */
+        record_id: string;
+    };
+    query?: never;
+    url: '/api/v1/service-records/{record_id}';
+};
+
+export type servicesRecordDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type servicesRecordDetailError = servicesRecordDetailErrors[keyof servicesRecordDetailErrors];
+
+export type servicesRecordDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: ServiceView;
+};
+
+export type servicesRecordDetailResponse = servicesRecordDetailResponses[keyof servicesRecordDetailResponses];
+
+export type servicesUpdateRecordData = {
+    body: ServiceUpdate;
+    path: {
+        /**
+         * Record Id
+         */
+        record_id: string;
+    };
+    query?: never;
+    url: '/api/v1/service-records/{record_id}';
+};
+
+export type servicesUpdateRecordErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type servicesUpdateRecordError = servicesUpdateRecordErrors[keyof servicesUpdateRecordErrors];
+
+export type servicesUpdateRecordResponses = {
+    /**
+     * Successful Response
+     */
+    200: ServiceView;
+};
+
+export type servicesUpdateRecordResponse = servicesUpdateRecordResponses[keyof servicesUpdateRecordResponses];
+
+export type servicesRecordActionData = {
+    body: OrderAction;
+    path: {
+        /**
+         * Record Id
+         */
+        record_id: string;
+        /**
+         * Action
+         */
+        action: 'submit' | 'cancel';
+    };
+    query?: never;
+    url: '/api/v1/service-records/{record_id}/{action}';
+};
+
+export type servicesRecordActionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type servicesRecordActionError = servicesRecordActionErrors[keyof servicesRecordActionErrors];
+
+export type servicesRecordActionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ServiceView;
+};
+
+export type servicesRecordActionResponse = servicesRecordActionResponses[keyof servicesRecordActionResponses];
+
+export type servicesSupplementData = {
+    body: SupplementCreate;
+    path: {
+        /**
+         * Record Id
+         */
+        record_id: string;
+    };
+    query?: never;
+    url: '/api/v1/service-records/{record_id}/supplements/add';
+};
+
+export type servicesSupplementErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type servicesSupplementError = servicesSupplementErrors[keyof servicesSupplementErrors];
+
+export type servicesSupplementResponses = {
+    /**
+     * Successful Response
+     */
+    200: ServiceView;
+};
+
+export type servicesSupplementResponse = servicesSupplementResponses[keyof servicesSupplementResponses];
+
+export type servicesRecordAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Record Id
+         */
+        record_id: string;
+    };
+    query?: never;
+    url: '/api/v1/service-records/{record_id}/audit';
+};
+
+export type servicesRecordAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type servicesRecordAuditError = servicesRecordAuditErrors[keyof servicesRecordAuditErrors];
+
+export type servicesRecordAuditResponses = {
+    /**
+     * Response Services-Record Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type servicesRecordAuditResponse = servicesRecordAuditResponses[keyof servicesRecordAuditResponses];

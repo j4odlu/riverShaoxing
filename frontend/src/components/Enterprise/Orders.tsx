@@ -32,6 +32,7 @@ import {
 import { AuditSummary } from "./AuditSummary"
 import { BusinessFiles } from "./BusinessFiles"
 import { Logistics } from "./Logistics"
+import { RelatedServices } from "./Services"
 
 type OrderInput = Omit<OrderCreate, "request_id">
 
@@ -286,6 +287,7 @@ export function Orders() {
               )}
             </section>
             <OrderProduction orderId={order.id} />
+            <RelatedServices orderId={order.id} />
             <OrderFulfillment orderId={order.id} />
             <OrderFinanceStatus orderId={order.id} />
             {priceAllowed && !pricing.error && (

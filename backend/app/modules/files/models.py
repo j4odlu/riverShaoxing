@@ -11,6 +11,7 @@ class BusinessAttachment(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     object_type: str = Field(max_length=30, index=True)
     object_id: uuid.UUID = Field(index=True)
+    sha256: str | None = Field(default=None, max_length=64)
     filename: str = Field(max_length=255)
     size: int
     created_by: uuid.UUID

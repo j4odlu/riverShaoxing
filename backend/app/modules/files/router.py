@@ -1,3 +1,4 @@
+import hashlib
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -27,7 +28,48 @@ def authorize(
     object_id: uuid.UUID,
     write: bool = False,
 ) -> None:
-    if kind in ("finance_business", "expense", "payment"):
+    if kind in ("service_record", "service_supplement"):
+        from app.modules.customers.models import Customer
+        from app.modules.service_records.models import ServiceSupplement
+        from app.modules.service_records.policy import service_access
+
+        if kind == "service_record":
+            service_file = service_access(
+                session,
+                user,
+                object_id,
+                "services.update" if write else "services.read",
+            )
+        else:
+            supplemental_file = session.get(ServiceSupplement, object_id)
+            if not supplemental_file:
+                raise HTTPException(404, "服务补充不存在")
+            service_file = service_access(
+                session,
+                user,
+                supplemental_file.service_id,
+                "services.supplement" if write else "services.read",
+            )
+        if write:
+            session.exec(
+                select(Customer)
+                .where(col(Customer.id) == service_file.customer_id)
+                .with_for_update()
+            ).one()
+            service_file = service_access(
+                session,
+                user,
+                service_file.id,
+                "services.update"
+                if kind == "service_record"
+                else "services.supplement",
+                lock=True,
+            )
+            if (kind == "service_record" and service_file.status != "draft") or (
+                kind == "service_supplement" and service_file.status != "submitted"
+            ):
+                raise HTTPException(409, "提交后原附件只读，请追加补充资料保留历史")
+    elif kind in ("finance_business", "expense", "payment"):
         from app.modules.finance.models import Payment
         from app.modules.finance.policy import business_access, expense_access
         from app.modules.finance.router import authorize_object
@@ -181,6 +223,8 @@ def list_files(
         "finance_business",
         "expense",
         "payment",
+        "service_record",
+        "service_supplement",
     ],
     object_id: uuid.UUID,
     session: SessionDep,
@@ -209,6 +253,8 @@ def upload(
         "finance_business",
         "expense",
         "payment",
+        "service_record",
+        "service_supplement",
     ],
     object_id: uuid.UUID,
     file: UploadFile,
@@ -227,6 +273,7 @@ def upload(
         object_id=object_id,
         filename=filename,
         size=len(data),
+        sha256=hashlib.sha256(data).hexdigest(),
         created_by=user.id,
     )
     ROOT.mkdir(parents=True, exist_ok=True)
@@ -263,6 +310,19 @@ def download(
     path = ROOT / attachment.id.hex
     if not path.is_file():
         raise HTTPException(404, "附件内容不存在")
+    verify_content(attachment)
     return FileResponse(
         path, filename=attachment.filename, media_type="application/octet-stream"
     )
+
+
+def verify_content(attachment: BusinessAttachment) -> Path:
+    path = ROOT / attachment.id.hex
+    if not path.is_file():
+        raise HTTPException(404, "附件内容不存在")
+    if path.stat().st_size != attachment.size or (
+        attachment.sha256
+        and hashlib.sha256(path.read_bytes()).hexdigest() != attachment.sha256
+    ):
+        raise HTTPException(409, "附件损坏或不完整，请保留历史并联系管理员")
+    return path

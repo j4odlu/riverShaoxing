@@ -19,6 +19,8 @@ export function BusinessFiles({
     | "finance_business"
     | "expense"
     | "payment"
+    | "service_record"
+    | "service_supplement"
   objectId: string
   writable: boolean
 }) {

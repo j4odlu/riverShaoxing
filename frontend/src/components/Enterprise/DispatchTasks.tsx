@@ -184,7 +184,11 @@ export function NotificationInbox() {
           key={notice.id}
         >
           <p>
-            {notice.order_code} · {noticeKinds[notice.kind] || "业务状态更新"}
+            {notice.source_code || notice.order_code} ·{" "}
+            {noticeKinds[notice.kind] ||
+              (notice.source_type === "service_record"
+                ? "技术服务情况更新"
+                : "业务状态更新")}
           </p>
           <p className="text-sm text-muted-foreground">
             {formatTime(notice.created_at)} · {notice.is_read ? "已读" : "未读"}
@@ -192,7 +196,7 @@ export function NotificationInbox() {
           <Button
             variant="outline"
             disabled={Boolean(busy)}
-            aria-label={`查看通知${notice.order_code}`}
+            aria-label={`查看通知${notice.source_code || notice.order_code}`}
             onClick={async () => {
               setBusy(notice.id)
               setError("")
@@ -202,13 +206,21 @@ export function NotificationInbox() {
                     path: { notice_id: notice.id },
                   })
                 await qc.invalidateQueries({ queryKey: ["business-notices"] })
-                if (notice.source_type === "shipment")
+                if (notice.source_type === "service_record")
+                  navigate({
+                    to: "/services",
+                    search: { id: notice.source_id },
+                  })
+                else if (notice.source_type === "shipment")
                   navigate({
                     to: "/shipments",
                     search: { id: notice.source_id },
                   })
                 else if (can(context, "orders.read"))
-                  navigate({ to: "/orders", search: { id: notice.order_id } })
+                  navigate({
+                    to: "/orders",
+                    search: { id: notice.order_id || undefined },
+                  })
                 else navigate({ to: "/dispatch-tasks" })
               } catch (error) {
                 setError(errorText(error))

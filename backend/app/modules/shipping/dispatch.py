@@ -108,8 +108,9 @@ class NoticeView(BaseModel):
     id: uuid.UUID
     source_type: str
     source_id: uuid.UUID
-    order_id: uuid.UUID
+    order_id: uuid.UUID | None
     order_code: str
+    source_code: str = ""
     kind: str
     is_read: bool
     created_at: datetime
@@ -380,6 +381,7 @@ def scan_once(engine: Engine, now: datetime | None = None) -> dict[str, int]:
                             if job.kind == "reverse"
                             else "logistics_updated"
                         )
+                        assert job.shipment_id is not None
                         add_notices(
                             session,
                             order,
@@ -441,6 +443,11 @@ def scan_once(engine: Engine, now: datetime | None = None) -> dict[str, int]:
                             failed.reminder_state = "failed"
                         failed_session.add(failed)
                         failed_session.commit()
+    from app.modules.service_records.notifications import scan_events
+
+    more = scan_events(engine, now)
+    counts["events"] += more["events"]
+    counts["failed"] += more["failed"]
     return counts
 
 
@@ -460,14 +467,23 @@ def notices(
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> list[NoticeView]:
+    from app.modules.service_records.notifications import notice_filter, source_code
+
     employee = employee_for(session, user)
     if not employee:
         return []
     rows = session.exec(
         select(InboxNotice, SalesOrder)
-        .join(SalesOrder, col(SalesOrder.id) == col(InboxNotice.order_id))
+        .outerjoin(SalesOrder, col(SalesOrder.id) == col(InboxNotice.order_id))
         .where(
-            col(InboxNotice.recipient_id) == employee.id, visible_orders(session, user)
+            col(InboxNotice.recipient_id) == employee.id,
+            or_(
+                and_(
+                    col(InboxNotice.source_type).in_(["shipment", "dispatch_deadline"]),
+                    visible_orders(session, user),
+                ),
+                notice_filter(session, user),
+            ),
         )
         .order_by(col(InboxNotice.created_at).desc())
         .offset(offset)
@@ -475,7 +491,9 @@ def notices(
     ).all()
     return [
         NoticeView(
-            **n.model_dump(exclude={"dedupe_key", "recipient_id"}), order_code=o.code
+            **n.model_dump(exclude={"dedupe_key", "recipient_id"}),
+            order_code=o.code if o else "",
+            source_code=source_code(session, n),
         )
         for n, o in rows
     ]
@@ -485,14 +503,22 @@ def notices(
 def read_notice(
     notice_id: uuid.UUID, session: SessionDep, user: CurrentUser
 ) -> NoticeView:
+    from app.modules.service_records.notifications import notice_filter, source_code
+
     employee = employee_for(session, user)
     row = session.exec(
         select(InboxNotice, SalesOrder)
-        .join(SalesOrder, col(SalesOrder.id) == col(InboxNotice.order_id))
+        .outerjoin(SalesOrder, col(SalesOrder.id) == col(InboxNotice.order_id))
         .where(
             col(InboxNotice.id) == notice_id,
             col(InboxNotice.recipient_id) == (employee.id if employee else None),
-            visible_orders(session, user),
+            or_(
+                and_(
+                    col(InboxNotice.source_type).in_(["shipment", "dispatch_deadline"]),
+                    visible_orders(session, user),
+                ),
+                notice_filter(session, user),
+            ),
         )
     ).first()
     if not row:
@@ -504,7 +530,8 @@ def read_notice(
     session.refresh(notice)
     return NoticeView(
         **notice.model_dump(exclude={"dedupe_key", "recipient_id"}),
-        order_code=order.code,
+        order_code=order.code if order else "",
+        source_code=source_code(session, notice),
     )
 
 

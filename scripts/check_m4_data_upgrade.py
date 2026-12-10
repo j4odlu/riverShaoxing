@@ -11,6 +11,7 @@ from decimal import Decimal
 
 from dotenv import dotenv_values
 from sqlalchemy.engine import make_url
+from sqlalchemy import Table, MetaData
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,6 +44,16 @@ def fixture(phase):
 
     assert str(settings.DATABASE_URL.path).startswith("/river_upgrade_")
     with Session(engine) as session:
+
+        def legacy_add(obj):
+            table = Table(
+                obj.__tablename__, MetaData(), autoload_with=session.connection()
+            )
+            values = {
+                key: value for key, value in obj.model_dump().items() if key in table.c
+            }
+            session.execute(table.insert().values(**values))
+
         if phase == "seed":
             user = User(
                 email="migration-only@example.invalid",
@@ -127,7 +138,8 @@ def fixture(phase):
                 kind="warehouse",
                 status="received",
             )
-            session.add_all([line, task])
+            session.add(line)
+            legacy_add(task)
             session.flush()
 
             def document(code, kind, quantity):
@@ -194,14 +206,14 @@ def fixture(phase):
                 doc.confirmed_at = datetime(2026, 12, 1, number, tzinfo=timezone.utc)
                 doc.version = 2
                 session.add(doc)
-                session.add(ShippingEvent(shipment_id=ship.id, kind="confirm"))
+                legacy_add(ShippingEvent(shipment_id=ship.id, kind="confirm"))
                 session.commit()
                 if number == 0:
                     apply_movement(session, user, doc, True)
                     doc.status = "reversed"
                     doc.version = 3
                     session.add(doc)
-                    session.add(ShippingEvent(shipment_id=ship.id, kind="reverse"))
+                    legacy_add(ShippingEvent(shipment_id=ship.id, kind="reverse"))
                     session.commit()
             assert session.exec(select(StockBalance)).one().quantity == 0
             print(

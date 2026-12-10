@@ -95,6 +95,7 @@ def customer_filter(
     )
     if permission not in (
         "customers.read",
+        "services.read",
         "orders.read",
         "orders.price",
         "shipments.read",

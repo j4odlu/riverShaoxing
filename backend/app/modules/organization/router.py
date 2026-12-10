@@ -251,6 +251,7 @@ def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[Audit
             .where(stock_audit_filter(session, user))
             .where(shipping_audit_filter(session, user))
             .where(finance_audit_filter(session, user))
+            .where(service_audit_filter(session, user))
             .where(
                 or_(
                     col(AuditLog.object_type) != "sales_order",
@@ -336,4 +337,30 @@ def finance_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
         col(AuditLog.object_id).in_(businesses),
         col(AuditLog.object_id).in_(expenses),
         col(AuditLog.object_id).in_(payments),
+    )
+
+
+def service_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
+    from sqlalchemy import and_, or_
+
+    from app.modules.service_records.models import ServiceRecord, ServiceSupplement
+    from app.modules.service_records.policy import service_filter
+
+    records = select(col(ServiceRecord.id)).where(service_filter(session, user))
+    supplements = select(col(ServiceSupplement.id)).where(
+        col(ServiceSupplement.service_id).in_(records)
+    )
+    editable = select(col(ServiceRecord.id)).where(
+        service_filter(session, user, "services.update")
+    )
+    return or_(
+        col(AuditLog.object_type).notin_(["service_record", "service_supplement"]),
+        and_(
+            col(AuditLog.object_id).in_(records),
+            or_(
+                col(AuditLog.action) != "service.save",
+                col(AuditLog.object_id).in_(editable),
+            ),
+        ),
+        col(AuditLog.object_id).in_(supplements),
     )
