@@ -13,7 +13,9 @@ import {
   useEnterprise,
 } from "@/lib/enterprise"
 import { AuditSummary } from "./AuditSummary"
+import { CustomerTransactions } from "./CustomerTransactions"
 import { RelatedFeedback } from "./Feedback"
+import { RelatedLaboratory } from "./Laboratory"
 import { RelatedOrders } from "./Orders"
 import { RelatedServices } from "./Services"
 
@@ -23,12 +25,7 @@ type Owner = {
   user_id?: string | null
   is_active: boolean
 }
-const unopened = [
-  "发货及物流",
-
-  "实验申请及报告",
-  "业务财务记录",
-]
+const unopened: string[] = []
 
 export function Customers() {
   const { data: context } = useEnterprise()
@@ -196,8 +193,23 @@ export function Customers() {
               ))}
             </section>
             <RelatedOrders customerId={c.id!} />
+            <CustomerTransactions customerId={c.id!} />
             <RelatedServices customerId={c.id!} />
             <RelatedFeedback customerId={c.id!} />
+            <RelatedLaboratory customerId={c.id!} />
+            {can(context, "lab.create") && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  navigate({
+                    to: "/laboratory",
+                    search: { new: true, customer_id: c.id! },
+                  })
+                }
+              >
+                为客户新建实验申请
+              </Button>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               {unopened.map((name) => (
                 <section key={name} className="rounded-lg border p-4">

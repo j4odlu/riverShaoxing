@@ -8,6 +8,7 @@ from app.modules.feedback.router import router as feedback_router
 from app.modules.files.router import router as files_router
 from app.modules.finance.router import router as finance_router
 from app.modules.inventory.router import router as inventory_router
+from app.modules.laboratory.router import router as laboratory_router
 from app.modules.organization.router import router as organization_router
 from app.modules.production.router import router as production_router
 from app.modules.sales.router import router as sales_router
@@ -43,3 +44,5 @@ api_router.include_router(finance_router)
 api_router.include_router(services_router)
 
 api_router.include_router(feedback_router)
+
+api_router.include_router(laboratory_router)

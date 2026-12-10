@@ -41,7 +41,7 @@ def commit(session: Session) -> None:
         session.commit()
     except IntegrityError:
         session.rollback()
-        raise HTTPException(409, "反馈编号、请求或并发状态冲突，已回滚")
+        raise HTTPException(409, "业务编号、请求或并发状态冲突，已回滚")
 
 
 def save_feedback(

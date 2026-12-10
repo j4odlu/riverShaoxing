@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { businessFilesDownloadData, businessFilesDownloadErrors, businessFilesDownloadResponses, businessFilesListFilesData, businessFilesListFilesErrors, businessFilesListFilesResponses, businessFilesUploadData, businessFilesUploadErrors, businessFilesUploadResponses, catalogCreateDictionaryData, catalogCreateDictionaryErrors, catalogCreateDictionaryResponses, catalogCreateItemData, catalogCreateItemErrors, catalogCreateItemResponses, catalogDictionariesData, catalogDictionariesResponses, catalogItemAuditData, catalogItemAuditErrors, catalogItemAuditResponses, catalogItemsData, catalogItemsErrors, catalogItemsResponses, catalogRoutingData, catalogRoutingResponses, catalogSaveDictionaryData, catalogSaveDictionaryErrors, catalogSaveDictionaryResponses, catalogSaveRoutingData, catalogSaveRoutingErrors, catalogSaveRoutingResponses, catalogUpdateItemData, catalogUpdateItemErrors, catalogUpdateItemResponses, customersCreateCustomerData, customersCreateCustomerErrors, customersCreateCustomerResponses, customersCustomerAuditData, customersCustomerAuditErrors, customersCustomerAuditResponses, customersDetailData, customersDetailErrors, customersDetailResponses, customersGrantData, customersGrantErrors, customersGrantResponses, customersGrantsData, customersGrantsErrors, customersGrantsResponses, customersHistoryData, customersHistoryErrors, customersHistoryResponses, customersListCustomersData, customersListCustomersErrors, customersListCustomersResponses, customersOwnersData, customersOwnersResponses, customersRevokeData, customersRevokeErrors, customersRevokeResponses, customersUpdateCustomerData, customersUpdateCustomerErrors, customersUpdateCustomerResponses, dispatchNoticesData, dispatchNoticesErrors, dispatchNoticesResponses, dispatchOrderDeadlineData, dispatchOrderDeadlineErrors, dispatchOrderDeadlineResponses, dispatchReadNoticeData, dispatchReadNoticeErrors, dispatchReadNoticeResponses, dispatchReadyData, dispatchReadyErrors, dispatchReadyResponses, dispatchTasksData, dispatchTasksErrors, dispatchTasksResponses, enterpriseAuditData, enterpriseAuditErrors, enterpriseAuditResponses, enterpriseContextData, enterpriseContextResponses, enterpriseCreateAccountData, enterpriseCreateAccountErrors, enterpriseCreateAccountResponses, enterpriseCreateDepartmentData, enterpriseCreateDepartmentErrors, enterpriseCreateDepartmentResponses, enterpriseCreateEmployeeData, enterpriseCreateEmployeeErrors, enterpriseCreateEmployeeResponses, enterpriseCreatePositionData, enterpriseCreatePositionErrors, enterpriseCreatePositionResponses, enterpriseCreateRoleData, enterpriseCreateRoleErrors, enterpriseCreateRoleResponses, enterpriseOrganizationData, enterpriseOrganizationResponses, enterpriseSavePositionData, enterpriseSavePositionErrors, enterpriseSavePositionResponses, enterpriseUpdateDepartmentData, enterpriseUpdateDepartmentErrors, enterpriseUpdateDepartmentResponses, enterpriseUpdateEmployeeData, enterpriseUpdateEmployeeErrors, enterpriseUpdateEmployeeResponses, enterpriseUpdateRoleData, enterpriseUpdateRoleErrors, enterpriseUpdateRoleResponses, feedbackActionData, feedbackActionErrors, feedbackActionResponses, feedbackAuditData, feedbackAuditErrors, feedbackAuditResponses, feedbackCreateFeedbackData, feedbackCreateFeedbackErrors, feedbackCreateFeedbackResponses, feedbackDetailData, feedbackDetailErrors, feedbackDetailResponses, feedbackOptionsData, feedbackOptionsErrors, feedbackOptionsResponses, feedbackRecordsData, feedbackRecordsErrors, feedbackRecordsResponses, feedbackRoutingData, feedbackRoutingResponses, feedbackSaveRoutingData, feedbackSaveRoutingErrors, feedbackSaveRoutingResponses, feedbackUpdateFeedbackData, feedbackUpdateFeedbackErrors, feedbackUpdateFeedbackResponses, financeAuditData, financeAuditErrors, financeAuditResponses, financeBusinessDetailData, financeBusinessDetailErrors, financeBusinessDetailResponses, financeBusinessRecordsData, financeBusinessRecordsErrors, financeBusinessRecordsResponses, financeConfirmBusinessData, financeConfirmBusinessErrors, financeConfirmBusinessResponses, financeCreateExpenseData, financeCreateExpenseErrors, financeCreateExpenseResponses, financeCreatePaymentData, financeCreatePaymentErrors, financeCreatePaymentResponses, financeExpenseActionData, financeExpenseActionErrors, financeExpenseActionResponses, financeExpenseDetailData, financeExpenseDetailErrors, financeExpenseDetailResponses, financeExpensesData, financeExpensesErrors, financeExpensesResponses, financeExportRowsData, financeExportRowsErrors, financeExportRowsResponses, financeOptionsData, financeOptionsResponses, financeOrderFinanceStatusData, financeOrderFinanceStatusErrors, financeOrderFinanceStatusResponses, financePaymentActionData, financePaymentActionErrors, financePaymentActionResponses, financePaymentsData, financePaymentsErrors, financePaymentsResponses, financeSummaryData, financeSummaryResponses, inventoryBalancesData, inventoryBalancesErrors, inventoryBalancesResponses, inventoryConfirmData, inventoryConfirmErrors, inventoryConfirmResponses, inventoryCreateDocumentData, inventoryCreateDocumentErrors, inventoryCreateDocumentResponses, inventoryCreateWarehouseData, inventoryCreateWarehouseErrors, inventoryCreateWarehouseResponses, inventoryDocumentData, inventoryDocumentErrors, inventoryDocumentResponses, inventoryDocumentsData, inventoryDocumentsErrors, inventoryDocumentsResponses, inventoryLedgerData, inventoryLedgerErrors, inventoryLedgerResponses, inventoryManagersData, inventoryManagersResponses, inventoryReconcileData, inventoryReconcileResponses, inventoryReverseData, inventoryReverseErrors, inventoryReverseResponses, inventorySaveWarehouseData, inventorySaveWarehouseErrors, inventorySaveWarehouseResponses, inventoryUpdateDocumentData, inventoryUpdateDocumentErrors, inventoryUpdateDocumentResponses, inventoryWarehousesData, inventoryWarehousesResponses, itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, logisticsCreateTrackingData, logisticsCreateTrackingErrors, logisticsCreateTrackingResponses, logisticsListTrackingData, logisticsListTrackingErrors, logisticsListTrackingResponses, logisticsTrackingAuditData, logisticsTrackingAuditErrors, logisticsTrackingAuditResponses, logisticsUpdateTrackingData, logisticsUpdateTrackingErrors, logisticsUpdateTrackingResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, productionAddRecordData, productionAddRecordErrors, productionAddRecordResponses, productionChangeData, productionChangeErrors, productionChangeResponses, productionCreateData, productionCreateErrors, productionCreateResponses, productionDetailData, productionDetailErrors, productionDetailResponses, productionMaterialsData, productionMaterialsErrors, productionMaterialsResponses, productionOptionsData, productionOptionsErrors, productionOptionsResponses, productionPostStockData, productionPostStockErrors, productionPostStockResponses, productionRequestReceiptData, productionRequestReceiptErrors, productionRequestReceiptResponses, productionWorkAuditData, productionWorkAuditErrors, productionWorkAuditResponses, productionWorksData, productionWorksErrors, productionWorksResponses, salesAuditData, salesAuditErrors, salesAuditResponses, salesCancelData, salesCancelErrors, salesCancelResponses, salesConfirmData, salesConfirmErrors, salesConfirmResponses, salesCreateData, salesCreateErrors, salesCreateResponses, salesDetailData, salesDetailErrors, salesDetailResponses, salesOrdersData, salesOrdersErrors, salesOrdersResponses, salesPricingData, salesPricingErrors, salesPricingResponses, salesProductionProgressData, salesProductionProgressErrors, salesProductionProgressResponses, salesReceiveData, salesReceiveErrors, salesReceiveResponses, salesTasksData, salesTasksErrors, salesTasksResponses, salesUpdateData, salesUpdateErrors, salesUpdateResponses, servicesCreateRecordData, servicesCreateRecordErrors, servicesCreateRecordResponses, servicesOptionsData, servicesOptionsErrors, servicesOptionsResponses, servicesRecordActionData, servicesRecordActionErrors, servicesRecordActionResponses, servicesRecordAuditData, servicesRecordAuditErrors, servicesRecordAuditResponses, servicesRecordDetailData, servicesRecordDetailErrors, servicesRecordDetailResponses, servicesRecordsData, servicesRecordsErrors, servicesRecordsResponses, servicesSupplementData, servicesSupplementErrors, servicesSupplementResponses, servicesUpdateRecordData, servicesUpdateRecordErrors, servicesUpdateRecordResponses, shippingAuditData, shippingAuditErrors, shippingAuditResponses, shippingChangeData, shippingChangeErrors, shippingChangeResponses, shippingCreateData, shippingCreateErrors, shippingCreateResponses, shippingDetailData, shippingDetailErrors, shippingDetailResponses, shippingFulfillmentData, shippingFulfillmentErrors, shippingFulfillmentResponses, shippingOptionsData, shippingOptionsErrors, shippingOptionsResponses, shippingShipmentsData, shippingShipmentsErrors, shippingShipmentsResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
+import type { businessFilesDownloadData, businessFilesDownloadErrors, businessFilesDownloadResponses, businessFilesListFilesData, businessFilesListFilesErrors, businessFilesListFilesResponses, businessFilesUploadData, businessFilesUploadErrors, businessFilesUploadResponses, catalogCreateDictionaryData, catalogCreateDictionaryErrors, catalogCreateDictionaryResponses, catalogCreateItemData, catalogCreateItemErrors, catalogCreateItemResponses, catalogDictionariesData, catalogDictionariesResponses, catalogItemAuditData, catalogItemAuditErrors, catalogItemAuditResponses, catalogItemsData, catalogItemsErrors, catalogItemsResponses, catalogRoutingData, catalogRoutingResponses, catalogSaveDictionaryData, catalogSaveDictionaryErrors, catalogSaveDictionaryResponses, catalogSaveRoutingData, catalogSaveRoutingErrors, catalogSaveRoutingResponses, catalogUpdateItemData, catalogUpdateItemErrors, catalogUpdateItemResponses, customersCreateCustomerData, customersCreateCustomerErrors, customersCreateCustomerResponses, customersCustomerAuditData, customersCustomerAuditErrors, customersCustomerAuditResponses, customersDetailData, customersDetailErrors, customersDetailResponses, customersGrantData, customersGrantErrors, customersGrantResponses, customersGrantsData, customersGrantsErrors, customersGrantsResponses, customersHistoryData, customersHistoryErrors, customersHistoryResponses, customersListCustomersData, customersListCustomersErrors, customersListCustomersResponses, customersOwnersData, customersOwnersResponses, customersRevokeData, customersRevokeErrors, customersRevokeResponses, customersUpdateCustomerData, customersUpdateCustomerErrors, customersUpdateCustomerResponses, dispatchNoticesData, dispatchNoticesErrors, dispatchNoticesResponses, dispatchOrderDeadlineData, dispatchOrderDeadlineErrors, dispatchOrderDeadlineResponses, dispatchReadNoticeData, dispatchReadNoticeErrors, dispatchReadNoticeResponses, dispatchReadyData, dispatchReadyErrors, dispatchReadyResponses, dispatchTasksData, dispatchTasksErrors, dispatchTasksResponses, enterpriseAuditData, enterpriseAuditErrors, enterpriseAuditResponses, enterpriseContextData, enterpriseContextResponses, enterpriseCreateAccountData, enterpriseCreateAccountErrors, enterpriseCreateAccountResponses, enterpriseCreateDepartmentData, enterpriseCreateDepartmentErrors, enterpriseCreateDepartmentResponses, enterpriseCreateEmployeeData, enterpriseCreateEmployeeErrors, enterpriseCreateEmployeeResponses, enterpriseCreatePositionData, enterpriseCreatePositionErrors, enterpriseCreatePositionResponses, enterpriseCreateRoleData, enterpriseCreateRoleErrors, enterpriseCreateRoleResponses, enterpriseOrganizationData, enterpriseOrganizationResponses, enterpriseSavePositionData, enterpriseSavePositionErrors, enterpriseSavePositionResponses, enterpriseUpdateDepartmentData, enterpriseUpdateDepartmentErrors, enterpriseUpdateDepartmentResponses, enterpriseUpdateEmployeeData, enterpriseUpdateEmployeeErrors, enterpriseUpdateEmployeeResponses, enterpriseUpdateRoleData, enterpriseUpdateRoleErrors, enterpriseUpdateRoleResponses, feedbackActionData, feedbackActionErrors, feedbackActionResponses, feedbackAuditData, feedbackAuditErrors, feedbackAuditResponses, feedbackCreateFeedbackData, feedbackCreateFeedbackErrors, feedbackCreateFeedbackResponses, feedbackDetailData, feedbackDetailErrors, feedbackDetailResponses, feedbackOptionsData, feedbackOptionsErrors, feedbackOptionsResponses, feedbackRecordsData, feedbackRecordsErrors, feedbackRecordsResponses, feedbackRoutingData, feedbackRoutingResponses, feedbackSaveRoutingData, feedbackSaveRoutingErrors, feedbackSaveRoutingResponses, feedbackUpdateFeedbackData, feedbackUpdateFeedbackErrors, feedbackUpdateFeedbackResponses, financeAuditData, financeAuditErrors, financeAuditResponses, financeBusinessDetailData, financeBusinessDetailErrors, financeBusinessDetailResponses, financeBusinessRecordsData, financeBusinessRecordsErrors, financeBusinessRecordsResponses, financeConfirmBusinessData, financeConfirmBusinessErrors, financeConfirmBusinessResponses, financeCreateExpenseData, financeCreateExpenseErrors, financeCreateExpenseResponses, financeCreatePaymentData, financeCreatePaymentErrors, financeCreatePaymentResponses, financeExpenseActionData, financeExpenseActionErrors, financeExpenseActionResponses, financeExpenseDetailData, financeExpenseDetailErrors, financeExpenseDetailResponses, financeExpensesData, financeExpensesErrors, financeExpensesResponses, financeExportRowsData, financeExportRowsErrors, financeExportRowsResponses, financeOptionsData, financeOptionsResponses, financeOrderFinanceStatusData, financeOrderFinanceStatusErrors, financeOrderFinanceStatusResponses, financePaymentActionData, financePaymentActionErrors, financePaymentActionResponses, financePaymentsData, financePaymentsErrors, financePaymentsResponses, financeSummaryData, financeSummaryResponses, inventoryBalancesData, inventoryBalancesErrors, inventoryBalancesResponses, inventoryConfirmData, inventoryConfirmErrors, inventoryConfirmResponses, inventoryCreateDocumentData, inventoryCreateDocumentErrors, inventoryCreateDocumentResponses, inventoryCreateWarehouseData, inventoryCreateWarehouseErrors, inventoryCreateWarehouseResponses, inventoryDocumentData, inventoryDocumentErrors, inventoryDocumentResponses, inventoryDocumentsData, inventoryDocumentsErrors, inventoryDocumentsResponses, inventoryLedgerData, inventoryLedgerErrors, inventoryLedgerResponses, inventoryManagersData, inventoryManagersResponses, inventoryReconcileData, inventoryReconcileResponses, inventoryReverseData, inventoryReverseErrors, inventoryReverseResponses, inventorySaveWarehouseData, inventorySaveWarehouseErrors, inventorySaveWarehouseResponses, inventoryUpdateDocumentData, inventoryUpdateDocumentErrors, inventoryUpdateDocumentResponses, inventoryWarehousesData, inventoryWarehousesResponses, itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, laboratoryActionData, laboratoryActionErrors, laboratoryActionResponses, laboratoryAddExecutionData, laboratoryAddExecutionErrors, laboratoryAddExecutionResponses, laboratoryAuditData, laboratoryAuditErrors, laboratoryAuditResponses, laboratoryCreateReportData, laboratoryCreateReportErrors, laboratoryCreateReportResponses, laboratoryCreateRequestData, laboratoryCreateRequestErrors, laboratoryCreateRequestResponses, laboratoryDetailData, laboratoryDetailErrors, laboratoryDetailResponses, laboratoryOptionsData, laboratoryOptionsErrors, laboratoryOptionsResponses, laboratoryRecordsData, laboratoryRecordsErrors, laboratoryRecordsResponses, laboratoryReportActionData, laboratoryReportActionErrors, laboratoryReportActionResponses, laboratoryReportDetailData, laboratoryReportDetailErrors, laboratoryReportDetailResponses, laboratoryReportRecordsData, laboratoryReportRecordsErrors, laboratoryReportRecordsResponses, laboratoryUpdateReportData, laboratoryUpdateReportErrors, laboratoryUpdateReportResponses, laboratoryUpdateRequestData, laboratoryUpdateRequestErrors, laboratoryUpdateRequestResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, logisticsCreateTrackingData, logisticsCreateTrackingErrors, logisticsCreateTrackingResponses, logisticsListTrackingData, logisticsListTrackingErrors, logisticsListTrackingResponses, logisticsTrackingAuditData, logisticsTrackingAuditErrors, logisticsTrackingAuditResponses, logisticsUpdateTrackingData, logisticsUpdateTrackingErrors, logisticsUpdateTrackingResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, productionAddRecordData, productionAddRecordErrors, productionAddRecordResponses, productionChangeData, productionChangeErrors, productionChangeResponses, productionCreateData, productionCreateErrors, productionCreateResponses, productionDetailData, productionDetailErrors, productionDetailResponses, productionMaterialsData, productionMaterialsErrors, productionMaterialsResponses, productionOptionsData, productionOptionsErrors, productionOptionsResponses, productionPostStockData, productionPostStockErrors, productionPostStockResponses, productionRequestReceiptData, productionRequestReceiptErrors, productionRequestReceiptResponses, productionWorkAuditData, productionWorkAuditErrors, productionWorkAuditResponses, productionWorksData, productionWorksErrors, productionWorksResponses, salesAuditData, salesAuditErrors, salesAuditResponses, salesCancelData, salesCancelErrors, salesCancelResponses, salesConfirmData, salesConfirmErrors, salesConfirmResponses, salesCreateData, salesCreateErrors, salesCreateResponses, salesDetailData, salesDetailErrors, salesDetailResponses, salesOrdersData, salesOrdersErrors, salesOrdersResponses, salesPricingData, salesPricingErrors, salesPricingResponses, salesProductionProgressData, salesProductionProgressErrors, salesProductionProgressResponses, salesReceiveData, salesReceiveErrors, salesReceiveResponses, salesTasksData, salesTasksErrors, salesTasksResponses, salesUpdateData, salesUpdateErrors, salesUpdateResponses, servicesCreateRecordData, servicesCreateRecordErrors, servicesCreateRecordResponses, servicesOptionsData, servicesOptionsErrors, servicesOptionsResponses, servicesRecordActionData, servicesRecordActionErrors, servicesRecordActionResponses, servicesRecordAuditData, servicesRecordAuditErrors, servicesRecordAuditResponses, servicesRecordDetailData, servicesRecordDetailErrors, servicesRecordDetailResponses, servicesRecordsData, servicesRecordsErrors, servicesRecordsResponses, servicesSupplementData, servicesSupplementErrors, servicesSupplementResponses, servicesUpdateRecordData, servicesUpdateRecordErrors, servicesUpdateRecordResponses, shippingAuditData, shippingAuditErrors, shippingAuditResponses, shippingChangeData, shippingChangeErrors, shippingChangeResponses, shippingCreateData, shippingCreateErrors, shippingCreateResponses, shippingDetailData, shippingDetailErrors, shippingDetailResponses, shippingFulfillmentData, shippingFulfillmentErrors, shippingFulfillmentResponses, shippingOptionsData, shippingOptionsErrors, shippingOptionsResponses, shippingShipmentsData, shippingShipmentsErrors, shippingShipmentsResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -2005,6 +2005,192 @@ export class FeedbackService {
             responseType: 'json',
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/feedback/{object_id}/audit',
+            ...options
+        });
+    }
+}
+
+export class LaboratoryService {
+    /**
+     * Options
+     */
+    public static options<ThrowOnError extends boolean = true>(options?: Options<laboratoryOptionsData, ThrowOnError>) {
+        return (options?.client ?? client).get<laboratoryOptionsResponses, laboratoryOptionsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/options',
+            ...options
+        });
+    }
+
+    /**
+     * Report Records
+     */
+    public static reportRecords<ThrowOnError extends boolean = true>(options?: Options<laboratoryReportRecordsData, ThrowOnError>) {
+        return (options?.client ?? client).get<laboratoryReportRecordsResponses, laboratoryReportRecordsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/reports',
+            ...options
+        });
+    }
+
+    /**
+     * Report Detail
+     */
+    public static reportDetail<ThrowOnError extends boolean = true>(options: Options<laboratoryReportDetailData, ThrowOnError>) {
+        return (options.client ?? client).get<laboratoryReportDetailResponses, laboratoryReportDetailErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/reports/{report_id}',
+            ...options
+        });
+    }
+
+    /**
+     * Update Report
+     */
+    public static updateReport<ThrowOnError extends boolean = true>(options: Options<laboratoryUpdateReportData, ThrowOnError>) {
+        return (options.client ?? client).put<laboratoryUpdateReportResponses, laboratoryUpdateReportErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/reports/{report_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Report Action
+     */
+    public static reportAction<ThrowOnError extends boolean = true>(options: Options<laboratoryReportActionData, ThrowOnError>) {
+        return (options.client ?? client).post<laboratoryReportActionResponses, laboratoryReportActionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/reports/{report_id}/{action}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Records
+     */
+    public static records<ThrowOnError extends boolean = true>(options?: Options<laboratoryRecordsData, ThrowOnError>) {
+        return (options?.client ?? client).get<laboratoryRecordsResponses, laboratoryRecordsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/',
+            ...options
+        });
+    }
+
+    /**
+     * Create Request
+     */
+    public static createRequest<ThrowOnError extends boolean = true>(options: Options<laboratoryCreateRequestData, ThrowOnError>) {
+        return (options.client ?? client).post<laboratoryCreateRequestResponses, laboratoryCreateRequestErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Detail
+     */
+    public static detail<ThrowOnError extends boolean = true>(options: Options<laboratoryDetailData, ThrowOnError>) {
+        return (options.client ?? client).get<laboratoryDetailResponses, laboratoryDetailErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/{object_id}',
+            ...options
+        });
+    }
+
+    /**
+     * Update Request
+     */
+    public static updateRequest<ThrowOnError extends boolean = true>(options: Options<laboratoryUpdateRequestData, ThrowOnError>) {
+        return (options.client ?? client).put<laboratoryUpdateRequestResponses, laboratoryUpdateRequestErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/{object_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Action
+     */
+    public static action<ThrowOnError extends boolean = true>(options: Options<laboratoryActionData, ThrowOnError>) {
+        return (options.client ?? client).post<laboratoryActionResponses, laboratoryActionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/{object_id}/{action}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Add Execution
+     */
+    public static addExecution<ThrowOnError extends boolean = true>(options: Options<laboratoryAddExecutionData, ThrowOnError>) {
+        return (options.client ?? client).post<laboratoryAddExecutionResponses, laboratoryAddExecutionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/{object_id}/executions/add',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Create Report
+     */
+    public static createReport<ThrowOnError extends boolean = true>(options: Options<laboratoryCreateReportData, ThrowOnError>) {
+        return (options.client ?? client).post<laboratoryCreateReportResponses, laboratoryCreateReportErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/{object_id}/reports/add',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Audit
+     */
+    public static audit<ThrowOnError extends boolean = true>(options: Options<laboratoryAuditData, ThrowOnError>) {
+        return (options.client ?? client).get<laboratoryAuditResponses, laboratoryAuditErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/laboratory/{object_id}/audit',
             ...options
         });
     }

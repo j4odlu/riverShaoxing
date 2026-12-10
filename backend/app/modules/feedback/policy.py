@@ -63,7 +63,7 @@ def feedback_filter(
         action_filter(session, user, "feedback.read"),
         action_filter(session, user, permission),
         or_(
-            col(BusinessFeedback.status) != "draft",
+            col(BusinessFeedback.submitted_at).is_not(None),
             action_filter(session, user, "feedback.update"),
         ),
     )

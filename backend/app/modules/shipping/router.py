@@ -226,11 +226,20 @@ def shipments(
     session: SessionDep,
     user: CurrentUser,
     search: str = Query("", max_length=100),
+    customer_id: uuid.UUID | None = None,
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> ShipmentPage:
     require(session, user, "shipments.read")
     clauses = [shipment_filter(session, user)]
+    if customer_id:
+        clauses.append(
+            col(Shipment.order_id).in_(
+                select(col(SalesOrder.id)).where(
+                    col(SalesOrder.customer_id) == customer_id
+                )
+            )
+        )
     if search:
         clauses.append(
             col(Shipment.code).ilike(

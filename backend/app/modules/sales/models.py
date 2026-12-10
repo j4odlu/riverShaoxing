@@ -140,7 +140,7 @@ class FulfillmentTask(SQLModel, table=True):
         UniqueConstraint("order_id", "kind", name="uq_order_task_kind"),
         UniqueConstraint("kind", "source_id", name="uq_task_business_source"),
         CheckConstraint(
-            "(kind IN ('production','warehouse') AND order_id IS NOT NULL AND source_id IS NULL AND status IN ('pending','received','cancelled')) OR (kind = 'feedback' AND order_id IS NULL AND source_id IS NOT NULL AND customer_id IS NOT NULL AND status IN ('pending','received','processing','resolved','completed','cancelled'))",
+            "(kind IN ('production','warehouse') AND order_id IS NOT NULL AND source_id IS NULL AND status IN ('pending','received','cancelled')) OR (kind IN ('feedback','laboratory') AND order_id IS NULL AND source_id IS NOT NULL AND customer_id IS NOT NULL AND status IN ('pending','received','processing','resolved','awaiting_report','returned','completed','cancelled'))",
             name="ck_fulfillment_task_state",
         ),
     )

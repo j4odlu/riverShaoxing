@@ -327,6 +327,39 @@ def test_financial_sensitive_paths_audit_attachments_and_export_scope(
     _, a = shipment(client, shipping)
     change(client, shipping, a.json())
     obj = businesses(client, shipping)[0]
+    customer_id = shipping[1]["customer_id"]
+    assert (
+        client.get(
+            f"{API}/finance/business/",
+            headers=stock[1]["finance"],
+            params={"customer_id": customer_id},
+        ).json()["count"]
+        == 1
+    )
+    assert (
+        client.get(
+            f"{API}/finance/business/",
+            headers=stock[1]["finance"],
+            params={"customer_id": str(uuid.uuid4())},
+        ).json()["count"]
+        == 0
+    )
+    assert (
+        client.get(
+            f"{API}/shipments/",
+            headers=stock[1]["sales_a"],
+            params={"customer_id": customer_id},
+        ).json()["count"]
+        == 1
+    )
+    assert (
+        client.get(
+            f"{API}/shipments/",
+            headers=stock[1]["sales_b"],
+            params={"customer_id": customer_id},
+        ).json()["count"]
+        == 0
+    )
     upload = client.post(
         f"{API}/business-files/finance_business/{obj['id']}",
         headers=stock[1]["finance"],

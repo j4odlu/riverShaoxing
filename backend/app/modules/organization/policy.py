@@ -97,6 +97,7 @@ def customer_filter(
         "customers.read",
         "services.read",
         "feedback.read",
+        "lab.read",
         "orders.read",
         "orders.price",
         "shipments.read",

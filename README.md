@@ -1,19 +1,20 @@
 # RiverShaoxing 企业经营管理系统
 
-面向中国中小制造企业，采用已固定的 FastAPI 官方模板构建。M2已提供统一产品/物料、销售订单与精确金额、确认/取消、生产和仓库任务、私有附件，沿用M1中文客户/组织/权限/审计。已通过本地模拟闭环，实际生产/库存/发货/财务及正式部署尚未完成。
+面向中国中小制造企业，沿用 Full Stack FastAPI Template 0.12.0。M1—M5已实现本地可操作业务：客户/组织权限、统一物品/订单、轻量生产/数量库存、分批发货/人工物流/站内提醒/业务财务，以及技术服务、总经办反馈和实验申请/报告回传。仅本地模拟验证，尚未客户正式验收或生产部署。
 
-- [M2本地升级、账号与操作](docs/deployment/m2-local.md)
-- [M2实际验证记录](docs/testing/m2-results.md)
-- [项目核心事实](PROJECT_TRUTH.md)
-- [需求追踪矩阵](docs/requirements/traceability.md)
-- [开发路线图](ROADMAP.md)
-- [文档索引](DOCUMENT_INDEX.md)
-- [上游原始说明](README.upstream.md)
+- [M5本地升级、随机测试账号与操作](docs/deployment/m5-local.md)
+- [M5实际测试和未执行项目](docs/testing/m5-results.md)
+- [M5 40项验收追踪](docs/testing/m5-acceptance.md)
+- [M5业务规则及待确认](docs/business/m5-rules.md)
+- [M5独立审查](docs/testing/m5-review.md)
+- [Windows本地启动](docs/deployment/local-windows.md)、[M4操作与库存财务说明](docs/deployment/m4-local.md)
+- [项目事实](PROJECT_TRUTH.md)、[需求矩阵](docs/requirements/traceability.md)、[路线图](ROADMAP.md)、[文档索引](DOCUMENT_INDEX.md)
+- [上游原始说明](README.upstream.md)及MIT LICENSE保留。
 
-技术基线：Full Stack FastAPI Template 0.12.0，提交 84c5a9e11a9e58262599e3d772f5386924e02ca7，保留 MIT LICENSE。开发分支 codex/m2-orders；M0回退标签 baseline/m0-local（62ab067）。当前origin为项目GitHub仓库；本轮仅本地提交。
+当前分支codex/m5-service-laboratory；M4接受基线42d59c8/milestone/m4-local；M5.1 7409e9c、M5.2 a0dbc6d，M5最终以milestone/m5-local定位。官方技术基线84c5a9e11a9e58262599e3d772f5386924e02ca7未重新初始化。本轮仅本地提交，未推送。
 
-本地演示入口：http://localhost:8000 。账号 admin@example.com，随机密码在本机忽略的 .env。本地进程停止后按启动文档重新启动。
+本地入口[登录](http://localhost:8000/login)、[客户360](http://localhost:8000/customers)、[工作台](http://localhost:8000/workbench)、[技术服务](http://localhost:8000/services)、[反馈与总经办](http://localhost:8000/feedback)、[实验申请及报告](http://localhost:8000/laboratory)。物品/catalog、订单/orders、库存/inventory、生产/production、发货/shipments、财务/finance和管理员/system继续沿用。
 
-客户入口：http://localhost:8000/customers 。管理员组织入口：http://localhost:8000/system 。其他随机测试账号在本地忽略的 .local/demo-accounts.json，演示权限配置尚待客户确认。
+本机手动 `uv run python scripts/seed_m5.py --confirm-demo` 初始化测试角色/路由/随机账号，凭据仅保存在忽略的.local/demo-accounts.json；不会在生产或应用启动自动生成。管理员密码仅本机.env保存，不硬编码通用密码。当前全部演示业务标记为测试数据。后端测试必须用根目录 `uv run python scripts/test_backend.py`，仅独立river_test，禁止指向开发或生产数据库。
 
-物品：http://localhost:8000/catalog ；订单：http://localhost:8000/orders ；部门任务：/production-tasks、/warehouse-tasks。M1回退基线83456f5 / milestone/m1-local。
+Docker/Compose、云部署/云存储、实体手机、生产负载、备份恢复和正式业务/权限制度继续待验证与确认，不以本地自动化通过替代客户验收。

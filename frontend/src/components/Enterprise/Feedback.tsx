@@ -17,6 +17,7 @@ import {
   useEnterprise,
 } from "@/lib/enterprise"
 import { BusinessFiles } from "./BusinessFiles"
+import { RelatedLaboratory } from "./Laboratory"
 
 const categories: Record<string, string> = {
   quality: "产品质量问题",
@@ -181,7 +182,6 @@ export function Feedback() {
   }
   const refresh = async () => {
     await qc.invalidateQueries()
-    setEditing(false)
   }
   if (!context) return <p>正在加载…</p>
   if (!can(context, "feedback.read"))
@@ -195,8 +195,9 @@ export function Feedback() {
         orderId={route.order_id}
         onCancel={() => (editing ? setEditing(false) : go())}
         onSaved={async (record) => {
-          await refresh()
+          qc.setQueryData(["feedback-detail", record.id], record)
           go(record.id)
+          await refresh()
         }}
       />
     )
@@ -209,11 +210,32 @@ export function Feedback() {
         <h1 className="text-2xl font-semibold">问题与需求反馈详情</h1>
         {detail.error && <p role="alert">{errorText(detail.error)}</p>}
         {detail.data && (
-          <FeedbackDetail
-            record={detail.data}
-            onEdit={() => setEditing(true)}
-            onChanged={refresh}
-          />
+          <>
+            <FeedbackDetail
+              record={detail.data}
+              onEdit={() => setEditing(true)}
+              onChanged={refresh}
+            />
+            <RelatedLaboratory feedbackId={detail.data.id} />
+            {detail.data.submitted_at && can(context, "lab.create") && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  nav({
+                    to: "/laboratory",
+                    search: {
+                      new: true,
+                      customer_id: detail.data!.customer_id,
+                      feedback_id: detail.data!.id,
+                      service_id: detail.data!.service_id || undefined,
+                    },
+                  })
+                }
+              >
+                从反馈发起实验申请
+              </Button>
+            )}
+          </>
         )}
       </div>
     )
@@ -628,6 +650,7 @@ function FeedbackDetail({
   onEdit: () => void
   onChanged: () => Promise<void>
 }) {
+  const qc = useQueryClient()
   const { data: context } = useEnterprise()
   const [reason, setReason] = useState("")
   const [content, setContent] = useState("")
@@ -653,7 +676,7 @@ function FeedbackDetail({
     setBusy(true)
     setError("")
     try {
-      await FeedbackService.action({
+      const response = await FeedbackService.action({
         path: { object_id: record.id, action },
         body: {
           version: record.version,
@@ -663,9 +686,10 @@ function FeedbackDetail({
           assignee_id: action === "assign" ? person || null : undefined,
         },
       })
-      await onChanged()
+      qc.setQueryData(["feedback-detail", record.id], response.data)
       setReason("")
       setContent("")
+      await onChanged()
     } catch (err) {
       setError(errorText(err))
     } finally {

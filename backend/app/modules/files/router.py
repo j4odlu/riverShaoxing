@@ -28,7 +28,57 @@ def authorize(
     object_id: uuid.UUID,
     write: bool = False,
 ) -> None:
-    if kind == "feedback":
+    if kind in ("lab_request", "lab_execution", "lab_report"):
+        from app.modules.customers.models import Customer
+        from app.modules.laboratory.models import LabRequest
+        from app.modules.laboratory.policy import (
+            execution_access,
+            internal_access,
+            lab_access,
+            lab_filter,
+            report_access,
+        )
+
+        if kind == "lab_report":
+            report = report_access(
+                session, user, object_id, "lab.report" if write else "lab.read"
+            )
+            request = lab_access(session, user, report.lab_id)
+        elif kind == "lab_execution":
+            execution = execution_access(session, user, object_id)
+            request = lab_access(session, user, execution.lab_id)
+        else:
+            request = lab_access(session, user, object_id)
+            internal = session.exec(
+                select(LabRequest).where(
+                    col(LabRequest.id) == request.id,
+                    lab_filter(session, user, "lab.create"),
+                )
+            ).first()
+            if not internal:
+                internal_access(session, user, request)
+        if write:
+            session.exec(
+                select(Customer)
+                .where(col(Customer.id) == request.customer_id)
+                .with_for_update()
+            ).one()
+            request = lab_access(session, user, request.id, lock=True)
+            if kind == "lab_report":
+                report = report_access(session, user, object_id, "lab.report", True)
+                if report.status != "draft":
+                    raise HTTPException(
+                        409, "已确认/发布报告不可覆盖或追加文件，请新建更正版本"
+                    )
+            elif kind == "lab_execution":
+                internal_access(session, user, request, "lab.work")
+                if request.status != "processing":
+                    raise HTTPException(409, "仅实验执行中可追加原始资料")
+            else:
+                request = lab_access(session, user, object_id, "lab.update", True)
+                if request.status not in ("draft", "returned"):
+                    raise HTTPException(409, "仅草稿/退回申请可追加申请资料")
+    elif kind == "feedback":
         from app.modules.customers.models import Customer
         from app.modules.feedback.models import BusinessFeedback
         from app.modules.feedback.policy import feedback_access, feedback_filter
@@ -253,6 +303,9 @@ def list_files(
         "finance_business",
         "expense",
         "payment",
+        "lab_request",
+        "lab_execution",
+        "lab_report",
         "feedback",
         "service_record",
         "service_supplement",
@@ -284,6 +337,9 @@ def upload(
         "finance_business",
         "expense",
         "payment",
+        "lab_request",
+        "lab_execution",
+        "lab_report",
         "feedback",
         "service_record",
         "service_supplement",
@@ -297,6 +353,18 @@ def upload(
     filename = Path((file.filename or "").replace("\\", "/")).name
     if len(filename) > 255 or Path(filename).suffix.lower() not in ALLOWED:
         raise HTTPException(422, "不支持的附件格式或文件名过长")
+    if kind == "lab_report" and Path(filename).suffix.lower() not in {
+        ".pdf",
+        ".docx",
+        ".xlsx",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".webp",
+    }:
+        raise HTTPException(
+            422, "报告仅支持PDF、Word、Excel及图片；原始资料请上传实验记录"
+        )
     data = file.file.read(10 * 1024 * 1024 + 1)
     if not data or len(data) > 10 * 1024 * 1024:
         raise HTTPException(422, "附件必须大于0且不超过10MB")

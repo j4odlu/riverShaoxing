@@ -14,6 +14,7 @@ import {
 } from "@/lib/enterprise"
 import { BusinessFiles } from "./BusinessFiles"
 import { RelatedFeedback } from "./Feedback"
+import { RelatedLaboratory } from "./Laboratory"
 
 const states: Record<string, string> = {
   draft: "草稿",
@@ -153,17 +154,17 @@ export function Services() {
   }
   const changed = async () => {
     await qc.invalidateQueries()
-    setEditing(false)
   }
   const action = async (kind: "submit" | "cancel") => {
     if (!detail.data || busy) return
     setBusy(true)
     setError("")
     try {
-      await ServicesService.recordAction({
+      const response = await ServicesService.recordAction({
         path: { record_id: detail.data.id, action: kind },
         body: { version: detail.data.version, reason },
       })
+      qc.setQueryData(["service-detail", response.data.id], response.data)
       await changed()
     } catch (err) {
       setError(errorText(err))
@@ -181,8 +182,9 @@ export function Services() {
         initialCustomer={customer}
         onCancel={() => (editing ? setEditing(false) : go())}
         onSaved={async (record) => {
-          await changed()
+          qc.setQueryData(["service-detail", record.id], record)
           go(record.id)
+          await changed()
         }}
       />
     )
@@ -218,6 +220,25 @@ export function Services() {
                 </Button>
               )}
             <RelatedFeedback serviceId={detail.data.id} />
+            <RelatedLaboratory serviceId={detail.data.id} />
+            {detail.data.status === "submitted" &&
+              can(context, "lab.create") && (
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    nav({
+                      to: "/laboratory",
+                      search: {
+                        new: true,
+                        customer_id: detail.data!.customer_id,
+                        service_id: detail.data!.id,
+                      },
+                    })
+                  }
+                >
+                  从服务发起实验申请
+                </Button>
+              )}
             {detail.data.status === "draft" && (
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-3">
@@ -678,6 +699,7 @@ function Supplement({
   recordId: string
   onSaved: () => Promise<void>
 }) {
+  const qc = useQueryClient()
   const [reason, setReason] = useState("")
   const [content, setContent] = useState("")
   const [requestId, setRequestId] = useState(crypto.randomUUID())
@@ -692,14 +714,15 @@ function Supplement({
         setBusy(true)
         setError("")
         try {
-          await ServicesService.supplement({
+          const response = await ServicesService.supplement({
             path: { record_id: recordId },
             body: { request_id: requestId, reason, content },
           })
-          await onSaved()
+          qc.setQueryData(["service-detail", recordId], response.data)
           setReason("")
           setContent("")
           setRequestId(crypto.randomUUID())
+          await onSaved()
         } catch (err) {
           setError(errorText(err))
         } finally {

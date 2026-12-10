@@ -152,10 +152,14 @@ def save_routing(
     require(session, user, "organization.manage")
     if not session.get(Department, data.office_department_id):
         raise HTTPException(422, "接收部门不存在")
+    if data.lab_department_id and not session.get(Department, data.lab_department_id):
+        raise HTTPException(422, "实验室接收部门不存在")
     obj = session.get(ServiceRouting, 1)
     before = obj.model_dump(mode="json") if obj else {}
     if obj:
         obj.office_department_id = data.office_department_id
+        if "lab_department_id" in data.model_fields_set:
+            obj.lab_department_id = data.lab_department_id
     else:
         obj = ServiceRouting(**data.model_dump())
     session.add(obj)

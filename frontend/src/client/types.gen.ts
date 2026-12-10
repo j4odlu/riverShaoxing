@@ -1012,6 +1012,114 @@ export type EmployeeView = {
 };
 
 /**
+ * ExecutionInput
+ */
+export type ExecutionInput = {
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Execution Date
+     */
+    execution_date: string;
+    /**
+     * Content
+     */
+    content: string;
+    /**
+     * Method
+     */
+    method: string;
+    /**
+     * Process
+     */
+    process: string;
+    /**
+     * Data Text
+     */
+    data_text: string;
+    /**
+     * Result
+     */
+    result: string;
+    /**
+     * Conclusion
+     */
+    conclusion: string;
+    /**
+     * Outcome
+     */
+    outcome?: 'success' | 'failed';
+    /**
+     * Remarks
+     */
+    remarks?: string;
+};
+
+/**
+ * ExecutionView
+ */
+export type ExecutionView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Lab Id
+     */
+    lab_id: string;
+    /**
+     * Executor Id
+     */
+    executor_id: string;
+    /**
+     * Executor Name
+     */
+    executor_name: string;
+    /**
+     * Execution Date
+     */
+    execution_date: string;
+    /**
+     * Content
+     */
+    content: string;
+    /**
+     * Method
+     */
+    method: string;
+    /**
+     * Process
+     */
+    process: string;
+    /**
+     * Data Text
+     */
+    data_text: string;
+    /**
+     * Result
+     */
+    result: string;
+    /**
+     * Conclusion
+     */
+    conclusion: string;
+    /**
+     * Outcome
+     */
+    outcome: string;
+    /**
+     * Remarks
+     */
+    remarks: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
  * ExpenseCreate
  */
 export type ExpenseCreate = {
@@ -1797,6 +1905,382 @@ export type ItemsPublic = {
      * Count
      */
     count: number;
+};
+
+/**
+ * LabAction
+ */
+export type LabAction = {
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Reason
+     */
+    reason?: string;
+    /**
+     * Assignee Id
+     */
+    assignee_id?: string | null;
+    /**
+     * Planned Date
+     */
+    planned_date?: string | null;
+};
+
+/**
+ * LabCreate
+ */
+export type LabCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Product Ids
+     */
+    product_ids?: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Purpose
+     */
+    purpose: string;
+    /**
+     * Requirements
+     */
+    requirements: string;
+    /**
+     * Sample Description
+     */
+    sample_description: string;
+    /**
+     * Desired Date
+     */
+    desired_date: string;
+    /**
+     * Service Id
+     */
+    service_id?: string | null;
+    /**
+     * Feedback Id
+     */
+    feedback_id?: string | null;
+    /**
+     * Request Id
+     */
+    request_id: string;
+};
+
+/**
+ * LabHistoryView
+ */
+export type LabHistoryView = {
+    /**
+     * Id
+     */
+    id?: string;
+    /**
+     * Lab Id
+     */
+    lab_id?: string;
+    /**
+     * Sequence
+     */
+    sequence?: number;
+    /**
+     * Action
+     */
+    action?: string;
+    /**
+     * From Status
+     */
+    from_status?: string;
+    /**
+     * To Status
+     */
+    to_status?: string;
+    /**
+     * Actor Id
+     */
+    actor_id?: string;
+    /**
+     * Assignee Id
+     */
+    assignee_id?: string | null;
+    /**
+     * Reason
+     */
+    reason?: string;
+    /**
+     * Created At
+     */
+    created_at?: string;
+    /**
+     * Actor Name
+     */
+    actor_name: string;
+    /**
+     * Assignee Name
+     */
+    assignee_name: string;
+};
+
+/**
+ * LabOptions
+ */
+export type LabOptions = {
+    /**
+     * Customers
+     */
+    customers: Array<CustomerOption>;
+    /**
+     * Products
+     */
+    products: Array<CustomerOption>;
+    /**
+     * Services
+     */
+    services: Array<OrderOption>;
+    /**
+     * Feedback
+     */
+    feedback: Array<OrderOption>;
+    /**
+     * People
+     */
+    people: Array<PersonOption>;
+};
+
+/**
+ * LabPage
+ */
+export type LabPage = {
+    /**
+     * Data
+     */
+    data: Array<LabView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * LabUpdate
+ */
+export type LabUpdate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Product Ids
+     */
+    product_ids?: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Purpose
+     */
+    purpose: string;
+    /**
+     * Requirements
+     */
+    requirements: string;
+    /**
+     * Sample Description
+     */
+    sample_description: string;
+    /**
+     * Desired Date
+     */
+    desired_date: string;
+    /**
+     * Service Id
+     */
+    service_id?: string | null;
+    /**
+     * Feedback Id
+     */
+    feedback_id?: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * LabView
+ */
+export type LabView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Customer Code
+     */
+    customer_code: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+    /**
+     * Applicant Id
+     */
+    applicant_id: string;
+    /**
+     * Applicant Name
+     */
+    applicant_name: string;
+    /**
+     * Sales Employee Id
+     */
+    sales_employee_id: string;
+    /**
+     * Sales Name
+     */
+    sales_name: string;
+    /**
+     * Technical Employee Id
+     */
+    technical_employee_id: string;
+    /**
+     * Technical Name
+     */
+    technical_name: string;
+    /**
+     * Current Sales Name
+     */
+    current_sales_name: string;
+    /**
+     * Current Technical Name
+     */
+    current_technical_name: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Purpose
+     */
+    purpose: string;
+    /**
+     * Requirements
+     */
+    requirements: string;
+    /**
+     * Sample Description
+     */
+    sample_description: string;
+    /**
+     * Desired Date
+     */
+    desired_date: string;
+    /**
+     * Products
+     */
+    products: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
+     * Service Id
+     */
+    service_id: string | null;
+    /**
+     * Feedback Id
+     */
+    feedback_id: string | null;
+    /**
+     * Lab Department Id
+     */
+    lab_department_id: string | null;
+    /**
+     * Department Name
+     */
+    department_name: string;
+    /**
+     * Assignee Id
+     */
+    assignee_id: string | null;
+    /**
+     * Assignee Name
+     */
+    assignee_name: string;
+    /**
+     * Planned Date
+     */
+    planned_date: string | null;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Submitted At
+     */
+    submitted_at: string | null;
+    /**
+     * Execution Completed At
+     */
+    execution_completed_at: string | null;
+    /**
+     * Internal Access
+     */
+    internal_access: boolean;
+    /**
+     * Task Id
+     */
+    task_id: string | null;
+    /**
+     * Task Status
+     */
+    task_status: string;
+    /**
+     * History
+     */
+    history: Array<LabHistoryView>;
+    /**
+     * Executions
+     */
+    executions: Array<ExecutionView>;
+    /**
+     * Reports
+     */
+    reports: Array<ReportView>;
 };
 
 /**
@@ -2770,6 +3254,176 @@ export type RecordView = {
 };
 
 /**
+ * ReportAction
+ */
+export type ReportAction = {
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Reason
+     */
+    reason?: string;
+};
+
+/**
+ * ReportCreate
+ */
+export type ReportCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Report Date
+     */
+    report_date: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Previous Report Id
+     */
+    previous_report_id?: string | null;
+    /**
+     * Correction Reason
+     */
+    correction_reason?: string;
+};
+
+/**
+ * ReportPage
+ */
+export type ReportPage = {
+    /**
+     * Data
+     */
+    data: Array<ReportView>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * ReportUpdate
+ */
+export type ReportUpdate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Report Date
+     */
+    report_date: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Revision
+     */
+    revision: number;
+};
+
+/**
+ * ReportView
+ */
+export type ReportView = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Lab Id
+     */
+    lab_id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Report Date
+     */
+    report_date: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Compiler Id
+     */
+    compiler_id: string;
+    /**
+     * Compiler Name
+     */
+    compiler_name: string;
+    /**
+     * Previous Report Id
+     */
+    previous_report_id: string | null;
+    /**
+     * Correction Reason
+     */
+    correction_reason: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Confirmed At
+     */
+    confirmed_at: string | null;
+    /**
+     * Confirmed Name
+     */
+    confirmed_name: string;
+    /**
+     * Published At
+     */
+    published_at: string | null;
+    /**
+     * Published Name
+     */
+    published_name: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * File Count
+     */
+    file_count: number;
+};
+
+/**
  * Role
  */
 export type Role = {
@@ -2802,7 +3456,7 @@ export type RoleInput = {
     /**
      * Permissions
      */
-    permissions?: Array<'feedback.read' | 'feedback.create' | 'feedback.update' | 'feedback.submit' | 'feedback.receive' | 'feedback.assign' | 'feedback.work' | 'feedback.close' | 'services.read' | 'services.create' | 'services.update' | 'services.submit' | 'services.supplement' | 'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
+    permissions?: Array<'lab.read' | 'lab.create' | 'lab.update' | 'lab.submit' | 'lab.cancel' | 'lab.receive' | 'lab.assign' | 'lab.work' | 'lab.report' | 'lab.confirm' | 'lab.publish' | 'feedback.read' | 'feedback.create' | 'feedback.update' | 'feedback.submit' | 'feedback.receive' | 'feedback.assign' | 'feedback.work' | 'feedback.close' | 'services.read' | 'services.create' | 'services.update' | 'services.submit' | 'services.supplement' | 'customers.read' | 'customers.create' | 'customers.update' | 'customers.assign' | 'organization.manage' | 'audit.read' | 'catalog.read' | 'catalog.manage' | 'orders.read' | 'orders.create' | 'orders.update' | 'orders.confirm' | 'orders.cancel' | 'orders.price' | 'tasks.read' | 'tasks.receive' | 'finance.read' | 'finance.confirm' | 'finance.payment' | 'finance.export' | 'expenses.read' | 'expenses.create' | 'expenses.confirm' | 'dispatch.read' | 'dispatch.ready' | 'logistics.manage' | 'shipments.read' | 'shipments.create' | 'shipments.confirm' | 'shipments.reverse' | 'inventory.read' | 'inventory.manage' | 'inventory.receipt' | 'inventory.issue' | 'inventory.adjust' | 'inventory.reverse' | 'production.read' | 'production.manage' | 'production.record'>;
     /**
      * Customer Scope
      */
@@ -2922,6 +3576,10 @@ export type ServiceRouting = {
      * Office Department Id
      */
     office_department_id: string;
+    /**
+     * Lab Department Id
+     */
+    lab_department_id?: string | null;
 };
 
 /**
@@ -4399,6 +5057,10 @@ export type WorkView = {
  */
 export type app__modules__feedback__models__RoutingInput = {
     /**
+     * Lab Department Id
+     */
+    lab_department_id?: string | null;
+    /**
      * Office Department Id
      */
     office_department_id: string;
@@ -5732,7 +6394,7 @@ export type businessFilesListFilesData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'feedback' | 'service_record' | 'service_supplement';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'lab_request' | 'lab_execution' | 'lab_report' | 'feedback' | 'service_record' | 'service_supplement';
         /**
          * Object Id
          */
@@ -5768,7 +6430,7 @@ export type businessFilesUploadData = {
         /**
          * Kind
          */
-        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'feedback' | 'service_record' | 'service_supplement';
+        kind: 'catalog_item' | 'sales_order' | 'stock_document' | 'production_record' | 'shipment' | 'logistics' | 'finance_business' | 'expense' | 'payment' | 'lab_request' | 'lab_execution' | 'lab_report' | 'feedback' | 'service_record' | 'service_supplement';
         /**
          * Object Id
          */
@@ -7085,6 +7747,10 @@ export type shippingShipmentsData = {
          */
         search?: string;
         /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
          * Offset
          */
         offset?: number;
@@ -7558,6 +8224,10 @@ export type financeBusinessRecordsData = {
          * Search
          */
         search?: string;
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
         /**
          * Status
          */
@@ -8568,3 +9238,450 @@ export type feedbackAuditResponses = {
 };
 
 export type feedbackAuditResponse = feedbackAuditResponses[keyof feedbackAuditResponses];
+
+export type laboratoryOptionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
+         * Lab Id
+         */
+        lab_id?: string | null;
+        /**
+         * For Create
+         */
+        for_create?: boolean;
+    };
+    url: '/api/v1/laboratory/options';
+};
+
+export type laboratoryOptionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryOptionsError = laboratoryOptionsErrors[keyof laboratoryOptionsErrors];
+
+export type laboratoryOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: LabOptions;
+};
+
+export type laboratoryOptionsResponse = laboratoryOptionsResponses[keyof laboratoryOptionsResponses];
+
+export type laboratoryReportRecordsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Lab Id
+         */
+        lab_id?: string | null;
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/laboratory/reports';
+};
+
+export type laboratoryReportRecordsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryReportRecordsError = laboratoryReportRecordsErrors[keyof laboratoryReportRecordsErrors];
+
+export type laboratoryReportRecordsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReportPage;
+};
+
+export type laboratoryReportRecordsResponse = laboratoryReportRecordsResponses[keyof laboratoryReportRecordsResponses];
+
+export type laboratoryReportDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Report Id
+         */
+        report_id: string;
+    };
+    query?: never;
+    url: '/api/v1/laboratory/reports/{report_id}';
+};
+
+export type laboratoryReportDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryReportDetailError = laboratoryReportDetailErrors[keyof laboratoryReportDetailErrors];
+
+export type laboratoryReportDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReportView;
+};
+
+export type laboratoryReportDetailResponse = laboratoryReportDetailResponses[keyof laboratoryReportDetailResponses];
+
+export type laboratoryUpdateReportData = {
+    body: ReportUpdate;
+    path: {
+        /**
+         * Report Id
+         */
+        report_id: string;
+    };
+    query?: never;
+    url: '/api/v1/laboratory/reports/{report_id}';
+};
+
+export type laboratoryUpdateReportErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryUpdateReportError = laboratoryUpdateReportErrors[keyof laboratoryUpdateReportErrors];
+
+export type laboratoryUpdateReportResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReportView;
+};
+
+export type laboratoryUpdateReportResponse = laboratoryUpdateReportResponses[keyof laboratoryUpdateReportResponses];
+
+export type laboratoryReportActionData = {
+    body: ReportAction;
+    path: {
+        /**
+         * Report Id
+         */
+        report_id: string;
+        /**
+         * Action
+         */
+        action: 'confirm' | 'publish';
+    };
+    query?: never;
+    url: '/api/v1/laboratory/reports/{report_id}/{action}';
+};
+
+export type laboratoryReportActionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryReportActionError = laboratoryReportActionErrors[keyof laboratoryReportActionErrors];
+
+export type laboratoryReportActionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReportView;
+};
+
+export type laboratoryReportActionResponse = laboratoryReportActionResponses[keyof laboratoryReportActionResponses];
+
+export type laboratoryRecordsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: string | null;
+        /**
+         * Customer Id
+         */
+        customer_id?: string | null;
+        /**
+         * Service Id
+         */
+        service_id?: string | null;
+        /**
+         * Feedback Id
+         */
+        feedback_id?: string | null;
+        /**
+         * Mine
+         */
+        mine?: boolean;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/laboratory/';
+};
+
+export type laboratoryRecordsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryRecordsError = laboratoryRecordsErrors[keyof laboratoryRecordsErrors];
+
+export type laboratoryRecordsResponses = {
+    /**
+     * Successful Response
+     */
+    200: LabPage;
+};
+
+export type laboratoryRecordsResponse = laboratoryRecordsResponses[keyof laboratoryRecordsResponses];
+
+export type laboratoryCreateRequestData = {
+    body: LabCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/laboratory/';
+};
+
+export type laboratoryCreateRequestErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryCreateRequestError = laboratoryCreateRequestErrors[keyof laboratoryCreateRequestErrors];
+
+export type laboratoryCreateRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: LabView;
+};
+
+export type laboratoryCreateRequestResponse = laboratoryCreateRequestResponses[keyof laboratoryCreateRequestResponses];
+
+export type laboratoryDetailData = {
+    body?: never;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/laboratory/{object_id}';
+};
+
+export type laboratoryDetailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryDetailError = laboratoryDetailErrors[keyof laboratoryDetailErrors];
+
+export type laboratoryDetailResponses = {
+    /**
+     * Successful Response
+     */
+    200: LabView;
+};
+
+export type laboratoryDetailResponse = laboratoryDetailResponses[keyof laboratoryDetailResponses];
+
+export type laboratoryUpdateRequestData = {
+    body: LabUpdate;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/laboratory/{object_id}';
+};
+
+export type laboratoryUpdateRequestErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryUpdateRequestError = laboratoryUpdateRequestErrors[keyof laboratoryUpdateRequestErrors];
+
+export type laboratoryUpdateRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: LabView;
+};
+
+export type laboratoryUpdateRequestResponse = laboratoryUpdateRequestResponses[keyof laboratoryUpdateRequestResponses];
+
+export type laboratoryActionData = {
+    body: LabAction;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+        /**
+         * Action
+         */
+        action: 'submit' | 'receive' | 'assign' | 'return' | 'cancel' | 'start' | 'complete';
+    };
+    query?: never;
+    url: '/api/v1/laboratory/{object_id}/{action}';
+};
+
+export type laboratoryActionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryActionError = laboratoryActionErrors[keyof laboratoryActionErrors];
+
+export type laboratoryActionResponses = {
+    /**
+     * Successful Response
+     */
+    200: LabView;
+};
+
+export type laboratoryActionResponse = laboratoryActionResponses[keyof laboratoryActionResponses];
+
+export type laboratoryAddExecutionData = {
+    body: ExecutionInput;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/laboratory/{object_id}/executions/add';
+};
+
+export type laboratoryAddExecutionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryAddExecutionError = laboratoryAddExecutionErrors[keyof laboratoryAddExecutionErrors];
+
+export type laboratoryAddExecutionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExecutionView;
+};
+
+export type laboratoryAddExecutionResponse = laboratoryAddExecutionResponses[keyof laboratoryAddExecutionResponses];
+
+export type laboratoryCreateReportData = {
+    body: ReportCreate;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/laboratory/{object_id}/reports/add';
+};
+
+export type laboratoryCreateReportErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryCreateReportError = laboratoryCreateReportErrors[keyof laboratoryCreateReportErrors];
+
+export type laboratoryCreateReportResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReportView;
+};
+
+export type laboratoryCreateReportResponse = laboratoryCreateReportResponses[keyof laboratoryCreateReportResponses];
+
+export type laboratoryAuditData = {
+    body?: never;
+    path: {
+        /**
+         * Object Id
+         */
+        object_id: string;
+    };
+    query?: never;
+    url: '/api/v1/laboratory/{object_id}/audit';
+};
+
+export type laboratoryAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type laboratoryAuditError = laboratoryAuditErrors[keyof laboratoryAuditErrors];
+
+export type laboratoryAuditResponses = {
+    /**
+     * Response Laboratory-Audit
+     *
+     * Successful Response
+     */
+    200: Array<AuditLog>;
+};
+
+export type laboratoryAuditResponse = laboratoryAuditResponses[keyof laboratoryAuditResponses];

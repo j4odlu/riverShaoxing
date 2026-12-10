@@ -237,6 +237,7 @@ def create_account(
 @router.get("/audit", response_model=list[AuditLog])
 def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[AuditLog]:
     require(session, user, "audit.read")
+    from app.modules.laboratory.router import audit_filter as lab_audit_filter
     from sqlalchemy import or_
 
     from app.modules.sales.models import SalesOrder
@@ -253,6 +254,7 @@ def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[Audit
             .where(finance_audit_filter(session, user))
             .where(service_audit_filter(session, user))
             .where(feedback_audit_filter(session, user))
+            .where(lab_audit_filter(session, user))
             .where(
                 or_(
                     col(AuditLog.object_type) != "sales_order",

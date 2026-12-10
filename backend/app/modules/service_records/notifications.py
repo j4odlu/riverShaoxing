@@ -10,6 +10,8 @@ from app.models import User
 from app.modules.customers.models import Customer
 from app.modules.feedback.models import BusinessFeedback
 from app.modules.feedback.policy import feedback_filter
+from app.modules.laboratory.models import LabReport, LabRequest
+from app.modules.laboratory.policy import lab_filter, report_filter
 from app.modules.organization.models import Employee
 from app.modules.service_records.models import ServiceRecord
 from app.modules.service_records.policy import service_filter
@@ -20,7 +22,17 @@ from app.modules.shipping.models import ShippingEvent
 def notice_filter(session: Session, user: User) -> ColumnElement[bool]:
     records = select(col(ServiceRecord.id)).where(service_filter(session, user))
     feedback = select(col(BusinessFeedback.id)).where(feedback_filter(session, user))
+    requests = select(col(LabRequest.id)).where(lab_filter(session, user))
+    reports = select(col(LabReport.id)).where(report_filter(session, user))
     return or_(
+        and_(
+            col(InboxNotice.source_type) == "lab_request",
+            col(InboxNotice.source_id).in_(requests),
+        ),
+        and_(
+            col(InboxNotice.source_type) == "lab_report",
+            col(InboxNotice.source_id).in_(reports),
+        ),
         and_(
             col(InboxNotice.source_type) == "service_record",
             col(InboxNotice.source_id).in_(records),
@@ -39,11 +51,15 @@ def source_code(session: Session, notice: InboxNotice) -> str:
 
 def get_source(
     session: Session, kind: str, source_id: object
-) -> ServiceRecord | BusinessFeedback | None:
+) -> ServiceRecord | BusinessFeedback | LabRequest | LabReport | None:
     if kind == "service_record":
         return session.get(ServiceRecord, source_id)
     if kind == "feedback":
         return session.get(BusinessFeedback, source_id)
+    if kind == "lab_request":
+        return session.get(LabRequest, source_id)
+    if kind == "lab_report":
+        return session.get(LabReport, source_id)
     return None
 
 
@@ -68,15 +84,38 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
                         col(BusinessFeedback.id) == col(ShippingEvent.source_id),
                     ),
                 )
+                .outerjoin(
+                    LabReport,
+                    and_(
+                        col(ShippingEvent.source_type) == "lab_report",
+                        col(LabReport.id) == col(ShippingEvent.source_id),
+                    ),
+                )
+                .outerjoin(
+                    LabRequest,
+                    or_(
+                        and_(
+                            col(ShippingEvent.source_type) == "lab_request",
+                            col(LabRequest.id) == col(ShippingEvent.source_id),
+                        ),
+                        and_(
+                            col(ShippingEvent.source_type) == "lab_report",
+                            col(LabRequest.id) == col(LabReport.lab_id),
+                        ),
+                    ),
+                )
                 .join(
                     Customer,
                     or_(
                         col(Customer.id) == col(ServiceRecord.customer_id),
                         col(Customer.id) == col(BusinessFeedback.customer_id),
+                        col(Customer.id) == col(LabRequest.customer_id),
                     ),
                 )
                 .where(
-                    col(ShippingEvent.source_type).in_(["service_record", "feedback"]),
+                    col(ShippingEvent.source_type).in_(
+                        ["service_record", "feedback", "lab_request", "lab_report"]
+                    ),
                     col(ShippingEvent.state) != "processed",
                 )
                 .order_by(col(ShippingEvent.attempts), col(ShippingEvent.created_at))
@@ -103,8 +142,18 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
                 if not event or event.state == "processed":
                     continue
                 record = get_source(session, event.source_type, event.source_id)
-                if not record or record.status in ("draft", "cancelled"):
-                    raise ValueError("invalid source state")
+                if not record:
+                    raise ValueError("invalid source")
+                if record.status in ("draft", "cancelled"):
+                    event.state = "processed"
+                    event.processed_at = now
+                    event.error = "来源当前状态不再需要通知"
+                    session.add(event)
+                    session.commit()
+                    counts["events"] += 1
+                    continue
+                if isinstance(record, LabReport) and record.status != "published":
+                    raise ValueError("report not published")
                 recipients = [
                     customer.sales_employee_id,
                     customer.technical_employee_id,
@@ -118,6 +167,24 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
                                 select(col(Employee.id)).where(
                                     col(Employee.department_id)
                                     == record.office_department_id
+                                )
+                            ).all()
+                        )
+                if isinstance(record, (LabRequest, LabReport)):
+                    lab = (
+                        record
+                        if isinstance(record, LabRequest)
+                        else session.get(LabRequest, record.lab_id)
+                    )
+                    if not lab:
+                        raise ValueError("missing lab source")
+                    if lab.assignee_id:
+                        recipients.append(lab.assignee_id)
+                    if isinstance(record, LabRequest) and lab.lab_department_id:
+                        recipients.extend(
+                            session.exec(
+                                select(col(Employee.id)).where(
+                                    col(Employee.department_id) == lab.lab_department_id
                                 )
                             ).all()
                         )
@@ -135,11 +202,14 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
                     account = session.get(User, person.user_id)
                     if not account:
                         continue
-                    scope = (
-                        service_filter(session, account)
-                        if isinstance(record, ServiceRecord)
-                        else feedback_filter(session, account)
-                    )
+                    if isinstance(record, ServiceRecord):
+                        scope = service_filter(session, account)
+                    elif isinstance(record, BusinessFeedback):
+                        scope = feedback_filter(session, account)
+                    elif isinstance(record, LabRequest):
+                        scope = lab_filter(session, account)
+                    else:
+                        scope = report_filter(session, account)
                     if session.exec(
                         select(type(record)).where(
                             col(type(record).id) == record.id, scope
@@ -155,7 +225,7 @@ def scan_events(engine: Engine, now: datetime) -> dict[str, int]:
                         recipient_id=person.id,
                         source_type=event.source_type,
                         source_id=record.id,
-                        order_id=record.order_id,
+                        order_id=getattr(record, "order_id", None),
                         kind=event.kind,
                     )
                     session.execute(

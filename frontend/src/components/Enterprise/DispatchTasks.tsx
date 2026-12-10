@@ -211,6 +211,16 @@ export function NotificationInbox() {
                     to: "/services",
                     search: { id: notice.source_id },
                   })
+                else if (notice.source_type === "lab_request")
+                  navigate({
+                    to: "/laboratory",
+                    search: { id: notice.source_id },
+                  })
+                else if (notice.source_type === "lab_report")
+                  navigate({
+                    to: "/laboratory",
+                    search: { report_id: notice.source_id },
+                  })
                 else if (notice.source_type === "feedback")
                   navigate({
                     to: "/feedback",

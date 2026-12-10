@@ -13,6 +13,7 @@ import {
 export function ServiceRouting() {
   const { data: context } = useEnterprise()
   const qc = useQueryClient()
+  const [lab, setLab] = useState<string | null>(null)
   const [office, setOffice] = useState("")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
@@ -51,6 +52,20 @@ export function ServiceRouting() {
           ))}
         </select>
       </Field>
+      <Field label="实验室接收部门">
+        <select
+          className={selectClass}
+          value={lab ?? config.data?.lab_department_id ?? ""}
+          onChange={(e) => setLab(e.target.value)}
+        >
+          <option value="">未配置，不开放新申请提交</option>
+          {departments.data?.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </select>
+      </Field>
       <Button
         disabled={busy || !(office || config.data?.office_department_id)}
         onClick={async () => {
@@ -59,6 +74,8 @@ export function ServiceRouting() {
           try {
             await FeedbackService.saveRouting({
               body: {
+                lab_department_id:
+                  (lab ?? config.data?.lab_department_id) || null,
                 office_department_id:
                   office || config.data!.office_department_id,
               },
@@ -71,7 +88,7 @@ export function ServiceRouting() {
           }
         }}
       >
-        保存反馈接收部门
+        保存协作接收部门
       </Button>
     </section>
   )

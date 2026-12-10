@@ -11,12 +11,16 @@ from app.modules.input import BusinessInput
 
 
 class RoutingInput(BusinessInput):
+    lab_department_id: uuid.UUID | None = None
     office_department_id: uuid.UUID
 
 
 class ServiceRouting(SQLModel, table=True):
     id: int = Field(default=1, primary_key=True)
     office_department_id: uuid.UUID = Field(foreign_key="department.id")
+    lab_department_id: uuid.UUID | None = Field(
+        default=None, foreign_key="department.id"
+    )
 
 
 class FeedbackInput(BusinessInput):

@@ -203,12 +203,15 @@ def business_records(
     session: SessionDep,
     user: CurrentUser,
     search: str = Query("", max_length=100),
+    customer_id: uuid.UUID | None = None,
     status: Literal["pending", "confirmed", "cancelled"] | None = None,
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> BusinessPage:
     require(session, user, "finance.read")
     conditions = [business_filter(session, user)]
+    if customer_id:
+        conditions.append(col(SalesOrder.customer_id) == customer_id)
     if status:
         conditions.append(col(FinancialBusiness.status) == status)
     if search:

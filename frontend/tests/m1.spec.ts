@@ -117,7 +117,20 @@ test("销售A可新增编辑停用客户，不能变更他人归属", async ({ p
   await expect(
     page.getByRole("heading", { name: "客户360度档案", exact: true }),
   ).toBeVisible()
-  await expect(page.getByText("尚未开放", { exact: true })).toHaveCount(5)
+  // M5 replaces the M1 placeholders with real, individually authorized domains.
+  await expect(page.getByText("尚未开放", { exact: true })).toHaveCount(0)
+  for (const name of [
+    "客户发货及物流",
+    "客户授权业务财务",
+    "客户技术服务记录",
+    "问题与需求反馈",
+    "实验申请与报告",
+  ]) {
+    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible()
+  }
+  await expect(
+    page.getByText("没有业务财务金额查询权限", { exact: true }),
+  ).toBeVisible()
   await page.getByRole("button", { name: "编辑客户", exact: true }).click()
   await page.getByLabel("备注").fill("测试浏览器修改记录")
   await select(page, "客户状态", "停用")
@@ -171,6 +184,8 @@ test("销售搜索及切换账号不泄露前一账号客户", async ({ page }) 
   await page.getByRole("menuitem", { name: "退出登录" }).click()
   await login(page, "sales_b")
   await page.goto("/customers")
+  // Accumulated local demo customers may move the baseline record past page one.
+  await page.getByLabel("搜索编号、名称或联系人").fill("DEMO-")
   await expect(page.getByRole("button", { name: /DEMO-B-1/ })).toBeVisible()
   await expect(page.getByRole("button", { name: /DEMO-A-/ })).toHaveCount(0)
 })

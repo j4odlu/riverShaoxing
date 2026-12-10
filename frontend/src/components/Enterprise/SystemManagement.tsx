@@ -37,6 +37,17 @@ const labels: Record<Section, string> = {
   audit: "操作审计",
 }
 const permissionLabels = {
+  "lab.read": "查看实验申请及授权报告",
+  "lab.create": "新建实验申请",
+  "lab.update": "编辑草稿/退回申请",
+  "lab.submit": "提交实验申请",
+  "lab.cancel": "有原因取消未执行申请",
+  "lab.receive": "实验室接收/退回",
+  "lab.assign": "分派实验人员",
+  "lab.work": "执行实验/完成记录",
+  "lab.report": "编制报告及上传文件",
+  "lab.confirm": "确认实验报告",
+  "lab.publish": "发布实验报告",
   "feedback.read": "反馈查看",
   "feedback.create": "反馈新建",
   "feedback.update": "反馈草稿编辑",
@@ -92,7 +103,7 @@ const permissionLabels = {
 } as const
 const scopeLabels = {
   own: "本人负责客户",
-  department: "本部门销售负责客户",
+  department: "本部门数据（按业务角色范围）",
   granted: "仅指定授权客户",
   all: "全部客户",
 }

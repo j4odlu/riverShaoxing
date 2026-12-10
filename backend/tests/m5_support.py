@@ -10,12 +10,34 @@ from app.modules.shipping.models import ShippingEvent
 
 
 def clear_m5(session: Session) -> None:
-    from app.modules.feedback.models import BusinessFeedback, FeedbackHistory, ServiceRouting
-    from app.modules.sales.models import FulfillmentTask
     from sqlmodel import col
-    session.exec(delete(FulfillmentTask).where(col(FulfillmentTask.kind) == "feedback"))
+
+    from app.modules.feedback.models import (
+        BusinessFeedback,
+        FeedbackHistory,
+        ServiceRouting,
+    )
+    from app.modules.laboratory.models import (
+        LabExecution,
+        LabHistory,
+        LabReport,
+        LabRequest,
+    )
+    from app.modules.sales.models import FulfillmentTask
+
+    session.exec(
+        delete(FulfillmentTask).where(
+            col(FulfillmentTask.kind).in_(["feedback", "laboratory"])
+        )
+    )
     for model in (
-        FeedbackHistory, BusinessFeedback, ServiceRouting,
+        LabReport,
+        LabExecution,
+        LabHistory,
+        LabRequest,
+        FeedbackHistory,
+        BusinessFeedback,
+        ServiceRouting,
         InboxNotice,
         ShippingEvent,
         ServiceSupplement,

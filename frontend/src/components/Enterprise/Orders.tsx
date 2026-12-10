@@ -762,6 +762,7 @@ function OrderForm({
 
 export function RelatedOrders({ customerId }: { customerId: string }) {
   const { data: context } = useEnterprise()
+  const [expanded, setExpanded] = useState("")
   const [offset, setOffset] = useState(0)
   const allowed = can(context, "orders.read")
   const query = useQuery({
@@ -783,14 +784,24 @@ export function RelatedOrders({ customerId }: { customerId: string }) {
         <>
           {query.error && <p role="alert">{errorText(query.error)}</p>}
           {query.data?.data.map((order) => (
-            <Link
-              className="block underline"
-              key={order.id}
-              to="/orders"
-              search={{ id: order.id }}
-            >
-              {order.code} · {orderStatus[order.status]}
-            </Link>
+            <div className="space-y-3 border-b pb-3" key={order.id}>
+              <Link
+                className="block underline"
+                to="/orders"
+                search={{ id: order.id }}
+              >
+                {order.code} · {orderStatus[order.status]}
+              </Link>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setExpanded(expanded === order.id ? "" : order.id)
+                }
+              >
+                查询此订单实际生产进度
+              </Button>
+              {expanded === order.id && <OrderProduction orderId={order.id} />}
+            </div>
           ))}
           {!query.data?.count && <p>暂无关联的授权订单</p>}
           <div className="flex gap-3">

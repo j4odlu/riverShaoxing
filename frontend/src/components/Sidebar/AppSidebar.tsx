@@ -107,14 +107,14 @@ export function AppSidebar() {
       disabled: !can(context, "feedback.read"),
       unavailable: false,
     },
-    ...[
-      "实验室",
-
-      "宣传管理",
-      "人事管理",
-      "行政管理",
-      "数据报表",
-    ].map((title) => ({
+    {
+      icon: Users,
+      title: "实验室",
+      path: "/laboratory",
+      disabled: !can(context, "lab.read"),
+      unavailable: false,
+    },
+    ...["宣传管理", "人事管理", "行政管理", "数据报表"].map((title) => ({
       icon: Users,
       title,
       path: "",

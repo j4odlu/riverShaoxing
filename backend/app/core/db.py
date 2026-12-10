@@ -10,6 +10,7 @@ from app.modules.feedback import models as feedback_models  # noqa: F401
 from app.modules.files import models as file_models  # noqa: F401
 from app.modules.finance import models as finance_models  # noqa: F401
 from app.modules.inventory import models as inventory_models  # noqa: F401
+from app.modules.laboratory import models as laboratory_models  # noqa: F401
 from app.modules.organization import models as organization_models  # noqa: F401
 from app.modules.production import models as production_models  # noqa: F401
 from app.modules.sales import models as sales_models  # noqa: F401
