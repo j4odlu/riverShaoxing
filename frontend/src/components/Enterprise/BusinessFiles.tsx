@@ -45,7 +45,9 @@ export function BusinessFiles({
     <section className="border rounded-lg p-4 space-y-3">
       <h2 className="font-semibold">业务附件</h2>
       <p className="text-sm text-muted-foreground">
-        私有附件，单个不超过10MB；业务状态及权限由服务器校验。
+        私有附件，单个不超过10MB（当前测试限制）；格式、业务状态及权限由服务器校验。
+        {(kind === "service_record" || kind === "service_supplement") &&
+          " 服务现场支持MP4/WebM视频。"}
       </p>
       {(error || files.error) && (
         <p role="alert">{error || errorText(files.error)}</p>
@@ -56,7 +58,11 @@ export function BusinessFiles({
           <input
             type="file"
             disabled={busy}
-            accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.xlsx,.docx"
+            accept={
+              kind === "lab_report"
+                ? ".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.docx"
+                : `.pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.xlsx,.docx${kind === "service_record" || kind === "service_supplement" ? ",.mp4,.webm" : ""}`
+            }
             onChange={async (e) => {
               const input = e.currentTarget
               const file = input.files?.[0]
@@ -83,12 +89,13 @@ export function BusinessFiles({
       )}
       {files.data?.map((file) => (
         <div key={file.id} className="flex flex-wrap gap-3 items-center">
-          <span>
+          <span className="min-w-0 max-w-full break-all">
             {file.filename} · {new Intl.NumberFormat("zh-CN").format(file.size)}{" "}
             字节 · {formatTime(file.created_at)}
           </span>
           <Button
             variant="outline"
+            className="h-auto max-w-full whitespace-normal break-all text-left"
             onClick={async () => {
               try {
                 const result = await BusinessFilesService.download({

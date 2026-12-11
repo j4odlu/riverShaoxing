@@ -77,7 +77,11 @@ def test_employee_admin_result_and_private_evidence_use_shared_task_and_inbox(
         f"{API}/business-files/matter/{obj['id']}",
         headers=env[1]["sales_a"],
         files={
-            "file": ("test.png", b"test administrative private evidence", "image/png")
+            "file": (
+                "test.png",
+                b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x04\x00\x00\x00\xb5\x1c\x0c\x02\x00\x00\x00\x0bIDATx\xdac\xfc\xff\x1f\x00\x02\xeb\x01\xf5iz\x95@\x00\x00\x00\x00IEND\xaeB`\x82",
+                "image/png",
+            )
         },
     )
     assert f.status_code == 200, f.text

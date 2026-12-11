@@ -432,12 +432,21 @@ def test_private_attachments_real_upload_download_and_permissions(client, m2):
     upload = client.post(
         f"{API}/business-files/sales_order/{order['id']}",
         headers=h["sales_a"],
-        files={"file": ("测试订单.pdf", b"%PDF-TEST-ONLY", "application/pdf")},
+        files={
+            "file": (
+                "测试订单.pdf",
+                b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R >>\nendobj\n4 0 obj\n<< /Length 0 >>\nstream\n\nendstream\nendobj\nxref\n0 5\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000202 00000 n \ntrailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n251\n%%EOF\n",
+                "application/pdf",
+            )
+        },
     )
     assert upload.status_code == 200
     file = upload.json()
     url = f"{API}/business-files/download/{file['id']}/content"
-    assert client.get(url, headers=h["sales_a"]).content == b"%PDF-TEST-ONLY"
+    assert (
+        client.get(url, headers=h["sales_a"]).content
+        == b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R >>\nendobj\n4 0 obj\n<< /Length 0 >>\nstream\n\nendstream\nendobj\nxref\n0 5\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000202 00000 n \ntrailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n251\n%%EOF\n"
+    )
     assert client.get(url, headers=h["sales_b"]).status_code == 404
     assert client.get(url, headers=h["warehouse"]).status_code == 403
     assert confirm(client, m2, order).status_code == 200

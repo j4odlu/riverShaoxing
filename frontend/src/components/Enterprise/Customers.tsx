@@ -160,6 +160,9 @@ export function Customers() {
             </section>
             <section className="rounded-lg border p-4 space-y-3">
               <h2 className="font-semibold">客户归属历史</h2>
+              <p className="text-sm text-muted-foreground">
+                历史责任关系已保留；姓名按当前员工档案显示，未留存的历史姓名不能还原。
+              </p>
               {history.error && <p role="alert">历史加载失败</p>}
               {history.data?.map((h) => (
                 <p key={h.id}>

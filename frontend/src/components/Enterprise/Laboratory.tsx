@@ -697,6 +697,9 @@ function LabDetail({
       <p>
         发生时销售：{record.sales_name} · 技术责任人：{record.technical_name}
       </p>
+      <p className="text-sm text-muted-foreground">
+        历史责任关系已保留；姓名按当前员工档案显示，未留存的历史姓名不能还原。
+      </p>
       <p>
         当前销售：{record.current_sales_name} · 当前技术责任人：
         {record.current_technical_name}

@@ -212,6 +212,7 @@ export function Feedback() {
         {detail.data && (
           <>
             <FeedbackDetail
+              key={detail.data.id}
               record={detail.data}
               onEdit={() => setEditing(true)}
               onChanged={refresh}
@@ -404,18 +405,21 @@ function LongField({
   onChange,
   maxLength = 8000,
   required = false,
+  disabled = false,
 }: {
   label: string
   value: string
   onChange: (value: string) => void
   maxLength?: number
   required?: boolean
+  disabled?: boolean
 }) {
   return (
     <Field label={label}>
       <textarea
         className={`${selectClass} min-h-24`}
         required={required}
+        disabled={disabled}
         maxLength={maxLength}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -688,7 +692,7 @@ function FeedbackDetail({
       })
       qc.setQueryData(["feedback-detail", record.id], response.data)
       setReason("")
-      setContent("")
+      if (action === "progress" || action === "resolve") setContent("")
       await onChanged()
     } catch (err) {
       setError(errorText(err))
@@ -870,6 +874,7 @@ function FeedbackDetail({
           )}
           <LongField
             label="反馈处理进展或结果"
+            disabled={busy}
             required
             value={content}
             onChange={setContent}

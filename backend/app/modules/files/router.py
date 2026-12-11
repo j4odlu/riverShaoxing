@@ -1,7 +1,12 @@
 import hashlib
+import io
+import unicodedata
 import uuid
+import zipfile
+import zlib
 from pathlib import Path
 from typing import Literal
+from urllib.parse import unquote
 
 from fastapi import APIRouter, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -18,7 +23,100 @@ from app.modules.sales.policy import accessible_order
 
 router = APIRouter(prefix="/business-files", tags=["business_files"])
 ROOT = Path(__file__).resolve().parents[4] / ".local/attachments"
-ALLOWED = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".txt", ".csv", ".xlsx", ".docx"}
+ALLOWED = {
+    ".pdf",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".txt",
+    ".csv",
+    ".xlsx",
+    ".docx",
+    ".mp4",
+    ".webm",
+}
+
+
+VIDEO_KINDS = {"service_record", "service_supplement"}
+
+
+def validate_format(filename: str, data: bytes) -> None:
+    """Bounded format checks, not malware scanning or full document validation."""
+    suffix = Path(filename).suffix.lower()
+    valid = False
+    if suffix == ".png":
+        valid = (
+            data.startswith(b"\x89PNG\r\n\x1a\n")
+            and data[12:16] == b"IHDR"
+            and data.endswith(b"IEND\xaeB`\x82")
+        )
+    elif suffix in {".jpg", ".jpeg"}:
+        valid = data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9")
+    elif suffix == ".webp":
+        valid = (
+            len(data) >= 20
+            and data[:4] == b"RIFF"
+            and data[8:12] == b"WEBP"
+            and int.from_bytes(data[4:8], "little") + 8 == len(data)
+        )
+    elif suffix == ".pdf":
+        valid = data.startswith(b"%PDF-") and b"%%EOF" in data[-1024:]
+    elif suffix == ".mp4":
+        # ISO BMFF ftyp box at start plus actual media/container boxes.
+        first_size = int.from_bytes(data[:4], "big")
+        valid = (
+            16 <= first_size <= len(data)
+            and data[4:8] == b"ftyp"
+            and b"moov" in data
+            and b"mdat" in data
+        )
+    elif suffix == ".webm":
+        valid = data.startswith(b"\x1aE\xdf\xa3") and b"webm" in data[:4096].lower()
+    elif suffix in {".docx", ".xlsx"}:
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                entries = archive.infolist()
+                required = (
+                    "word/document.xml" if suffix == ".docx" else "xl/workbook.xml"
+                )
+                names = {entry.filename for entry in entries}
+                valid = (
+                    bool(entries)
+                    and len(entries) <= 1000
+                    and {"[Content_Types].xml", required}.issubset(names)
+                )
+                valid = valid and sum(e.file_size for e in entries) <= 50 * 1024 * 1024
+                valid = valid and all(
+                    not e.flag_bits & 1
+                    and e.file_size <= 20 * 1024 * 1024
+                    and not e.filename.startswith(("/", "\\"))
+                    and ".." not in e.filename.replace("\\", "/").split("/")
+                    for e in entries
+                )
+                if valid:
+                    # Read bounded members to verify CRC, never extract to disk.
+                    valid = all(
+                        bool(archive.read(name))
+                        for name in ("[Content_Types].xml", required)
+                    )
+        except (
+            zipfile.BadZipFile,
+            ValueError,
+            RuntimeError,
+            OSError,
+            NotImplementedError,
+            zlib.error,
+        ):
+            valid = False
+    elif suffix in {".txt", ".csv"}:
+        try:
+            data.decode("utf-8-sig")
+            valid = b"\x00" not in data
+        except UnicodeDecodeError:
+            valid = False
+    if not valid:
+        raise HTTPException(422, "附件内容与扩展名不符、格式不完整或超过格式安全限制")
 
 
 def authorize(
@@ -29,8 +127,8 @@ def authorize(
     write: bool = False,
 ) -> None:
     if kind == "matter":
-        from app.modules.matters.policy import matter_access, matter_filter
         from app.modules.matters.models import DepartmentMatter
+        from app.modules.matters.policy import matter_access, matter_filter
 
         matter_obj = matter_access(session, user, object_id, lock=write)
         if write:
@@ -376,7 +474,12 @@ def upload(
     user: CurrentUser,
 ) -> BusinessAttachment:
     authorize(session, user, kind, object_id, write=True)
-    filename = Path((file.filename or "").replace("\\", "/")).name
+    original_name = file.filename or ""
+    if any(
+        unicodedata.category(c) == "Cc" for c in original_name + unquote(original_name)
+    ):
+        raise HTTPException(422, "文件名不能含控制字符")
+    filename = Path(original_name.replace("\\", "/")).name
     if len(filename) > 255 or Path(filename).suffix.lower() not in ALLOWED:
         raise HTTPException(422, "不支持的附件格式或文件名过长")
     if kind == "lab_report" and Path(filename).suffix.lower() not in {
@@ -391,9 +494,12 @@ def upload(
         raise HTTPException(
             422, "报告仅支持PDF、Word、Excel及图片；原始资料请上传实验记录"
         )
+    if Path(filename).suffix.lower() in {".mp4", ".webm"} and kind not in VIDEO_KINDS:
+        raise HTTPException(422, "视频仅支持技术服务记录及补充资料")
     data = file.file.read(10 * 1024 * 1024 + 1)
     if not data or len(data) > 10 * 1024 * 1024:
         raise HTTPException(422, "附件必须大于0且不超过10MB")
+    validate_format(filename, data)
     attachment = BusinessAttachment(
         object_type=kind,
         object_id=object_id,
@@ -438,7 +544,10 @@ def download(
         raise HTTPException(404, "附件内容不存在")
     verify_content(attachment)
     return FileResponse(
-        path, filename=attachment.filename, media_type="application/octet-stream"
+        path,
+        filename=attachment.filename,
+        media_type="application/octet-stream",
+        headers={"X-Content-Type-Options": "nosniff"},
     )
 
 

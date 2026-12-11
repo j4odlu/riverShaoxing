@@ -181,7 +181,13 @@ def test_attachments_hash_damage_missing_and_disabled_employee(client, services,
     r = client.post(
         f"{API}/business-files/service_record/{obj['id']}",
         headers=services[1]["tech_a"],
-        files={"file": ("现场.png", b"actual test image bytes", "image/png")},
+        files={
+            "file": (
+                "现场.png",
+                b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x04\x00\x00\x00\xb5\x1c\x0c\x02\x00\x00\x00\x0bIDATx\xdac\xfc\xff\x1f\x00\x02\xeb\x01\xf5iz\x95@\x00\x00\x00\x00IEND\xaeB`\x82",
+                "image/png",
+            )
+        },
     )
     assert r.status_code == 200, r.text
     attachment = r.json()
@@ -336,7 +342,13 @@ def test_readonly_grant_and_global_audit_cannot_expose_draft_history(
     uploaded = client.post(
         f"{API}/business-files/service_record/{obj['id']}",
         headers=services[1]["tech_a"],
-        files={"file": ("test.png", b"test private bytes", "image/png")},
+        files={
+            "file": (
+                "test.png",
+                b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x04\x00\x00\x00\xb5\x1c\x0c\x02\x00\x00\x00\x0bIDATx\xdac\xfc\xff\x1f\x00\x02\xeb\x01\xf5iz\x95@\x00\x00\x00\x00IEND\xaeB`\x82",
+                "image/png",
+            )
+        },
     )
     assert uploaded.status_code == 200
     file_id = uploaded.json()["id"]
@@ -346,7 +358,9 @@ def test_readonly_grant_and_global_audit_cannot_expose_draft_history(
         == 404
     )
     assert (
-        client.get(f"{API}/business-files/download/{file_id}/content", headers=headers).status_code
+        client.get(
+            f"{API}/business-files/download/{file_id}/content", headers=headers
+        ).status_code
         == 404
     )
     assert all(
@@ -361,7 +375,9 @@ def test_readonly_grant_and_global_audit_cannot_expose_draft_history(
         == data["content"]
     )
     assert (
-        client.get(f"{API}/business-files/download/{file_id}/content", headers=headers).status_code
+        client.get(
+            f"{API}/business-files/download/{file_id}/content", headers=headers
+        ).status_code
         == 200
     )
     assert all(
@@ -384,6 +400,8 @@ def test_readonly_grant_and_global_audit_cannot_expose_draft_history(
     db.commit()
     assert client.get(f"{API}/service-records/", headers=headers).json()["count"] == 0
     assert (
-        client.get(f"{API}/business-files/download/{file_id}/content", headers=headers).status_code
+        client.get(
+            f"{API}/business-files/download/{file_id}/content", headers=headers
+        ).status_code
         == 404
     )

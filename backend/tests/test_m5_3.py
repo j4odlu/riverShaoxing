@@ -151,11 +151,19 @@ def report_action(client, env, obj, action, role="lab_manager"):
     )
 
 
-def upload(client, env, obj, kind="lab_report", role="lab", data=PDF):
+def upload(
+    client, env, obj, kind="lab_report", role="lab", data=PDF, filename="测试报告.pdf"
+):
     r = client.post(
         f"{API}/business-files/{kind}/{obj['id']}",
         headers=env[1][role],
-        files={"file": ("测试报告.pdf", data, "application/pdf")},
+        files={
+            "file": (
+                filename,
+                data,
+                "application/pdf" if filename.endswith(".pdf") else "text/plain",
+            )
+        },
     )
     assert r.status_code == 200, r.text
     return r.json()
@@ -261,7 +269,12 @@ def test_execution_failed_rerun_raw_materials_private_and_completion_is_not_repo
         == failed["id"]
     )
     raw = upload(
-        client, env, failed, "lab_execution", data=b"test raw experiment material"
+        client,
+        env,
+        failed,
+        "lab_execution",
+        data=b"test raw experiment material",
+        filename="测试原始资料.txt",
     )
     assert (
         client.get(

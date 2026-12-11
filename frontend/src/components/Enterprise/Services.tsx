@@ -411,7 +411,7 @@ function ServiceContent({ record }: { record: ServiceView }) {
       <div className="rounded-lg border p-4 space-y-2">
         <h2 className="font-semibold">服务责任信息</h2>
         <p>
-          发生时销售：{record.sales_name} · 发生时技术责任人：
+          发生时销售关联：{record.sales_name} · 发生时技术责任关联：
           {record.technical_name}
         </p>
         <p>
@@ -420,7 +420,7 @@ function ServiceContent({ record }: { record: ServiceView }) {
         </p>
         <p>服务执行人：{record.responsible_technical_name}</p>
         <p className="text-sm text-muted-foreground">
-          历史责任信息用于追溯；实际访问权限按当前授权校验。
+          发生时关联的员工ID保留；以上姓名按当前员工档案显示，未留存的过去姓名无法还原。实际访问权限按当前授权校验。
         </p>
       </div>
       <p>
