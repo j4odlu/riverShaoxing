@@ -49,6 +49,8 @@ pip-audit2.10.1复扫79Python依赖0已知漏洞；Bun1.3.11仍79公告/20包，
 
 ## 版本与入口
 
+最终源码检查还将官方原有仅公开本机地址的frontend/.env移出跟踪，保留本机配置并新增.env.example；没有改写旧模板历史或泄露真实凭据。当前Git树不含实际.env，另有小型环境隔离提交。
+
 修复commit：f9f1d4d（权限/认证）、03ccb5f（附件/UI）、a41a7c4（容量/查询/连接）、feed601（依赖）。最终文档交付由milestone/m7-local定位，仅表示本地验收部分；源备份及私有远程核验见[m7-source-backup.md](../deployment/m7-source-backup.md)。
 
 本机入口 http://localhost:8000/login ，工作台/workbench、客户/customers、统一查询/business-query、订单/orders、生产/production、库存/inventory、发货/shipments、财务/finance、服务/services、反馈/feedback、实验/laboratory、事项/matters。随机15角色账号只在忽略的.local/demo-accounts.json本机受控查看，不在报告贴密码。

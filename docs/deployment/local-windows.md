@@ -23,7 +23,7 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 访问 http://localhost:8000，API 文档 http://localhost:8000/docs。初始化账号 admin@example.com；密码在根目录被 Git 忽略的 .env 内查看，不将密码复制到文档。模板首页、Item、账号管理是示例，不是企业业务模块。
 
-当前前端自带 frontend/.env 的 VITE_API_URL=http://localhost:8000；务必使用 localhost:8000 访问，127.0.0.1 页面调用 localhost API 是跨源请求。部署构建应以实际同域设置覆盖 VITE_API_URL，不把 localhost 构建发布到云。
+前端示例在frontend/.env.example，需要时复制到被忽略的frontend/.env；本机保留的VITE_API_URL=http://localhost:8000；务必使用 localhost:8000 访问，127.0.0.1 页面调用 localhost API 是跨源请求。部署构建应以实际同域设置覆盖 VITE_API_URL，不把 localhost 构建发布到云。
 
 PowerShell 输出为 GBK 时 `fastapi dev` CLI 的表情字符可能无法编码，因此本说明使用 uvicorn。邮件模板文件已显式以 UTF-8 读取。
 
