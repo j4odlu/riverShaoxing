@@ -20,7 +20,9 @@ def create_user(*, session: Session, user_create: UserCreate) -> User:
 def update_user(*, session: Session, db_user: User, user_in: UserUpdate) -> Any:
     user_data = user_in.model_dump(exclude_unset=True)
     extra_data = {}
-    if "password" in user_data:
+    if user_data.get("password") is not None:
+        session.refresh(db_user, with_for_update=True)
+        extra_data["auth_version"] = db_user.auth_version + 1
         password = user_data["password"]
         hashed_password = get_password_hash(password)
         extra_data["hashed_password"] = hashed_password
@@ -53,7 +55,12 @@ def authenticate(*, session: Session, email: str, password: str) -> User | None:
     if not verified:
         return None
     if updated_password_hash:
-        db_user.hashed_password = updated_password_hash
+        # A legacy hash upgrade must not overwrite a concurrent password change.
+        session.refresh(db_user, with_for_update=True)
+        verified, current_upgrade = verify_password(password, db_user.hashed_password)
+        if not verified:
+            return None
+        db_user.hashed_password = current_upgrade or db_user.hashed_password
         session.add(db_user)
         session.commit()
         session.refresh(db_user)

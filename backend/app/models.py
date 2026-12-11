@@ -52,6 +52,7 @@ class UpdatePassword(SQLModel):
 class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
+    auth_version: int = Field(default=0)
     created_at: datetime | None = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),  # type: ignore
@@ -131,3 +132,11 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+
+class AuthThrottle(SQLModel, table=True):
+    """Shared fixed-window counters; no passwords, raw emails, IPs or tokens."""
+    key: str = Field(primary_key=True, max_length=64)
+    attempts: int = 0
+    expires_at: datetime = Field(sa_type=DateTime(timezone=True), index=True)

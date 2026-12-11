@@ -40,20 +40,37 @@ async def lifespan(_app: FastAPI):
                 await task
 
 
-app = FastAPI(
-    lifespan=lifespan,
-    title=settings.PROJECT_NAME,
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
-    generate_unique_id_function=custom_generate_unique_id,
-)
+def create_app() -> FastAPI:
+    application = FastAPI(
+        lifespan=lifespan,
+        title=settings.PROJECT_NAME,
+        openapi_url=f"{settings.API_V1_STR}/openapi.json"
+        if settings.FASTAPI_ENV == "development" or settings.ENABLE_API_DOCS
+        else None,
+        docs_url="/docs"
+        if settings.FASTAPI_ENV == "development" or settings.ENABLE_API_DOCS
+        else None,
+        redoc_url="/redoc"
+        if settings.FASTAPI_ENV == "development" or settings.ENABLE_API_DOCS
+        else None,
+        generate_unique_id_function=custom_generate_unique_id,
+    )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[settings.FRONTEND_HOST],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.FRONTEND_HOST],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
-app.include_router(api_router, prefix=settings.API_V1_STR)
-app.frontend("/", directory=FRONTEND_DIR)
+    application.include_router(api_router, prefix=settings.API_V1_STR)
+    if settings.FASTAPI_ENV == "development":
+        from app.api.routes import private
+
+        application.include_router(private.router, prefix=settings.API_V1_STR)
+    application.frontend("/", directory=FRONTEND_DIR)
+    return application
+
+
+app = create_app()

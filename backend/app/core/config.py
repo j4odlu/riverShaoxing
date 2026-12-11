@@ -25,6 +25,13 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8
     FRONTEND_HOST: str = "http://localhost:5173"
     BUSINESS_WORKER_ENABLED: bool = True
+    # Shared PostgreSQL limits; proxy headers are never trusted by this guard.
+    AUTH_WINDOW_SECONDS: int = 900
+    LOGIN_ACCOUNT_IP_LIMIT: int = 10
+    AUTH_IP_LIMIT: int = 1000
+    PUBLIC_ACCOUNT_IP_LIMIT: int = 5
+    ENABLE_PUBLIC_SIGNUP: bool = False
+    ENABLE_API_DOCS: bool = False
     FASTAPI_ENV: Literal["development"] | None = None
 
     PROJECT_NAME: str

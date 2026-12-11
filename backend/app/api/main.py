@@ -1,7 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.routes import items, login, private, users, utils
-from app.core.config import settings
+from app.api.routes import items, login, users, utils
 from app.modules.catalog.router import router as catalog_router
 from app.modules.customers.router import router as customers_router
 from app.modules.feedback.router import router as feedback_router
@@ -33,9 +32,6 @@ api_router.include_router(users.router)
 api_router.include_router(utils.router)
 api_router.include_router(items.router)
 
-
-if settings.FASTAPI_ENV == "development":
-    api_router.include_router(private.router)
 
 api_router.include_router(shipping_router)
 

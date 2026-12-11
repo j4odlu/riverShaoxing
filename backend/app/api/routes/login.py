@@ -1,7 +1,7 @@
 from datetime import timedelta
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.security import OAuth2PasswordRequestForm
 
@@ -22,11 +22,18 @@ router = APIRouter(tags=["login"])
 
 @router.post("/login/access-token")
 def login_access_token(
-    session: SessionDep, form_data: Annotated[OAuth2PasswordRequestForm, Depends()]
+    session: SessionDep,
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    request: Request,
 ) -> Token:
     """
     OAuth2 compatible token login, get an access token for future requests
     """
+    from app.core.auth_guard import guard
+
+    guard(session, request, "login", form_data.username)
+    if len(form_data.username) > 255 or len(form_data.password) > 128:
+        raise HTTPException(400, "Incorrect email or password")
     user = crud.authenticate(
         session=session, email=form_data.username, password=form_data.password
     )
@@ -34,10 +41,21 @@ def login_access_token(
         raise HTTPException(status_code=400, detail="Incorrect email or password")
     elif not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
+    from sqlmodel import col, select
+
+    from app.core.auth_guard import login_succeeded
+    from app.modules.organization.models import Employee
+
+    employee = session.exec(
+        select(Employee).where(col(Employee.user_id) == user.id)
+    ).first()
+    if employee and not employee.is_active:
+        raise HTTPException(403, "员工已停用")
+    login_succeeded(session, request, form_data.username)
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     return Token(
         access_token=security.create_access_token(
-            user.id, expires_delta=access_token_expires
+            user.id, expires_delta=access_token_expires, auth_version=user.auth_version
         )
     )
 
@@ -51,16 +69,21 @@ def test_token(current_user: CurrentUser) -> Any:
 
 
 @router.post("/password-recovery/{email}")
-def recover_password(email: str, session: SessionDep) -> Message:
+def recover_password(email: str, session: SessionDep, request: Request) -> Message:
     """
     Password Recovery
     """
+    from app.core.auth_guard import guard
+
+    guard(session, request, "recovery", email)
     user = crud.get_user_by_email(session=session, email=email)
 
     # Always return the same response to prevent email enumeration attacks
     # Only send email if user actually exists
     if user:
-        password_reset_token = generate_password_reset_token(email=email)
+        password_reset_token = generate_password_reset_token(
+            email=email, auth_version=user.auth_version
+        )
         email_data = generate_reset_password_email(
             email_to=user.email, email=email, token=password_reset_token
         )
@@ -75,10 +98,13 @@ def recover_password(email: str, session: SessionDep) -> Message:
 
 
 @router.post("/reset-password/")
-def reset_password(session: SessionDep, body: NewPassword) -> Message:
+def reset_password(session: SessionDep, body: NewPassword, request: Request) -> Message:
     """
     Reset password
     """
+    from app.core.auth_guard import guard
+
+    guard(session, request, "reset", "credential-reset")
     email = verify_password_reset_token(token=body.token)
     if not email:
         raise HTTPException(status_code=400, detail="Invalid token")
@@ -88,6 +114,9 @@ def reset_password(session: SessionDep, body: NewPassword) -> Message:
         raise HTTPException(status_code=400, detail="Invalid token")
     elif not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
+    session.refresh(user, with_for_update=True)
+    if not verify_password_reset_token(body.token, auth_version=user.auth_version):
+        raise HTTPException(400, "Invalid token")
     user_in_update = UserUpdate(password=body.new_password)
     crud.update_user(
         session=session,
@@ -113,7 +142,9 @@ def recover_password_html_content(email: str, session: SessionDep) -> Any:
             status_code=404,
             detail="The user with this username does not exist in the system.",
         )
-    password_reset_token = generate_password_reset_token(email=email)
+    password_reset_token = generate_password_reset_token(
+        email=email, auth_version=user.auth_version
+    )
     email_data = generate_reset_password_email(
         email_to=user.email, email=email, token=password_reset_token
     )

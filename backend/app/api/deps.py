@@ -1,3 +1,4 @@
+import uuid
 from collections.abc import Generator
 from typing import Annotated
 
@@ -33,14 +34,19 @@ def get_current_user(session: SessionDep, token: TokenDep) -> User:
             token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
         )
         token_data = TokenPayload(**payload)
-    except InvalidTokenError, ValidationError:
+        subject = uuid.UUID(str(token_data.sub))
+        if payload.get("purpose", "access") != "access":
+            raise ValueError("wrong token purpose")
+    except InvalidTokenError, ValidationError, ValueError:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Could not validate credentials",
         )
-    user = session.get(User, token_data.sub)
+    user = session.get(User, subject)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    if payload.get("ver", 0) != user.auth_version:
+        raise HTTPException(status_code=403, detail="登录凭据已失效，请重新登录")
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
     from sqlmodel import select

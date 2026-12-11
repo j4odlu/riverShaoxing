@@ -245,6 +245,15 @@ def test_update_password_me(
     verified, _ = verify_password(new_password, user_db.hashed_password)
     assert verified
 
+    # Credential changes revoke old JWTs; get a new one before the second change.
+    refreshed = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": settings.FIRST_SUPERUSER, "password": new_password},
+    )
+    assert refreshed.status_code == 200
+    superuser_token_headers["Authorization"] = (
+        "Bearer " + refreshed.json()["access_token"]
+    )
     # Revert to the old password to keep consistency in test
     old_data = {
         "current_password": new_password,
@@ -262,6 +271,17 @@ def test_update_password_me(
         settings.FIRST_SUPERUSER_PASSWORD, user_db.hashed_password
     )
     assert verified
+    refreshed = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={
+            "username": settings.FIRST_SUPERUSER,
+            "password": settings.FIRST_SUPERUSER_PASSWORD,
+        },
+    )
+    assert refreshed.status_code == 200
+    superuser_token_headers["Authorization"] = (
+        "Bearer " + refreshed.json()["access_token"]
+    )
 
 
 def test_update_password_me_incorrect_password(

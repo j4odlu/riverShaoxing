@@ -26,7 +26,7 @@ def render_email_template(*, template_name: str, context: dict[str, Any]) -> str
     template_str = (
         Path(__file__).parent / "email-templates" / template_name
     ).read_text(encoding="utf-8")
-    html_content = Template(template_str).render(context)
+    html_content = Template(template_str, autoescape=True).render(context)
     return html_content
 
 
@@ -101,24 +101,36 @@ def generate_new_account_email(
     return EmailData(html_content=html_content, subject=subject)
 
 
-def generate_password_reset_token(email: str) -> str:
+def generate_password_reset_token(email: str, auth_version: int = 0) -> str:
     delta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
     now = datetime.now(UTC)
     expires = now + delta
     exp = expires.timestamp()
     encoded_jwt = jwt.encode(
-        {"exp": exp, "nbf": now, "sub": email},
+        {
+            "exp": exp,
+            "nbf": now,
+            "sub": email,
+            "ver": auth_version,
+            "purpose": "password-reset",
+        },
         settings.SECRET_KEY,
         algorithm=security.ALGORITHM,
     )
     return encoded_jwt
 
 
-def verify_password_reset_token(token: str) -> str | None:
+def verify_password_reset_token(
+    token: str, auth_version: int | None = None
+) -> str | None:
     try:
         decoded_token = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
         )
+        if decoded_token.get("purpose") != "password-reset" or (
+            auth_version is not None and decoded_token.get("ver") != auth_version
+        ):
+            return None
         return str(decoded_token["sub"])
     except InvalidTokenError:
         return None

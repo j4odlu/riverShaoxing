@@ -1,7 +1,7 @@
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlmodel import col, delete, func, select
 
 from app import crud
@@ -24,6 +24,7 @@ from app.models import (
     UserUpdate,
     UserUpdateMe,
 )
+from app.modules.organization.models import Employee
 from app.utils import generate_new_account_email, send_email
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -107,6 +108,7 @@ def update_password_me(
     """
     Update own password.
     """
+    session.refresh(current_user, with_for_update=True)
     verified, _ = verify_password(body.current_password, current_user.hashed_password)
     if not verified:
         raise HTTPException(status_code=400, detail="Incorrect password")
@@ -116,6 +118,7 @@ def update_password_me(
         )
     hashed_password = get_password_hash(body.new_password)
     current_user.hashed_password = hashed_password
+    current_user.auth_version += 1
     session.add(current_user)
     session.commit()
     return Message(message="Password updated successfully")
@@ -138,16 +141,25 @@ def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Any:
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
+    if session.exec(
+        select(Employee).where(col(Employee.user_id) == current_user.id)
+    ).first():
+        raise HTTPException(409, "账号已关联员工，请停用账号或员工档案以保留历史")
     session.delete(current_user)
     session.commit()
     return Message(message="User deleted successfully")
 
 
 @router.post("/signup", response_model=UserPublic)
-def register_user(session: SessionDep, user_in: UserRegister) -> Any:
+def register_user(session: SessionDep, user_in: UserRegister, request: Request) -> Any:
     """
     Create new user without the need to be logged in.
     """
+    from app.core.auth_guard import guard
+
+    if settings.FASTAPI_ENV != "development" and not settings.ENABLE_PUBLIC_SIGNUP:
+        raise HTTPException(403, "企业账号由授权管理员创建")
+    guard(session, request, "signup", user_in.email)
     user = crud.get_user_by_email(session=session, email=user_in.email)
     if user:
         raise HTTPException(
@@ -225,6 +237,8 @@ def delete_user(
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
+    if session.exec(select(Employee).where(col(Employee.user_id) == user_id)).first():
+        raise HTTPException(409, "账号已关联员工，请停用账号或员工档案以保留历史")
     statement = delete(Item).where(col(Item.owner_id) == user_id)
     session.exec(statement)
     session.delete(user)

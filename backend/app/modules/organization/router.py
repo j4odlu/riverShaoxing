@@ -237,9 +237,9 @@ def create_account(
 @router.get("/audit", response_model=list[AuditLog])
 def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[AuditLog]:
     require(session, user, "audit.read")
-    from app.modules.laboratory.router import audit_filter as lab_audit_filter
     from sqlalchemy import or_
 
+    from app.modules.laboratory.router import audit_filter as lab_audit_filter
     from app.modules.sales.models import SalesOrder
     from app.modules.sales.policy import order_filter
 
@@ -249,6 +249,7 @@ def audit(session: SessionDep, user: CurrentUser, offset: int = 0) -> list[Audit
     return list(
         session.exec(
             select(AuditLog)
+            .where(audit_kind_filter(session, user))
             .where(stock_audit_filter(session, user))
             .where(shipping_audit_filter(session, user))
             .where(finance_audit_filter(session, user))
@@ -394,6 +395,7 @@ def feedback_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
 
 def matter_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
     from sqlalchemy import and_, or_
+
     from app.modules.matters.models import DepartmentMatter
     from app.modules.matters.policy import matter_filter
 
@@ -411,3 +413,77 @@ def matter_audit_filter(session: SessionDep, user: CurrentUser) -> Any:
             ),
         ),
     )
+
+
+def audit_kind_filter(session: SessionDep, user: CurrentUser) -> Any:
+    """Only explicitly scoped business roots are visible; new kinds default deny."""
+    from sqlalchemy import and_, or_, true
+
+    from app.modules.customers.models import Customer
+    from app.modules.organization.policy import customer_filter, roles_for
+    from app.modules.sales.models import FulfillmentTask
+    from app.modules.sales.policy import task_filter
+
+    if user.is_superuser:
+        return true()
+    permissions = {p for r in roles_for(session, user) for p in r.permissions}
+    scoped = {
+        "sales_order",
+        "stock_document",
+        "warehouse",
+        "work_order",
+        "production_record",
+        "shipment",
+        "logistics",
+        "dispatch_deadline",
+        "finance_business",
+        "expense",
+        "payment",
+        "service_record",
+        "service_supplement",
+        "feedback",
+        "lab_request",
+        "lab_execution",
+        "lab_report",
+        "matter",
+    }
+    clauses = [
+        col(AuditLog.object_type).in_(scoped),
+        and_(
+            col(AuditLog.object_type) == "customer",
+            col(AuditLog.object_id).in_(
+                select(col(Customer.id)).where(customer_filter(session, user))
+            ),
+        ),
+    ]
+    if "tasks.read" in permissions:
+        clauses.append(
+            and_(
+                col(AuditLog.object_type) == "fulfillment_task",
+                col(AuditLog.object_id).in_(
+                    select(col(FulfillmentTask.id)).where(task_filter(session, user))
+                ),
+            )
+        )
+    if "catalog.read" in permissions:
+        clauses.append(
+            col(AuditLog.object_type).in_(
+                {"catalog_item", "item_category", "unit_of_measure"}
+            )
+        )
+    if "organization.manage" in permissions:
+        clauses.append(
+            col(AuditLog.object_type).in_(
+                {
+                    "department",
+                    "position",
+                    "employee",
+                    "role",
+                    "user",
+                    "order_routing",
+                    "service_routing",
+                    "matter_routing",
+                }
+            )
+        )
+    return or_(*clauses)

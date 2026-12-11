@@ -46,3 +46,13 @@ def normal_user_token_headers(client: TestClient, db: Session) -> dict[str, str]
     return authentication_token_from_email(
         client=client, email=settings.EMAIL_TEST_USER, db=db
     )
+
+
+
+@pytest.fixture(autouse=True)
+def isolated_auth_windows(db: Session):
+    from app.models import AuthThrottle
+    assert settings.DATABASE_URL.path == "/river_test"
+    db.exec(delete(AuthThrottle))
+    db.commit()
+    yield
