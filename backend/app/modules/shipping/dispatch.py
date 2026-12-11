@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import and_, false, or_, true
+from sqlalchemy import and_, false, func, or_, true
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.sql.elements import ColumnElement
@@ -20,6 +20,7 @@ from app.modules.inventory.models import StockBalance, Warehouse
 from app.modules.inventory.policy import warehouse_access, warehouse_filter
 from app.modules.organization.models import Employee
 from app.modules.organization.policy import employee_for, require, roles_for
+from app.modules.organization.read_context import read_context
 from app.modules.sales.models import FulfillmentTask, SalesOrder
 from app.modules.sales.policy import accessible_order, order_filter
 from app.modules.shipping.dispatch_models import (
@@ -31,6 +32,7 @@ from app.modules.shipping.models import Shipment, ShippingEvent
 from app.modules.shipping.router import (
     FulfillmentLine,
     WarehouseOption,
+    fulfillment_for_orders,
     fulfillment_lines,
 )
 from app.modules.shipping.service import source_access
@@ -124,62 +126,84 @@ def tasks(
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> DispatchTaskPage:
-    require(session, user, "dispatch.read")
-    rows = session.exec(
-        select(FulfillmentTask, SalesOrder)
-        .join(SalesOrder, col(SalesOrder.id) == col(FulfillmentTask.order_id))
-        .where(
+    with read_context(session):
+        require(session, user, "dispatch.read")
+
+        conditions = [
             col(FulfillmentTask.kind) == "warehouse",
             task_condition(session, user),
             col(SalesOrder.code).ilike(
                 "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
             ),
+        ]
+        query = (
+            select(FulfillmentTask, SalesOrder)
+            .join(SalesOrder, col(SalesOrder.id) == col(FulfillmentTask.order_id))
+            .where(*conditions)
         )
-        .order_by(col(FulfillmentTask.created_at).desc())
-    ).all()
-    views = []
-    for task, order in rows[offset : offset + limit]:
-        deadline = session.exec(
-            select(DispatchDeadline).where(col(DispatchDeadline.task_id) == task.id)
-        ).first()
-        lines = fulfillment_lines(session, order)
-        done = all(line.remaining == 0 for line in lines)
-        state = (
-            "cancelled"
-            if order.status == "cancelled"
-            else "completed"
-            if done
-            else deadline.state
-            if deadline
-            else "waiting"
-        )
-        views.append(
-            DispatchTaskView(
-                id=deadline.id if deadline else None,
-                task_id=task.id,
-                order_id=order.id,
-                order_code=order.code,
-                status=state,
-                warehouse_id=deadline.warehouse_id if deadline else None,
-                ready_at=deadline.ready_at if deadline else None,
-                due_at=deadline.due_at if deadline else None,
-                reminder_state=deadline.reminder_state if deadline else None,
-                lines=lines,
+        count = session.exec(select(func.count()).select_from(query.subquery())).one()
+        rows = session.exec(
+            query.order_by(
+                col(FulfillmentTask.created_at).desc(), col(FulfillmentTask.id)
             )
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        deadlines = (
+            {
+                d.task_id: d
+                for d in session.exec(
+                    select(DispatchDeadline).where(
+                        col(DispatchDeadline.task_id).in_([task.id for task, _ in rows])
+                    )
+                ).all()
+            }
+            if rows
+            else {}
         )
-    warehouses = session.exec(
-        select(Warehouse).where(
-            warehouse_filter(session, user, "dispatch.ready"),
-            col(Warehouse.is_active).is_(True),
+        order_lines = fulfillment_for_orders(session, [order for _, order in rows])
+        views = []
+        for task, order in rows:
+            deadline = deadlines.get(task.id)
+            lines = order_lines[order.id]
+            done = all(line.remaining == 0 for line in lines)
+            state = (
+                "cancelled"
+                if order.status == "cancelled"
+                else "completed"
+                if done
+                else deadline.state
+                if deadline
+                else "waiting"
+            )
+            views.append(
+                DispatchTaskView(
+                    id=deadline.id if deadline else None,
+                    task_id=task.id,
+                    order_id=order.id,
+                    order_code=order.code,
+                    status=state,
+                    warehouse_id=deadline.warehouse_id if deadline else None,
+                    ready_at=deadline.ready_at if deadline else None,
+                    due_at=deadline.due_at if deadline else None,
+                    reminder_state=deadline.reminder_state if deadline else None,
+                    lines=lines,
+                )
+            )
+        warehouses = session.exec(
+            select(Warehouse).where(
+                warehouse_filter(session, user, "dispatch.ready"),
+                col(Warehouse.is_active).is_(True),
+            )
+        ).all()
+        return DispatchTaskPage(
+            data=views,
+            count=count,
+            warehouses=[
+                WarehouseOption(id=w.id, name=f"{w.code} · {w.name}")
+                for w in warehouses
+            ],
         )
-    ).all()
-    return DispatchTaskPage(
-        data=views,
-        count=len(rows),
-        warehouses=[
-            WarehouseOption(id=w.id, name=f"{w.code} · {w.name}") for w in warehouses
-        ],
-    )
 
 
 @router.post("/dispatch-tasks/ready", response_model=DeadlineView)

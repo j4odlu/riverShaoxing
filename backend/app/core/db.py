@@ -19,7 +19,7 @@ from app.modules.service_records import models as service_models  # noqa: F401
 from app.modules.shipping import dispatch_models, logistics_models  # noqa: F401
 from app.modules.shipping import models as shipping_models  # noqa: F401
 
-engine = create_engine(str(settings.DATABASE_URL))
+engine = create_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
 
 
 # make sure all SQLModel models are imported (app.models) before initializing DB

@@ -24,7 +24,6 @@ from app.modules.shipping.models import Shipment, ShipmentCreate, ShipmentLine
 from app.modules.shipping.policy import shipment_access, shipment_filter
 from app.modules.shipping.service import (
     create_shipment,
-    effective_quantities,
     post_shipment,
 )
 
@@ -107,28 +106,52 @@ class ShipmentOptions(BaseModel):
     warehouses: list[WarehouseOption]
 
 
-def fulfillment_lines(session: SessionDep, order: SalesOrder) -> list[FulfillmentLine]:
-    sent, reversed_qty = (
-        effective_quantities(session, order.id),
-        effective_quantities(session, order.id, "reversed"),
-    )
-    return [
-        FulfillmentLine(
-            order_line_id=r.id,
-            item_code=r.item_code,
-            item_name=r.item_name,
-            unit_name=r.unit_name,
-            ordered=r.quantity,
-            shipped=sent.get(r.id, Decimal("0")),
-            remaining=r.quantity - sent.get(r.id, Decimal("0")),
-            reversed=reversed_qty.get(r.id, Decimal("0")),
+def fulfillment_for_orders(
+    session: SessionDep, orders: list[SalesOrder]
+) -> dict[uuid.UUID, list[FulfillmentLine]]:
+    ids = [o.id for o in orders]
+    result: dict[uuid.UUID, list[FulfillmentLine]] = {i: [] for i in ids}
+    if not ids:
+        return result
+    quantities = session.exec(
+        select(
+            ShipmentLine.order_line_id,
+            StockDocument.status,
+            func.sum(StockLine.quantity),
         )
-        for r in session.exec(
-            select(SalesOrderLine)
-            .where(col(SalesOrderLine.order_id) == order.id)
-            .order_by(col(SalesOrderLine.line_number))
-        ).all()
-    ]
+        .join(Shipment, col(Shipment.id) == col(ShipmentLine.shipment_id))
+        .join(StockDocument, col(StockDocument.id) == col(Shipment.stock_document_id))
+        .join(StockLine, col(StockLine.id) == col(ShipmentLine.stock_line_id))
+        .where(
+            col(Shipment.order_id).in_(ids),
+            col(StockDocument.status).in_(["confirmed", "reversed"]),
+        )
+        .group_by(col(ShipmentLine.order_line_id), col(StockDocument.status))
+    ).all()
+    amounts = {(line_id, state): quantity for line_id, state, quantity in quantities}
+    for r in session.exec(
+        select(SalesOrderLine)
+        .where(col(SalesOrderLine.order_id).in_(ids))
+        .order_by(col(SalesOrderLine.line_number))
+    ).all():
+        shipped = amounts.get((r.id, "confirmed"), Decimal("0"))
+        result[r.order_id].append(
+            FulfillmentLine(
+                order_line_id=r.id,
+                item_code=r.item_code,
+                item_name=r.item_name,
+                unit_name=r.unit_name,
+                ordered=r.quantity,
+                shipped=shipped,
+                remaining=r.quantity - shipped,
+                reversed=amounts.get((r.id, "reversed"), Decimal("0")),
+            )
+        )
+    return result
+
+
+def fulfillment_lines(session: SessionDep, order: SalesOrder) -> list[FulfillmentLine]:
+    return fulfillment_for_orders(session, [order])[order.id]
 
 
 def shipment_view(session: SessionDep, obj: Shipment) -> ShipmentView:

@@ -13,6 +13,7 @@ from app.modules.audit.models import AuditLog
 from app.modules.customers.service import accessible as accessible_customer
 from app.modules.organization.models import Department
 from app.modules.organization.policy import require
+from app.modules.organization.read_context import read_context
 from app.modules.sales import service
 from app.modules.sales.models import (
     FulfillmentTask,
@@ -20,6 +21,7 @@ from app.modules.sales.models import (
     OrderCreate,
     OrderUpdate,
     SalesOrder,
+    SalesOrderLine,
 )
 from app.modules.sales.policy import accessible_order, order_filter, task_filter
 
@@ -148,19 +150,41 @@ def summary(task: FulfillmentTask) -> TaskSummary:
     return TaskSummary.model_validate(task, from_attributes=True)
 
 
+def order_views(session: SessionDep, orders: list[SalesOrder]) -> list[OrderView]:
+    if not orders:
+        return []
+    ids = [o.id for o in orders]
+    lines = session.exec(
+        select(SalesOrderLine)
+        .where(col(SalesOrderLine.order_id).in_(ids))
+        .order_by(col(SalesOrderLine.line_number))
+    ).all()
+    tasks = session.exec(
+        select(FulfillmentTask).where(col(FulfillmentTask.order_id).in_(ids))
+    ).all()
+    line_map: dict[uuid.UUID, list[LineView]] = {i: [] for i in ids}
+    task_map: dict[uuid.UUID, list[TaskSummary]] = {i: [] for i in ids}
+    for line in lines:
+        line_map[line.order_id].append(
+            LineView.model_validate(line, from_attributes=True)
+        )
+    for task in tasks:
+        if task.order_id:
+            task_map[task.order_id].append(summary(task))
+    return [
+        OrderView.model_validate(
+            {
+                **order.model_dump(),
+                "lines": line_map[order.id],
+                "tasks": task_map[order.id],
+            }
+        )
+        for order in orders
+    ]
+
+
 def order_view(session: SessionDep, order: SalesOrder) -> OrderView:
-    values = order.model_dump()
-    values["lines"] = [
-        LineView.model_validate(line, from_attributes=True)
-        for line in service.lines_for(session, order.id)
-    ]
-    values["tasks"] = [
-        summary(t)
-        for t in session.exec(
-            select(FulfillmentTask).where(col(FulfillmentTask.order_id) == order.id)
-        ).all()
-    ]
-    return OrderView.model_validate(values)
+    return order_views(session, [order])[0]
 
 
 @router.get("/sales-orders/", response_model=OrderPage)
@@ -173,36 +197,37 @@ def orders(
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> OrderPage:
-    require(session, user, "orders.read")
-    conditions = [order_filter(session, user)]
-    if customer_id:
-        accessible_customer(session, user, customer_id)
-        conditions.append(col(SalesOrder.customer_id) == customer_id)
-    if status:
-        conditions.append(col(SalesOrder.status) == status)
-    if search:
-        value = (
-            "%"
-            + search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            + "%"
-        )
-        conditions.append(
-            or_(
-                col(SalesOrder.code).ilike(value),
-                col(SalesOrder.customer_name).ilike(value),
+    with read_context(session):
+        require(session, user, "orders.read")
+        conditions = [order_filter(session, user)]
+        if customer_id:
+            accessible_customer(session, user, customer_id)
+            conditions.append(col(SalesOrder.customer_id) == customer_id)
+        if status:
+            conditions.append(col(SalesOrder.status) == status)
+        if search:
+            value = (
+                "%"
+                + search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                + "%"
             )
-        )
-    count = session.exec(
-        select(func.count()).select_from(SalesOrder).where(*conditions)
-    ).one()
-    rows = session.exec(
-        select(SalesOrder)
-        .where(*conditions)
-        .order_by(col(SalesOrder.created_at).desc(), col(SalesOrder.id))
-        .offset(offset)
-        .limit(limit)
-    ).all()
-    return OrderPage(data=[order_view(session, order) for order in rows], count=count)
+            conditions.append(
+                or_(
+                    col(SalesOrder.code).ilike(value),
+                    col(SalesOrder.customer_name).ilike(value),
+                )
+            )
+        count = session.exec(
+            select(func.count()).select_from(SalesOrder).where(*conditions)
+        ).one()
+        rows = session.exec(
+            select(SalesOrder)
+            .where(*conditions)
+            .order_by(col(SalesOrder.created_at).desc(), col(SalesOrder.id))
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        return OrderPage(data=order_views(session, list(rows)), count=count)
 
 
 @router.post("/sales-orders/", response_model=OrderView)
@@ -212,7 +237,8 @@ def create(data: OrderCreate, session: SessionDep, user: CurrentUser) -> OrderVi
 
 @router.get("/sales-orders/{order_id}", response_model=OrderView)
 def detail(order_id: uuid.UUID, session: SessionDep, user: CurrentUser) -> OrderView:
-    return order_view(session, accessible_order(session, user, order_id))
+    with read_context(session):
+        return order_view(session, accessible_order(session, user, order_id))
 
 
 @router.put("/sales-orders/{order_id}", response_model=OrderView)

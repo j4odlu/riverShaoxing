@@ -1,6 +1,7 @@
 import csv
 import io
 import uuid
+from collections.abc import Sequence
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
@@ -8,7 +9,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel
-from sqlalchemy import func, or_, true
+from sqlalchemy import case, func, or_, true
 from sqlmodel import col, select
 
 from app.api.deps import CurrentUser, SessionDep
@@ -38,6 +39,7 @@ from app.modules.organization.policy import (
     require,
     roles_for,
 )
+from app.modules.organization.read_context import read_context
 from app.modules.production.models import WorkOrder
 from app.modules.sales.models import OrderAction, SalesOrder, SalesOrderLine
 from app.modules.sales.policy import accessible_order, order_filter
@@ -135,11 +137,45 @@ class PaymentPage(BaseModel):
     count: int
 
 
-def business_view(session: SessionDep, obj: FinancialBusiness) -> BusinessView:
-    shipment = session.get(Shipment, obj.shipment_id)
-    order = session.get(SalesOrder, obj.order_id)
-    assert shipment and order
-    paid = service.confirmed_paid(session, business_id=obj.id)
+def confirmed_totals(
+    session: SessionDep, ids: list[uuid.UUID], expense: bool = False
+) -> dict[uuid.UUID, Decimal]:
+    if not ids:
+        return {}
+    key = col(Payment.expense_id) if expense else col(Payment.business_id)
+    amount = case(
+        (col(Payment.reversal_of).is_(None), col(Payment.amount)),
+        else_=-col(Payment.amount),
+    )
+    return {
+        k: v
+        for k, v in session.exec(
+            select(key, func.sum(amount))
+            .where(key.in_(ids), col(Payment.status) == "confirmed")
+            .group_by(key)
+        ).all()
+        if k is not None
+    }
+
+
+def business_views(
+    session: SessionDep, rows: Sequence[FinancialBusiness]
+) -> list[BusinessView]:
+    if not rows:
+        return []
+    shipments = {
+        s.id: s.code
+        for s in session.exec(
+            select(Shipment).where(col(Shipment.id).in_({r.shipment_id for r in rows}))
+        ).all()
+    }
+    orders = {
+        o.id: o
+        for o in session.exec(
+            select(SalesOrder).where(col(SalesOrder.id).in_({r.order_id for r in rows}))
+        ).all()
+    }
+    paid = confirmed_totals(session, [r.id for r in rows])
     lines = session.exec(
         select(FinancialAllocation, ShipmentLine, StockLine, SalesOrderLine)
         .join(
@@ -151,51 +187,94 @@ def business_view(session: SessionDep, obj: FinancialBusiness) -> BusinessView:
             SalesOrderLine,
             col(SalesOrderLine.id) == col(FinancialAllocation.order_line_id),
         )
-        .where(col(FinancialAllocation.business_id) == obj.id)
+        .where(col(FinancialAllocation.business_id).in_([r.id for r in rows]))
     ).all()
-    return BusinessView(
-        **obj.model_dump(),
-        shipment_code=shipment.code,
-        order_code=order.code,
-        customer_name=order.customer_name,
-        order_amount=order.total_amount,
-        paid=paid,
-        outstanding=obj.amount - paid if obj.status == "confirmed" else Decimal("0"),
-        lines=[
+    allocations: dict[uuid.UUID, list[AllocationView]] = {r.id: [] for r in rows}
+    for a, _, stock, order in lines:
+        allocations[a.business_id].append(
             AllocationView(
-                item_code=s.item_code,
-                item_name=s.item_name,
-                unit_name=s.unit_name,
-                quantity=s.quantity,
-                unit_price=o.unit_price,
+                item_code=stock.item_code,
+                item_name=stock.item_name,
+                unit_name=stock.unit_name,
+                quantity=stock.quantity,
+                unit_price=order.unit_price,
                 amount=a.amount,
             )
-            for a, _, s, o in lines
-        ],
-    )
+        )
+    return [
+        BusinessView(
+            **r.model_dump(),
+            shipment_code=shipments[r.shipment_id],
+            order_code=orders[r.order_id].code,
+            customer_name=orders[r.order_id].customer_name,
+            order_amount=orders[r.order_id].total_amount,
+            paid=paid.get(r.id, Decimal("0")),
+            outstanding=r.amount - paid.get(r.id, Decimal("0"))
+            if r.status == "confirmed"
+            else Decimal("0"),
+            lines=allocations[r.id],
+        )
+        for r in rows
+    ]
+
+
+def business_view(session: SessionDep, obj: FinancialBusiness) -> BusinessView:
+    return business_views(session, [obj])[0]
+
+
+def expense_views(session: SessionDep, rows: Sequence[Expense]) -> list[ExpenseView]:
+    if not rows:
+        return []
+    departments = {
+        d.id: d.name
+        for d in session.exec(
+            select(Department).where(
+                col(Department.id).in_({r.department_id for r in rows})
+            )
+        ).all()
+    }
+    employees = {
+        e.id: e.name
+        for e in session.exec(
+            select(Employee).where(col(Employee.id).in_({r.handler_id for r in rows}))
+        ).all()
+    }
+    paid = confirmed_totals(session, [r.id for r in rows], True)
+    return [
+        ExpenseView(
+            **r.model_dump(),
+            department_name=departments.get(r.department_id, "历史部门"),
+            handler_name=employees.get(r.handler_id, "历史员工"),
+            paid=paid.get(r.id, Decimal("0")),
+            outstanding=r.amount - paid.get(r.id, Decimal("0"))
+            if r.status == "confirmed"
+            else Decimal("0"),
+        )
+        for r in rows
+    ]
 
 
 def expense_view(session: SessionDep, obj: Expense) -> ExpenseView:
-    department = session.get(Department, obj.department_id)
-    employee = session.get(Employee, obj.handler_id)
-    paid = service.confirmed_paid(session, expense_id=obj.id)
-    return ExpenseView(
-        **obj.model_dump(),
-        department_name=department.name if department else "历史部门",
-        handler_name=employee.name if employee else "历史员工",
-        paid=paid,
-        outstanding=obj.amount - paid if obj.status == "confirmed" else Decimal("0"),
+    return expense_views(session, [obj])[0]
+
+
+def payment_views(session: SessionDep, rows: Sequence[Payment]) -> list[PaymentView]:
+    if not rows:
+        return []
+    reversed_ids = set(
+        session.exec(
+            select(col(Payment.reversal_of)).where(
+                col(Payment.reversal_of).in_([r.id for r in rows])
+            )
+        ).all()
     )
+    return [
+        PaymentView(**r.model_dump(), is_reversed=r.id in reversed_ids) for r in rows
+    ]
 
 
 def payment_view(session: SessionDep, obj: Payment) -> PaymentView:
-    return PaymentView(
-        **obj.model_dump(),
-        is_reversed=session.exec(
-            select(Payment).where(col(Payment.reversal_of) == obj.id)
-        ).first()
-        is not None,
-    )
+    return payment_views(session, [obj])[0]
 
 
 @router.get("/finance/business/", response_model=BusinessPage)
@@ -208,36 +287,37 @@ def business_records(
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> BusinessPage:
-    require(session, user, "finance.read")
-    conditions = [business_filter(session, user)]
-    if customer_id:
-        conditions.append(col(SalesOrder.customer_id) == customer_id)
-    if status:
-        conditions.append(col(FinancialBusiness.status) == status)
-    if search:
-        conditions.append(
-            or_(
-                col(Shipment.code).ilike(
-                    "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
-                ),
-                col(SalesOrder.code).ilike(
-                    "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
-                ),
+    with read_context(session):
+        require(session, user, "finance.read")
+        conditions = [business_filter(session, user)]
+        if customer_id:
+            conditions.append(col(SalesOrder.customer_id) == customer_id)
+        if status:
+            conditions.append(col(FinancialBusiness.status) == status)
+        if search:
+            conditions.append(
+                or_(
+                    col(Shipment.code).ilike(
+                        "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
+                    ),
+                    col(SalesOrder.code).ilike(
+                        "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
+                    ),
+                )
             )
+        query = (
+            select(FinancialBusiness)
+            .join(Shipment, col(Shipment.id) == col(FinancialBusiness.shipment_id))
+            .join(SalesOrder, col(SalesOrder.id) == col(FinancialBusiness.order_id))
+            .where(*conditions)
         )
-    query = (
-        select(FinancialBusiness)
-        .join(Shipment, col(Shipment.id) == col(FinancialBusiness.shipment_id))
-        .join(SalesOrder, col(SalesOrder.id) == col(FinancialBusiness.order_id))
-        .where(*conditions)
-    )
-    count = session.exec(select(func.count()).select_from(query.subquery())).one()
-    rows = session.exec(
-        query.order_by(col(FinancialBusiness.created_at).desc())
-        .offset(offset)
-        .limit(limit)
-    ).all()
-    return BusinessPage(data=[business_view(session, r) for r in rows], count=count)
+        count = session.exec(select(func.count()).select_from(query.subquery())).one()
+        rows = session.exec(
+            query.order_by(col(FinancialBusiness.created_at).desc())
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        return BusinessPage(data=business_views(session, rows), count=count)
 
 
 @router.get("/finance/business/{business_id}", response_model=BusinessView)
@@ -264,24 +344,25 @@ def expenses(
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> ExpensePage:
-    require(session, user, "expenses.read")
-    clauses = [
-        expense_filter(session, user),
-        col(Expense.code).ilike(
-            "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
-        ),
-    ]
-    count = session.exec(
-        select(func.count()).select_from(Expense).where(*clauses)
-    ).one()
-    rows = session.exec(
-        select(Expense)
-        .where(*clauses)
-        .order_by(col(Expense.created_at).desc())
-        .offset(offset)
-        .limit(limit)
-    ).all()
-    return ExpensePage(data=[expense_view(session, r) for r in rows], count=count)
+    with read_context(session):
+        require(session, user, "expenses.read")
+        clauses = [
+            expense_filter(session, user),
+            col(Expense.code).ilike(
+                "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
+            ),
+        ]
+        count = session.exec(
+            select(func.count()).select_from(Expense).where(*clauses)
+        ).one()
+        rows = session.exec(
+            select(Expense)
+            .where(*clauses)
+            .order_by(col(Expense.created_at).desc())
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        return ExpensePage(data=expense_views(session, rows), count=count)
 
 
 @router.post("/finance/expenses/", response_model=ExpenseView)
@@ -324,23 +405,24 @@ def payments(
     offset: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ) -> PaymentPage:
-    require_payment_read(session, user)
-    clauses = [payment_filter(session, user)]
-    if business_id:
-        clauses.append(col(Payment.business_id) == business_id)
-    if expense_id:
-        clauses.append(col(Payment.expense_id) == expense_id)
-    count = session.exec(
-        select(func.count()).select_from(Payment).where(*clauses)
-    ).one()
-    rows = session.exec(
-        select(Payment)
-        .where(*clauses)
-        .order_by(col(Payment.created_at).desc())
-        .offset(offset)
-        .limit(limit)
-    ).all()
-    return PaymentPage(data=[payment_view(session, p) for p in rows], count=count)
+    with read_context(session):
+        require_payment_read(session, user)
+        clauses = [payment_filter(session, user)]
+        if business_id:
+            clauses.append(col(Payment.business_id) == business_id)
+        if expense_id:
+            clauses.append(col(Payment.expense_id) == expense_id)
+        count = session.exec(
+            select(func.count()).select_from(Payment).where(*clauses)
+        ).one()
+        rows = session.exec(
+            select(Payment)
+            .where(*clauses)
+            .order_by(col(Payment.created_at).desc())
+            .offset(offset)
+            .limit(limit)
+        ).all()
+        return PaymentPage(data=payment_views(session, rows), count=count)
 
 
 @router.post("/finance/payments/", response_model=PaymentView)
@@ -375,45 +457,77 @@ class FinanceSummary(BaseModel):
 
 @router.get("/finance/summary", response_model=FinanceSummary)
 def summary(session: SessionDep, user: CurrentUser) -> FinanceSummary:
-    require(session, user, "finance.read")
-    business = session.exec(
-        select(FinancialBusiness).where(business_filter(session, user))
-    ).all()
-    pending = sum((b.amount for b in business if b.status == "pending"), Decimal("0"))
-    confirmed = sum(
-        (b.amount for b in business if b.status == "confirmed"), Decimal("0")
-    )
-    received = sum(
-        (
-            service.confirmed_paid(session, business_id=b.id)
-            for b in business
-            if b.status == "confirmed"
-        ),
-        Decimal("0"),
-    )
-    orders = session.exec(
-        select(SalesOrder).where(
-            order_filter(session, user, "finance.read"),
-            col(SalesOrder.status) == "confirmed",
+    with read_context(session):
+        require(session, user, "finance.read")
+        roots = select(col(FinancialBusiness.id)).where(
+            business_filter(session, user), col(FinancialBusiness.status) == "confirmed"
         )
-    ).all()
-    expenses = session.exec(
-        select(Expense).where(
+        expense_roots = select(col(Expense.id)).where(
             expense_filter(session, user), col(Expense.status) == "confirmed"
         )
-    ).all()
-    return FinanceSummary(
-        order_amount=sum((o.total_amount for o in orders), Decimal("0")),
-        pending_amount=pending,
-        confirmed_amount=confirmed,
-        received_amount=received,
-        outstanding_amount=confirmed - received,
-        expense_amount=sum((e.amount for e in expenses), Decimal("0")),
-        paid_expense_amount=sum(
-            (service.confirmed_paid(session, expense_id=e.id) for e in expenses),
-            Decimal("0"),
-        ),
-    )
+        pending, confirmed = session.exec(
+            select(
+                func.coalesce(
+                    func.sum(
+                        case(
+                            (
+                                col(FinancialBusiness.status) == "pending",
+                                col(FinancialBusiness.amount),
+                            ),
+                            else_=0,
+                        )
+                    ),
+                    0,
+                ),
+                func.coalesce(
+                    func.sum(
+                        case(
+                            (
+                                col(FinancialBusiness.status) == "confirmed",
+                                col(FinancialBusiness.amount),
+                            ),
+                            else_=0,
+                        )
+                    ),
+                    0,
+                ),
+            ).where(business_filter(session, user))
+        ).one()
+        net = case(
+            (col(Payment.reversal_of).is_(None), col(Payment.amount)),
+            else_=-col(Payment.amount),
+        )
+        received = session.exec(
+            select(func.coalesce(func.sum(net), 0)).where(
+                col(Payment.business_id).in_(roots), col(Payment.status) == "confirmed"
+            )
+        ).one()
+        order_amount = session.exec(
+            select(func.coalesce(func.sum(col(SalesOrder.total_amount)), 0)).where(
+                order_filter(session, user, "finance.read"),
+                col(SalesOrder.status) == "confirmed",
+            )
+        ).one()
+        expense_amount = session.exec(
+            select(func.coalesce(func.sum(col(Expense.amount)), 0)).where(
+                expense_filter(session, user), col(Expense.status) == "confirmed"
+            )
+        ).one()
+        paid_expense = session.exec(
+            select(func.coalesce(func.sum(net), 0)).where(
+                col(Payment.expense_id).in_(expense_roots),
+                col(Payment.status) == "confirmed",
+            )
+        ).one()
+        return FinanceSummary(
+            order_amount=order_amount,
+            pending_amount=pending,
+            confirmed_amount=confirmed,
+            received_amount=received,
+            outstanding_amount=confirmed - received,
+            expense_amount=expense_amount,
+            paid_expense_amount=paid_expense,
+        )
 
 
 class NamedOption(BaseModel):
@@ -430,51 +544,57 @@ class FinanceOptions(BaseModel):
 
 @router.get("/finance/options", response_model=FinanceOptions)
 def options(session: SessionDep, user: CurrentUser) -> FinanceOptions:
-    require(session, user, "expenses.create")
-    employee = employee_for(session, user)
-    scopes = {
-        role.customer_scope
-        for role in roles_for(session, user)
-        if "expenses.create" in role.permissions
-    }
-    if not user.is_superuser and not scopes.intersection({"own", "department", "all"}):
-        return FinanceOptions(departments=[], customers=[], orders=[], work_orders=[])
-    all_scope = user.is_superuser or any(
-        "expenses.create" in r.permissions and r.customer_scope == "all"
-        for r in roles_for(session, user)
-    )
-    departments = session.exec(
-        select(Department).where(
-            true()
-            if all_scope
-            else col(Department.id) == (employee.department_id if employee else None)
+    with read_context(session):
+        require(session, user, "expenses.create")
+        employee = employee_for(session, user)
+        scopes = {
+            role.customer_scope
+            for role in roles_for(session, user)
+            if "expenses.create" in role.permissions
+        }
+        if not user.is_superuser and not scopes.intersection(
+            {"own", "department", "all"}
+        ):
+            return FinanceOptions(
+                departments=[], customers=[], orders=[], work_orders=[]
+            )
+        all_scope = user.is_superuser or any(
+            "expenses.create" in r.permissions and r.customer_scope == "all"
+            for r in roles_for(session, user)
         )
-    ).all()
-    customers = session.exec(
-        select(Customer)
-        .where(customer_filter(session, user, "expenses.create"))
-        .limit(100)
-    ).all()
-    orders = session.exec(
-        select(SalesOrder)
-        .where(order_filter(session, user, "expenses.create"))
-        .order_by(col(SalesOrder.created_at).desc())
-        .limit(100)
-    ).all()
-    source = select(col(SalesOrderLine.id)).where(
-        col(SalesOrderLine.order_id).in_([o.id for o in orders])
-    )
-    works = session.exec(
-        select(WorkOrder).where(col(WorkOrder.order_line_id).in_(source)).limit(100)
-    ).all()
-    if not departments:
-        customers, orders, works = [], [], []
-    return FinanceOptions(
-        departments=[NamedOption(id=d.id, name=d.name) for d in departments],
-        customers=[NamedOption(id=c.id, name=c.name) for c in customers],
-        orders=[NamedOption(id=o.id, name=o.code) for o in orders],
-        work_orders=[NamedOption(id=w.id, name=w.code) for w in works],
-    )
+        departments = session.exec(
+            select(Department).where(
+                true()
+                if all_scope
+                else col(Department.id)
+                == (employee.department_id if employee else None)
+            )
+        ).all()
+        customers = session.exec(
+            select(Customer)
+            .where(customer_filter(session, user, "expenses.create"))
+            .limit(100)
+        ).all()
+        orders = session.exec(
+            select(SalesOrder)
+            .where(order_filter(session, user, "expenses.create"))
+            .order_by(col(SalesOrder.created_at).desc())
+            .limit(100)
+        ).all()
+        source = select(col(SalesOrderLine.id)).where(
+            col(SalesOrderLine.order_id).in_([o.id for o in orders])
+        )
+        works = session.exec(
+            select(WorkOrder).where(col(WorkOrder.order_line_id).in_(source)).limit(100)
+        ).all()
+        if not departments:
+            customers, orders, works = [], [], []
+        return FinanceOptions(
+            departments=[NamedOption(id=d.id, name=d.name) for d in departments],
+            customers=[NamedOption(id=c.id, name=c.name) for c in customers],
+            orders=[NamedOption(id=o.id, name=o.code) for o in orders],
+            work_orders=[NamedOption(id=w.id, name=w.code) for w in works],
+        )
 
 
 def authorize_object(
