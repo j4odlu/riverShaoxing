@@ -1,4 +1,6 @@
-"""Read-only validation against a newly restored database and independent private files.
+"""Business read validation against a restored database and independent private files.
+
+M7 login probes persist security throttle counters only inside the recovery copy.
 
 This is intentionally NOT a pytest fixture: project tests delete river_test data.
 """

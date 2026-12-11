@@ -37,7 +37,7 @@ PyJWT无fix记录PYSEC-2026-4146要求复用可变options跨关闭/开启签名�
 
 - Python79个依赖：pip-audit2.10.1退出0、0已知漏洞（.local/m7-pip-audit-final.json）。实际anyio4.14.2、certifi2026.11.20、dnspython2.9.2、PyJWT2.15.1、urllib3 2.8.0；不是仅修改声明未安装。
 - 前端Axios1.20.0、Zod4.6.6、Vite8.2.4已安装；Bun审计仍退出非零：79公告/20包（.local/m7-bun-audit-final.json），没有报告全部清零。
-- Bandit1.9.4最终15420LOC、36 LOW（B101 assert）、0 MEDIUM/HIGH，.local/m7-bandit-final.json。退出1表示发现低风险提示，不能算命令未执行。
+- Bandit1.9.4较早排除迁移/静态为15420LOC、36 LOW；根最终重新扫描整个backend/app（含迁移），命令 `uvx --from bandit==1.9.4 bandit -r backend/app -f json -o .local/m7-bandit-final.json`，17325LOC、38 LOW（全部B101 assert）、0 MEDIUM/HIGH，当前同名JSON是此扩大范围结果。退出1表示发现低风险提示，不能算命令未执行。
 
 剩余项按路径分级：
 

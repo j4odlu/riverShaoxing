@@ -18,3 +18,9 @@ node_modules
 **/.auth/
 **/test-results/
 **/playwright-report/
+
+# Nested local Vite settings must not override the same-origin container build.
+**/.env
+**/.env.*
+!**/.env.example
+backend/app/frontend/

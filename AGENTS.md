@@ -49,3 +49,12 @@
 - 历史夹具手动 `uv run python scripts/seed_history.py --confirm-demo`；仅新前缀及其子记录可导入模拟时间，原值留manifest。浏览器HISTORY_MANIFEST可指定完整清单，默认发现最近成功清单，不自动造业务或skip。
 - 备份恢复脚本仅指定本地dev源→新river_restore_库与独立附件；不覆盖dev/test，不把它改成任意生产恢复工具。秘密、备份、附件、浏览器认证状态不得进入Git或Docker构建上下文。
 - M6本地证据不代表Docker/云/实体手机/真实规模或客户正式验收；非必要新功能冻结，下一阶段M7，不提前M8。
+
+
+## M7 验收与安全约束
+
+- 原18REQ编号保持不变；M7本地验收不是完整M7、客户正式验收或生产交付。按m7-launch-gates保留Docker/云/HTTPS/实体及业务制度关卡，非必要功能冻结，不自动开展M8。
+- 认证使用当前auth_version和access/password-reset purpose；改密/恢复后旧凭据必须无效。PG共享AuthThrottle保护不得在生产禁用；受信代理策略须真实部署验证。非development默认禁private/docs/signup，不能依赖先导入开发实例的路由。
+- 全局审计按当前业务源范围及固定kind白名单，未来kind默认拒绝；任务读额外验证动作，账号关联Employee不得物理删除。批量读取只在scope/page后组装，GET缓存不用于mutation。
+- 服务/补充视频仅MP4/WebM、单文件10MB为暂定测试规则，报告仍禁视频；格式校验不是杀毒。历史姓名未冻结不得回填伪造；当前department精确范围非子树，待正式矩阵。
+- 容量/故障脚本仅自己新river_perf隔离库与8001/8002；恢复续办仅已验证river_restore及独立附件。不得借guard参数写dev/test或停止共享PG。源码bundle/API同步不得包含.env/.local/真实凭据/数据dump/附件。

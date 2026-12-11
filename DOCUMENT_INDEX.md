@@ -44,3 +44,11 @@
 - [M6十四项验收映射](docs/testing/m6-acceptance.md)、[已知问题和上线门槛](docs/testing/m6-known-issues.md)。
 - [客户本地试用说明](docs/deployment/m6-trial-guide.md)、[客户业务确认清单](docs/deployment/m6-business-confirmation.md)。
 - [M6数据库及附件实际恢复](docs/deployment/m6-recovery.md)、[Docker缺失及用户手动操作](docs/deployment/m6-docker-blocker.md)、[国内云部署执行准备](docs/deployment/m6-cloud-deployment.md)。
+
+
+- [M7用户原文](docs/requirements/m7-directive.md)、[原18REQ审计](docs/testing/m7-requirement-audit.md)。
+- [M7实际结果](docs/testing/m7-results.md)、[十五项交付映射](docs/testing/m7-acceptance.md)、[缺陷及修复](docs/testing/m7-defects.md)、[正式上线关卡](docs/testing/m7-launch-gates.md)。
+- [M7独立源码安全审查](docs/testing/m7-security-review.md)、[依赖/许可/公告](docs/architecture/m7-dependencies.md)、[局部批量查询独立复验](docs/testing/m7-query-review.md)。
+- [同客户三引擎A/B业务证明](docs/testing/m7-browser-business.md)、[容量/前后性能/并发/重启及稳定性](docs/testing/m7-performance.md)。
+- [M7新版数据库附件恢复及继续业务](docs/deployment/m7-recovery.md)、[源码私有备份及实际克隆恢复](docs/deployment/m7-source-backup.md)。
+- [岗位模拟演示步骤](docs/deployment/m7-demo-script.md)、[客户问题登记模板](docs/deployment/m7-issue-register.md)、[启停/升级/回滚/密钥/备份运维](docs/deployment/m7-operations.md)。M6试用/业务确认/云/Docker手册继续复用，按最新M7追加证据读取。
