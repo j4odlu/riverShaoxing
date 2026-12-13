@@ -348,18 +348,72 @@ export function Inventory() {
                 </Button>
               )}
               {docs.error && <p role="alert">{errorText(docs.error)}</p>}
-              {docs.data?.data.map((doc) => (
-                <button
-                  key={doc.id}
-                  type="button"
-                  className="block w-full text-left border rounded-lg p-4"
-                  onClick={() =>
-                    nav({ to: "/inventory", search: { id: doc.id } })
-                  }
-                >
-                  {doc.code} · {stockKind[doc.kind]} · {stockStatus[doc.status]}
-                </button>
-              ))}
+              <div className="overflow-x-auto rounded-lg border">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/60 text-xs text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-2.5 text-left font-medium">单据编号</th>
+                      <th className="px-4 py-2.5 text-left font-medium">类型</th>
+                      <th className="px-4 py-2.5 text-left font-medium">业务日期</th>
+                      <th className="px-4 py-2.5 text-left font-medium">来源</th>
+                      <th className="px-4 py-2.5 text-left font-medium">状态</th>
+                      <th className="px-4 py-2.5 text-right font-medium">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {(docs.data?.data ?? []).map((doc) => (
+                      <tr key={doc.id} className="hover:bg-accent/40">
+                        <td className="px-4 py-3 font-medium whitespace-nowrap">
+                          {doc.code}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {stockKind[doc.kind] ?? doc.kind}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                          {doc.business_date}
+                        </td>
+                        <td className="px-4 py-3 text-muted-foreground">
+                          {doc.source_description || "—"}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span
+                            className={
+                              doc.status === "confirmed"
+                                ? "rounded-md border border-[#c9ecd9] bg-[#e9f8f0] px-2 py-0.5 text-xs text-[#0f7a56]"
+                                : doc.status === "cancelled"
+                                  ? "rounded-md border border-[#f3d5d5] bg-[#fdeeee] px-2 py-0.5 text-xs text-[#b93a3a]"
+                                  : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                            }
+                          >
+                            {stockStatus[doc.status] ?? doc.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              nav({ to: "/inventory", search: { id: doc.id } })
+                            }
+                          >
+                            查看 / 确认
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                    {docs.data && docs.data.data.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="px-4 py-10 text-center text-sm text-muted-foreground"
+                        >
+                          暂无库存单据。可新建入库或调整单，确认后写入库存台账。
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
           {tab === "balances" && (

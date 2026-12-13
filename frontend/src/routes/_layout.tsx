@@ -21,10 +21,17 @@ export const Route = createFileRoute("/_layout")({
 })
 
 function Layout() {
+  /* 演示环境标识：VITE_DEMO_BANNER=0 时关闭（正式部署使用） */
+  const demoBanner = import.meta.env.VITE_DEMO_BANNER !== "0"
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
+        {demoBanner && (
+          <div className="border-b bg-[#fff6e8] px-4 py-1.5 text-center text-xs text-[#8a5a00]">
+            演示环境 · 当前页面数据为测试数据，不代表真实业务；正式上线以生产库与客户验收为准。
+          </div>
+        )}
         <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1 text-muted-foreground" />
         </header>

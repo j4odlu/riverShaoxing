@@ -59,6 +59,28 @@ export function Workbench({ home = false }: { home?: boolean }) {
         {home ? "企业首页" : "个人工作台"}
       </h1>
       <p>欢迎使用企业经营管理系统</p>
+      {home && (
+        <section className="rounded-lg border border-[#d8e4ff] bg-[#eaf0ff] p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold">
+                演示原型 · 18 条客户需求全流程
+              </h2>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                按部门走完「客户档案 → 下单 → 生产 → 库存 → 发货物流 →
+                业务财务 → 技术服务 → 实验报告」的交互演示，用于讲解流程与口径；
+                演示数据保存在本机浏览器，不代表正式业务数据。
+              </p>
+            </div>
+            <a
+              href="/demo/?as=root"
+              className="inline-flex shrink-0 items-center rounded-md bg-[#1e4fd8] px-4 py-2 text-sm font-medium text-white hover:bg-[#173aa8]"
+            >
+              打开演示原型 →
+            </a>
+          </div>
+        </section>
+      )}
       <section className="grid gap-4 rounded-lg border p-4 sm:grid-cols-3">
         <div>
           当前员工

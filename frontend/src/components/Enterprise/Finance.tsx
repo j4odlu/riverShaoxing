@@ -275,28 +275,90 @@ export function Finance() {
               </Field>
               {records.error && <p role="alert">{errorText(records.error)}</p>}
               <p>共 {records.data?.count || 0} 条授权业务记录</p>
-              {records.data?.data.map((record) => (
-                <button
-                  type="button"
-                  key={record.id}
-                  className="w-full rounded-lg border p-4 text-left space-y-2 break-words"
-                  onClick={() => {
-                    setMessage("")
-                    nav({
-                      to: "/finance",
-                      search: { id: record.id, tab: "business" },
-                    })
-                  }}
-                >
-                  <p className="font-semibold">
-                    {record.shipment_code} · {states[record.status]}
-                  </p>
-                  <p>
-                    {record.order_code} · {record.customer_name}
-                  </p>
-                  <p>本次发货业务金额：{money(record.amount)}</p>
-                </button>
-              ))}
+              <div className="overflow-x-auto rounded-lg border">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/60 text-xs text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-2.5 text-left font-medium">发货单</th>
+                      <th className="px-4 py-2.5 text-left font-medium">关联订单</th>
+                      <th className="px-4 py-2.5 text-left font-medium">客户</th>
+                      <th className="px-4 py-2.5 text-right font-medium">业务金额</th>
+                      <th className="px-4 py-2.5 text-right font-medium">已收</th>
+                      <th className="px-4 py-2.5 text-right font-medium">未收</th>
+                      <th className="px-4 py-2.5 text-left font-medium">状态</th>
+                      <th className="px-4 py-2.5 text-right font-medium">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {(records.data?.data ?? []).map((record) => (
+                      <tr key={record.id} className="hover:bg-accent/40">
+                        <td className="px-4 py-3 font-medium whitespace-nowrap">
+                          {record.shipment_code}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                          {record.order_code}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {record.customer_name}
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          {money(record.amount)}
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap text-muted-foreground">
+                          {money(record.paid)}
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          {Number(record.outstanding) > 0 ? (
+                            <span className="text-[#b93a3a]">
+                              {money(record.outstanding)}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">¥0.00</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span
+                            className={
+                              record.status === "confirmed"
+                                ? "rounded-md border border-[#c9ecd9] bg-[#e9f8f0] px-2 py-0.5 text-xs text-[#0f7a56]"
+                                : record.status === "cancelled"
+                                  ? "rounded-md border border-[#f3d5d5] bg-[#fdeeee] px-2 py-0.5 text-xs text-[#b93a3a]"
+                                  : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                            }
+                          >
+                            {states[record.status] ?? record.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setMessage("")
+                              nav({
+                                to: "/finance",
+                                search: { id: record.id, tab: "business" },
+                              })
+                            }}
+                          >
+                            查看 / 收款
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                    {records.data && records.data.data.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={8}
+                          className="px-4 py-10 text-center text-sm text-muted-foreground"
+                        >
+                          暂无授权业务财务记录。发货确认后会自动生成业务金额来源。
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
               <Pager
                 offset={offset}
                 count={records.data?.count || 0}
