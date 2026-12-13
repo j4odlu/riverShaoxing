@@ -159,7 +159,7 @@ export function AppSidebar() {
     },
     {
       icon: Building2,
-      title: "部门协作（演示）",
+      title: "部门协作",
       path: "/matters",
       group: GROUP_SERVICE,
       disabled: !can(context, "matters.read"),
@@ -167,7 +167,7 @@ export function AppSidebar() {
     },
     {
       icon: UserCog,
-      title: "人事基础（演示）",
+      title: "人事基础",
       path: "/personnel",
       group: GROUP_SERVICE,
       disabled: !can(context, "people.read"),
@@ -175,7 +175,7 @@ export function AppSidebar() {
     },
     {
       icon: Search,
-      title: "统一业务查询",
+      title: "业务查询",
       path: "/business-query",
       group: GROUP_SYSTEM,
       unavailable: false,
@@ -183,10 +183,9 @@ export function AppSidebar() {
     {
       icon: ChartColumn,
       title: "数据报表",
-      path: "",
+      path: "/reports",
       group: GROUP_SYSTEM,
-      disabled: true,
-      unavailable: true,
+      unavailable: false,
     },
     {
       icon: Settings,
@@ -200,7 +199,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="px-4 py-6 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
+      <SidebarHeader className="px-4 py-3 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
         <Logo variant="responsive" />
       </SidebarHeader>
       <SidebarContent>

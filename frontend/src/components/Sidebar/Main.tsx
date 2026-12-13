@@ -51,7 +51,9 @@ export function Main({ items }: MainProps) {
       {groups.map((group, groupIndex) => (
         <SidebarGroup key={group.title ?? `group-${groupIndex}`}>
           {group.title ? (
-            <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+            <SidebarGroupLabel className="h-6 text-[11px] tracking-wide text-sidebar-foreground/60">
+              {group.title}
+            </SidebarGroupLabel>
           ) : null}
           <SidebarGroupContent>
             <SidebarMenu>
@@ -59,7 +61,11 @@ export function Main({ items }: MainProps) {
                 if (item.disabled)
                   return (
                     <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton disabled tooltip={item.title}>
+                      <SidebarMenuButton
+                        disabled
+                        tooltip={item.title}
+                        className="h-7"
+                      >
                         <item.icon />
                         <span>
                           {item.title}（{item.unavailable ? "未开放" : "无权限"}）
@@ -75,6 +81,7 @@ export function Main({ items }: MainProps) {
                       tooltip={item.title}
                       isActive={isActive}
                       asChild
+                      className="h-7"
                     >
                       <RouterLink to={item.path} onClick={handleMenuClick}>
                         <item.icon />

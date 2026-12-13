@@ -254,28 +254,71 @@ export function Customers() {
       </div>
       {list.error && <p role="alert">{errorText(list.error)}</p>}
       <p data-testid="customer-total">共 {list.data?.count || 0} 位授权客户</p>
-      <div className="space-y-3">
-        {list.data?.data.map((row) => (
-          <button
-            type="button"
-            className="w-full rounded-lg border p-4 text-left hover:bg-muted"
-            key={row.id}
-            onClick={() => {
-              setMessage("")
-              navigate({ to: "/customers", search: { id: row.id } })
-            }}
-          >
-            <span className="font-semibold">
-              {row.code} · {row.name}
-            </span>
-            <p className="text-sm text-muted-foreground">
-              {row.category} · {row.contact_name || "暂无联系人"} ·{" "}
-              {row.is_active ? "启用" : "停用"}
-            </p>
-          </button>
-        ))}
+      <div className="overflow-x-auto rounded-lg border">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/60 text-xs text-muted-foreground">
+            <tr>
+              <th className="px-4 py-2.5 text-left font-medium">客户编号</th>
+              <th className="px-4 py-2.5 text-left font-medium">客户名称</th>
+              <th className="px-4 py-2.5 text-left font-medium">分类</th>
+              <th className="px-4 py-2.5 text-left font-medium">联系人</th>
+              <th className="px-4 py-2.5 text-left font-medium">联系电话</th>
+              <th className="px-4 py-2.5 text-left font-medium">状态</th>
+              <th className="px-4 py-2.5 text-right font-medium">操作</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {(list.data?.data ?? []).map((row) => (
+              <tr key={row.id} className="hover:bg-accent/40">
+                <td className="px-4 py-3 font-medium whitespace-nowrap">
+                  {row.code}
+                </td>
+                <td className="px-4 py-3">{row.name}</td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {row.category}
+                </td>
+                <td className="px-4 py-3">{row.contact_name || "—"}</td>
+                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                  {row.phone || "—"}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <span
+                    className={
+                      row.is_active
+                        ? "rounded-md border border-[#c9ecd9] bg-[#e9f8f0] px-2 py-0.5 text-xs text-[#0f7a56]"
+                        : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                    }
+                  >
+                    {row.is_active ? "启用" : "停用"}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setMessage("")
+                      navigate({ to: "/customers", search: { id: row.id } })
+                    }}
+                  >
+                    查看 360
+                  </Button>
+                </td>
+              </tr>
+            ))}
+            {!list.isLoading && !list.data?.count && (
+              <tr>
+                <td
+                  colSpan={7}
+                  className="px-4 py-10 text-center text-sm text-muted-foreground"
+                >
+                  暂无符合条件的授权客户，可调整关键词或分类筛选。
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
-      {!list.isLoading && !list.data?.count && <p>暂无符合条件的授权客户</p>}
       <div className="flex gap-3">
         <Button
           variant="outline"

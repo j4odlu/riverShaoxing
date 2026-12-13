@@ -278,25 +278,80 @@ export function Shipping() {
       />
       {list.error && <p role="alert">{errorText(list.error)}</p>}
       <p>共 {list.data?.count || 0} 张授权发货单</p>
-      {list.data?.data.map((shipment) => (
-        <button
-          className="w-full rounded-lg border p-4 text-left break-words"
-          type="button"
-          key={shipment.id}
-          onClick={() => {
-            setMessage("")
-            navigate({ to: "/shipments", search: { id: shipment.id } })
-          }}
-        >
-          <span className="font-semibold">
-            {shipment.code} · {states[shipment.status]}
-          </span>
-          <p>
-            {shipment.order_code} · {shipment.customer_name} ·{" "}
-            {shipment.warehouse_name}
-          </p>
-        </button>
-      ))}
+      <div className="overflow-x-auto rounded-lg border">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/60 text-xs text-muted-foreground">
+            <tr>
+              <th className="px-4 py-2.5 text-left font-medium">发货单号</th>
+              <th className="px-4 py-2.5 text-left font-medium">关联订单</th>
+              <th className="px-4 py-2.5 text-left font-medium">客户</th>
+              <th className="px-4 py-2.5 text-left font-medium">发货仓</th>
+              <th className="px-4 py-2.5 text-left font-medium">发货日期</th>
+              <th className="px-4 py-2.5 text-left font-medium">状态</th>
+              <th className="px-4 py-2.5 text-right font-medium">操作</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {(list.data?.data ?? []).map((shipment) => (
+              <tr key={shipment.id} className="hover:bg-accent/40">
+                <td className="px-4 py-3 font-medium whitespace-nowrap">
+                  {shipment.code}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                  {shipment.order_code}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  {shipment.customer_name}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                  {shipment.warehouse_name}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                  {shipment.shipping_date}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <span
+                    className={
+                      shipment.status === "confirmed"
+                        ? "rounded-md border border-[#d8e4ff] bg-[#eaf0ff] px-2 py-0.5 text-xs whitespace-nowrap text-[#173aa8]"
+                        : shipment.status === "cancelled"
+                          ? "rounded-md border border-[#f3d5d5] bg-[#fdeeee] px-2 py-0.5 text-xs text-[#b93a3a]"
+                          : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                    }
+                  >
+                    {states[shipment.status] ?? shipment.status}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setMessage("")
+                      navigate({
+                        to: "/shipments",
+                        search: { id: shipment.id },
+                      })
+                    }}
+                  >
+                    查看 / 登记
+                  </Button>
+                </td>
+              </tr>
+            ))}
+            {list.data && list.data.data.length === 0 && (
+              <tr>
+                <td
+                  colSpan={7}
+                  className="px-4 py-10 text-center text-sm text-muted-foreground"
+                >
+                  暂无授权发货单。可在订单确认后由仓库建立发货单。
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
       <div className="flex gap-3">
         <Button
           variant="outline"

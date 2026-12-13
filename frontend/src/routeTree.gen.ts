@@ -31,6 +31,7 @@ import { Route as LayoutOrdersRouteImport } from './routes/_layout/orders'
 import { Route as LayoutPersonnelRouteImport } from './routes/_layout/personnel'
 import { Route as LayoutProductionRouteImport } from './routes/_layout/production'
 import { Route as LayoutProductionTasksRouteImport } from './routes/_layout/production-tasks'
+import { Route as LayoutReportsRouteImport } from './routes/_layout/reports'
 import { Route as LayoutServicesRouteImport } from './routes/_layout/services'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 import { Route as LayoutShipmentsRouteImport } from './routes/_layout/shipments'
@@ -147,6 +148,11 @@ const LayoutProductionTasksRoute = LayoutProductionTasksRouteImport.update({
   path: '/production-tasks',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutReportsRoute = LayoutReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutServicesRoute = LayoutServicesRouteImport.update({
   id: '/services',
   path: '/services',
@@ -200,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/personnel': typeof LayoutPersonnelRoute
   '/production': typeof LayoutProductionRoute
   '/production-tasks': typeof LayoutProductionTasksRoute
+  '/reports': typeof LayoutReportsRoute
   '/services': typeof LayoutServicesRoute
   '/settings': typeof LayoutSettingsRoute
   '/shipments': typeof LayoutShipmentsRoute
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   '/personnel': typeof LayoutPersonnelRoute
   '/production': typeof LayoutProductionRoute
   '/production-tasks': typeof LayoutProductionTasksRoute
+  '/reports': typeof LayoutReportsRoute
   '/services': typeof LayoutServicesRoute
   '/settings': typeof LayoutSettingsRoute
   '/shipments': typeof LayoutShipmentsRoute
@@ -259,6 +267,7 @@ export interface FileRoutesById {
   '/_layout/personnel': typeof LayoutPersonnelRoute
   '/_layout/production': typeof LayoutProductionRoute
   '/_layout/production-tasks': typeof LayoutProductionTasksRoute
+  '/_layout/reports': typeof LayoutReportsRoute
   '/_layout/services': typeof LayoutServicesRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/shipments': typeof LayoutShipmentsRoute
@@ -291,6 +300,7 @@ export interface FileRouteTypes {
     | '/personnel'
     | '/production'
     | '/production-tasks'
+    | '/reports'
     | '/services'
     | '/settings'
     | '/shipments'
@@ -319,6 +329,7 @@ export interface FileRouteTypes {
     | '/personnel'
     | '/production'
     | '/production-tasks'
+    | '/reports'
     | '/services'
     | '/settings'
     | '/shipments'
@@ -349,6 +360,7 @@ export interface FileRouteTypes {
     | '/_layout/personnel'
     | '/_layout/production'
     | '/_layout/production-tasks'
+    | '/_layout/reports'
     | '/_layout/services'
     | '/_layout/settings'
     | '/_layout/shipments'
@@ -522,6 +534,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutProductionTasksRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/reports': {
+      id: '/_layout/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof LayoutReportsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/services': {
       id: '/_layout/services'
       path: '/services'
@@ -584,6 +603,7 @@ interface LayoutRouteChildren {
   LayoutPersonnelRoute: typeof LayoutPersonnelRoute
   LayoutProductionRoute: typeof LayoutProductionRoute
   LayoutProductionTasksRoute: typeof LayoutProductionTasksRoute
+  LayoutReportsRoute: typeof LayoutReportsRoute
   LayoutServicesRoute: typeof LayoutServicesRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutShipmentsRoute: typeof LayoutShipmentsRoute
@@ -610,6 +630,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutPersonnelRoute: LayoutPersonnelRoute,
   LayoutProductionRoute: LayoutProductionRoute,
   LayoutProductionTasksRoute: LayoutProductionTasksRoute,
+  LayoutReportsRoute: LayoutReportsRoute,
   LayoutServicesRoute: LayoutServicesRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutShipmentsRoute: LayoutShipmentsRoute,
