@@ -125,6 +125,13 @@ function Login() {
             <br />
             如需切换岗位查看权限差异，请退出后使用对应岗位账号登录。
           </div>
+
+          <a
+            href="/demo/?as=root"
+            className="block rounded-md border px-3 py-2 text-center text-sm hover:bg-accent"
+          >
+            无需登录 · 进入演示原型（18 条需求全流程）→
+          </a>
         </form>
       </Form>
     </AuthLayout>
