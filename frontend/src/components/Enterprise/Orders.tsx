@@ -365,7 +365,7 @@ export function Orders() {
       {/* 列表统一为可扫读的数据表格（需求文档 十一 · PC 端数据表格/筛选/分页） */}
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         <table className="w-full text-sm">
-          <thead className="bg-muted/60 text-xs text-muted-foreground">
+          <thead className="table-head">
             <tr>
               <th className="px-4 py-2.5 text-left font-medium">订单编号</th>
               <th className="px-4 py-2.5 text-left font-medium">客户</th>
@@ -394,7 +394,7 @@ export function Orders() {
                         ? "rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs text-primary"
                         : o.status === "cancelled"
                           ? "rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs text-destructive"
-                          : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                          : "pill pill-off"
                     }
                   >
                     {orderStatus[o.status] ?? o.status}

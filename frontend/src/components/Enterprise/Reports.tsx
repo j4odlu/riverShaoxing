@@ -185,7 +185,7 @@ export function Reports() {
         <h3 className="text-sm font-semibold">最近业务</h3>
         <div className="mt-3 overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">
-            <thead className="bg-muted/60 text-xs text-muted-foreground">
+            <thead className="table-head">
               <tr>
                 <th className="px-4 py-2.5 text-left font-medium whitespace-nowrap">
                   业务域

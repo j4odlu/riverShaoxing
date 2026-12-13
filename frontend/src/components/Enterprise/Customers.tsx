@@ -256,7 +256,7 @@ export function Customers() {
       <p data-testid="customer-total">共 {list.data?.count || 0} 位授权客户</p>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         <table className="w-full text-sm">
-          <thead className="bg-muted/60 text-xs text-muted-foreground">
+          <thead className="table-head">
             <tr>
               <th className="px-4 py-2.5 text-left font-medium">客户编号</th>
               <th className="px-4 py-2.5 text-left font-medium">客户名称</th>
@@ -286,7 +286,7 @@ export function Customers() {
                     className={
                       row.is_active
                         ? "rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs text-primary"
-                        : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                        : "pill pill-off"
                     }
                   >
                     {row.is_active ? "启用" : "停用"}

@@ -350,7 +350,7 @@ export function Inventory() {
               {docs.error && <p role="alert">{errorText(docs.error)}</p>}
               <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/60 text-xs text-muted-foreground">
+                  <thead className="table-head">
                     <tr>
                       <th className="px-4 py-2.5 text-left font-medium">单据编号</th>
                       <th className="px-4 py-2.5 text-left font-medium">类型</th>
@@ -382,7 +382,7 @@ export function Inventory() {
                                 ? "rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs text-primary"
                                 : doc.status === "cancelled"
                                   ? "rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs text-destructive"
-                                  : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                                  : "pill pill-off"
                             }
                           >
                             {stockStatus[doc.status] ?? doc.status}

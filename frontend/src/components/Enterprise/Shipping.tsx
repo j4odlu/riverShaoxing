@@ -280,7 +280,7 @@ export function Shipping() {
       <p>共 {list.data?.count || 0} 张授权发货单</p>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         <table className="w-full text-sm">
-          <thead className="bg-muted/60 text-xs text-muted-foreground">
+          <thead className="table-head">
             <tr>
               <th className="px-4 py-2.5 text-left font-medium">发货单号</th>
               <th className="px-4 py-2.5 text-left font-medium">关联订单</th>
@@ -316,7 +316,7 @@ export function Shipping() {
                         ? "rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs whitespace-nowrap text-primary"
                         : shipment.status === "cancelled"
                           ? "rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs text-destructive"
-                          : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                          : "pill pill-off"
                     }
                   >
                     {states[shipment.status] ?? shipment.status}

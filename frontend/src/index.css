@@ -46,8 +46,10 @@
 
 :root {
   --radius: 0.75rem;
-  /* 页面底色比卡片略深，让白色卡片形成层次（避免整屏全白） */
-  --background: oklch(0.972 0.003 255);
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  /* 中性打底：页面浅灰、卡片纯白，靠层次而非装饰区分信息 */
+  --background: oklch(0.985 0.002 255);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -58,7 +60,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.965 0.004 255);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.552 0.008 255);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -70,7 +72,7 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0.003 255);
+  --sidebar: oklch(0.99 0.002 255);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.5982 0.10687 182.4689);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -125,5 +127,63 @@
   button,
   [role="button"] {
     cursor: pointer;
+  }
+}
+
+/* ================= 现代后台设计层（基于 2025-2026 主流规范） =================
+   参考：shadcn/Linear/Vercel 的「中性打底 + 单一强调色 + 语义色」，
+   Ant Design 5 的 8px 间距与 56px Header / 240px Sidebar。 */
+@layer components {
+  .card-surface {
+    @apply rounded-xl border bg-card;
+    box-shadow: var(--shadow-xs);
+  }
+  .page-title {
+    @apply text-[22px] font-semibold tracking-tight;
+  }
+  .page-sub {
+    @apply mt-1 text-sm text-muted-foreground;
+  }
+  /* KPI：标签小号大写 + 数值大号等宽数字（tabular-nums） */
+  .kpi {
+    @apply rounded-xl border bg-card p-4;
+    box-shadow: var(--shadow-xs);
+  }
+  .kpi-label {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-muted-foreground;
+  }
+  .kpi-value {
+    @apply mt-2 text-[26px] font-semibold leading-none tabular-nums;
+  }
+  /* 表格：表头小号大写、无竖线、行悬停；数据单元格等宽数字 */
+  .table-head {
+    @apply bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground;
+  }
+  .table-head th {
+    @apply px-4 py-2.5 font-semibold;
+  }
+  /* 状态胶囊：语义色 10% 底 + 圆点（不只靠颜色区分） */
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap;
+  }
+  .pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.75;
+  }
+  .pill-ok {
+    @apply border-primary/25 bg-primary/10 text-primary;
+  }
+  .pill-off {
+    @apply border-border bg-muted text-muted-foreground;
+  }
+  .pill-danger {
+    @apply border-destructive/25 bg-destructive/10 text-destructive;
+  }
+  .pill-warn {
+    @apply border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400;
   }
 }
