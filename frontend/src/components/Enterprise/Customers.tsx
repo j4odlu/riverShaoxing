@@ -285,7 +285,7 @@ export function Customers() {
                   <span
                     className={
                       row.is_active
-                        ? "rounded-md border border-[#c9ecd9] bg-[#e9f8f0] px-2 py-0.5 text-xs text-[#0f7a56]"
+                        ? "rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs text-primary"
                         : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
                     }
                   >

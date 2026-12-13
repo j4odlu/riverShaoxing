@@ -60,7 +60,7 @@ export function Workbench({ home = false }: { home?: boolean }) {
       </h1>
       <p>欢迎使用企业经营管理系统</p>
       {home && (
-        <section className="rounded-lg border border-[#d8e4ff] bg-[#eaf0ff] p-5">
+        <section className="rounded-lg border border-primary/30 bg-primary/10 p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <h2 className="text-base font-semibold">
@@ -74,7 +74,7 @@ export function Workbench({ home = false }: { home?: boolean }) {
             </div>
             <a
               href="/demo/?as=root"
-              className="inline-flex shrink-0 items-center rounded-md bg-[#1e4fd8] px-4 py-2 text-sm font-medium text-white hover:bg-[#173aa8]"
+              className="inline-flex shrink-0 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
             >
               打开演示原型 →
             </a>

@@ -45,73 +45,72 @@
 }
 
 :root {
-  /* 演示品牌：与企业 VI 一致（深藏青侧栏 + 宝蓝主色 + 冷灰底） */
-  --radius: 0.75rem;
-  --background: #f4f6fa;
-  --foreground: #16202f;
-  --card: #ffffff;
-  --card-foreground: #16202f;
-  --popover: #ffffff;
-  --popover-foreground: #16202f;
-  --primary: #1e4fd8;
-  --primary-foreground: #ffffff;
-  --secondary: #eef2f9;
-  --secondary-foreground: #1e2b40;
-  --muted: #f1f4f9;
-  --muted-foreground: #6b7889;
-  --accent: #eaf0ff;
-  --accent-foreground: #173aa8;
-  --destructive: #d64545;
-  --border: #e3e8f0;
-  --input: #dde3ec;
-  --ring: #1e4fd8;
-  --chart-1: #1e4fd8;
-  --chart-2: #0f9d6e;
-  --chart-3: #d98209;
-  --chart-4: #2a72c9;
-  --chart-5: #d64545;
-  --sidebar: #111c33;
-  --sidebar-foreground: #cdd7ea;
-  --sidebar-primary: #1e4fd8;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1b2947;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #22304f;
-  --sidebar-ring: #4a7cf0;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.5982 0.10687 182.4689);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.5982 0.10687 182.4689);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-  --background: #0d1424;
-  --foreground: #e7ecf5;
-  --card: #141d31;
-  --card-foreground: #e7ecf5;
-  --popover: #141d31;
-  --popover-foreground: #e7ecf5;
-  --primary: #5b86ff;
-  --primary-foreground: #0b1220;
-  --secondary: #1b2539;
-  --secondary-foreground: #e7ecf5;
-  --muted: #1b2539;
-  --muted-foreground: #9aa8bf;
-  --accent: #22304f;
-  --accent-foreground: #dce6ff;
-  --destructive: #ef6b6b;
-  --border: #26324a;
-  --input: #2b3852;
-  --ring: #5b86ff;
-  --chart-1: #5b86ff;
-  --chart-2: #3ecf9a;
-  --chart-3: #f0b45c;
-  --chart-4: #7aa7ff;
-  --chart-5: #f08a8a;
-  --sidebar: #0a1120;
-  --sidebar-foreground: #c3cee2;
-  --sidebar-primary: #5b86ff;
-  --sidebar-primary-foreground: #0b1220;
-  --sidebar-accent: #16203a;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1d2840;
-  --sidebar-ring: #5b86ff;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.65 0.10687 182.4689);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.65 0.10687 182.4689);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
@@ -121,8 +120,6 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
   button,
   [role="button"] {

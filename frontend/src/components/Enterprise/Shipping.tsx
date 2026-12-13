@@ -313,9 +313,9 @@ export function Shipping() {
                   <span
                     className={
                       shipment.status === "confirmed"
-                        ? "rounded-md border border-[#d8e4ff] bg-[#eaf0ff] px-2 py-0.5 text-xs whitespace-nowrap text-[#173aa8]"
+                        ? "rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs whitespace-nowrap text-primary"
                         : shipment.status === "cancelled"
-                          ? "rounded-md border border-[#f3d5d5] bg-[#fdeeee] px-2 py-0.5 text-xs text-[#b93a3a]"
+                          ? "rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs text-destructive"
                           : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
                     }
                   >

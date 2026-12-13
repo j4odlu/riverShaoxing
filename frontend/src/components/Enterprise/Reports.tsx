@@ -16,11 +16,11 @@ function Stat({
 }) {
   const toneClass =
     tone === "primary"
-      ? "border-[#d8e4ff] bg-[#eaf0ff]"
+      ? "border-primary/30 bg-primary/10"
       : tone === "danger"
-        ? "border-[#f3d5d5] bg-[#fdeeee]"
+        ? "border-destructive/30 bg-destructive/10"
         : tone === "warn"
-          ? "border-[#f6e2c3] bg-[#fff6e8]"
+          ? "border bg-muted/60"
           : "bg-card"
   return (
     <div className={`rounded-lg border p-4 ${toneClass}`}>

@@ -28,7 +28,7 @@ function Layout() {
       <AppSidebar />
       <SidebarInset>
         {demoBanner && (
-          <div className="border-b bg-[#fff6e8] px-4 py-1.5 text-center text-xs text-[#8a5a00]">
+          <div className="border-b bg-muted px-4 py-1.5 text-center text-xs text-muted-foreground">
             演示环境 · 当前页面数据为测试数据，不代表真实业务；正式上线以生产库与客户验收为准。
           </div>
         )}

@@ -309,7 +309,7 @@ export function Finance() {
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           {Number(record.outstanding) > 0 ? (
-                            <span className="text-[#b93a3a]">
+                            <span className="text-destructive">
                               {money(record.outstanding)}
                             </span>
                           ) : (
@@ -320,9 +320,9 @@ export function Finance() {
                           <span
                             className={
                               record.status === "confirmed"
-                                ? "rounded-md border border-[#c9ecd9] bg-[#e9f8f0] px-2 py-0.5 text-xs text-[#0f7a56]"
+                                ? "rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs text-primary"
                                 : record.status === "cancelled"
-                                  ? "rounded-md border border-[#f3d5d5] bg-[#fdeeee] px-2 py-0.5 text-xs text-[#b93a3a]"
+                                  ? "rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs text-destructive"
                                   : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
                             }
                           >
