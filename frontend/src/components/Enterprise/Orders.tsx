@@ -362,21 +362,76 @@ export function Orders() {
       </div>
       {list.error && <p role="alert">{errorText(list.error)}</p>}
       <p data-testid="orders-count">共 {list.data?.count || 0} 张授权订单</p>
-      {list.data?.data.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          className="w-full border rounded-lg p-4 text-left"
-          onClick={() => navigate({ to: "/orders", search: { id: o.id } })}
-        >
-          <strong>
-            {o.code} · {o.customer_name}
-          </strong>
-          <p>
-            {orderStatus[o.status]} · 计划交付 {o.delivery_date}
-          </p>
-        </button>
-      ))}
+      {/* 列表统一为可扫读的数据表格（需求文档 十一 · PC 端数据表格/筛选/分页） */}
+      <div className="overflow-x-auto rounded-lg border">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/60 text-xs text-muted-foreground">
+            <tr>
+              <th className="px-4 py-2.5 text-left font-medium">订单编号</th>
+              <th className="px-4 py-2.5 text-left font-medium">客户</th>
+              <th className="px-4 py-2.5 text-left font-medium">状态</th>
+              <th className="px-4 py-2.5 text-left font-medium">订单日期</th>
+              <th className="px-4 py-2.5 text-left font-medium">计划交付</th>
+              <th className="px-4 py-2.5 text-right font-medium">操作</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {(list.data?.data ?? []).map((o) => (
+              <tr key={o.id} className="hover:bg-accent/40">
+                <td className="px-4 py-3 font-medium whitespace-nowrap">
+                  {o.code}
+                </td>
+                <td className="px-4 py-3">
+                  {o.customer_name}
+                  <div className="text-xs text-muted-foreground">
+                    {o.customer_code}
+                  </div>
+                </td>
+                <td className="px-4 py-3">
+                  <span
+                    className={
+                      o.status === "confirmed"
+                        ? "rounded-md border border-[#d8e4ff] bg-[#eaf0ff] px-2 py-0.5 text-xs text-[#173aa8]"
+                        : o.status === "cancelled"
+                          ? "rounded-md border border-[#f3d5d5] bg-[#fdeeee] px-2 py-0.5 text-xs text-[#b93a3a]"
+                          : "rounded-md border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                    }
+                  >
+                    {orderStatus[o.status] ?? o.status}
+                  </span>
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                  {o.order_date}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                  {o.delivery_date}
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      navigate({ to: "/orders", search: { id: o.id } })
+                    }
+                  >
+                    查看 / 流转
+                  </Button>
+                </td>
+              </tr>
+            ))}
+            {list.data && list.data.data.length === 0 && (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="px-4 py-10 text-center text-sm text-muted-foreground"
+                >
+                  当前授权范围内没有订单。可点击右上角「新建订单」录入，或调整筛选条件。
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
       <div className="flex gap-3">
         <Button
           variant="outline"

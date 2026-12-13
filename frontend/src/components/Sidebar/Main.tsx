@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react"
 import {
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -14,6 +15,7 @@ export type Item = {
   icon: LucideIcon
   title: string
   path: string
+  group?: string
   disabled?: boolean
   unavailable?: boolean
 }
@@ -33,41 +35,59 @@ export function Main({ items }: MainProps) {
     }
   }
 
-  return (
-    <SidebarGroup>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          {items.map((item) => {
-            if (item.disabled)
-              return (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton disabled tooltip={item.title}>
-                    <item.icon />
-                    <span>
-                      {item.title}（{item.unavailable ? "未开放" : "无权限"}）
-                    </span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )
-            const isActive = currentPath === item.path
+  /* 按 group 连续分组渲染：同一 group 的相邻项归入一个分组标题下 */
+  const groups: { title?: string; items: Item[] }[] = []
+  for (const item of items) {
+    const last = groups[groups.length - 1]
+    if (last && last.title === item.group) {
+      last.items.push(item)
+    } else {
+      groups.push({ title: item.group, items: [item] })
+    }
+  }
 
-            return (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  tooltip={item.title}
-                  isActive={isActive}
-                  asChild
-                >
-                  <RouterLink to={item.path} onClick={handleMenuClick}>
-                    <item.icon />
-                    <span>{item.title}</span>
-                  </RouterLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            )
-          })}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
+  return (
+    <>
+      {groups.map((group, groupIndex) => (
+        <SidebarGroup key={group.title ?? `group-${groupIndex}`}>
+          {group.title ? (
+            <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+          ) : null}
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {group.items.map((item) => {
+                if (item.disabled)
+                  return (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton disabled tooltip={item.title}>
+                        <item.icon />
+                        <span>
+                          {item.title}（{item.unavailable ? "未开放" : "无权限"}）
+                        </span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )
+                const isActive = currentPath === item.path
+
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      tooltip={item.title}
+                      isActive={isActive}
+                      asChild
+                    >
+                      <RouterLink to={item.path} onClick={handleMenuClick}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </RouterLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ))}
+    </>
   )
 }

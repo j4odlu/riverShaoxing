@@ -1,9 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import {
-  createFileRoute,
-  Link as RouterLink,
-  redirect,
-} from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -76,6 +72,9 @@ function Login() {
         >
           <div className="flex flex-col items-center gap-2 text-center">
             <h1 className="text-2xl font-bold">登录企业经营管理系统</h1>
+            <p className="text-sm text-muted-foreground">
+              请使用管理员发放的邮箱账号登录
+            </p>
           </div>
 
           <div className="grid gap-4">
@@ -103,15 +102,7 @@ function Login() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <div className="flex items-center">
-                    <FormLabel>密码</FormLabel>
-                    <RouterLink
-                      to="/recover-password"
-                      className="ml-auto text-sm underline-offset-4 hover:underline"
-                    >
-                      忘记密码？
-                    </RouterLink>
-                  </div>
+                  <FormLabel>密码</FormLabel>
                   <FormControl>
                     <PasswordInput
                       data-testid="password-input"
@@ -129,11 +120,10 @@ function Login() {
             </LoadingButton>
           </div>
 
-          <div className="text-center text-sm">
-            没有账号？请联系管理员。{" "}
-            <RouterLink to="/signup" className="underline underline-offset-4">
-              注册账号
-            </RouterLink>
+          <div className="rounded-md border border-dashed px-3 py-2 text-center text-xs leading-6 text-muted-foreground">
+            演示环境：账号由管理员统一发放，未开放自助注册与邮件找回。
+            <br />
+            如需切换岗位查看权限差异，请退出后使用对应岗位账号登录。
           </div>
         </form>
       </Form>
