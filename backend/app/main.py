@@ -6,11 +6,28 @@ import sentry_sdk
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from starlette.middleware.cors import CORSMiddleware
+from starlette.requests import Request
 
 from app.api.main import api_router
 from app.core.config import settings
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
+
+
+async def cache_control_headers(request: Request, call_next):
+    """前端构建产物每次重建都会更换哈希文件名：
+    - /assets/* 由内容哈希命名，可长期缓存；
+    - HTML 必须不缓存，否则旧 index.html 会引用已删除的资源，表现为白屏。
+    """
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/assets/"):
+        response.headers.setdefault(
+            "Cache-Control", "public, max-age=31536000, immutable"
+        )
+    elif response.headers.get("content-type", "").startswith("text/html"):
+        response.headers["Cache-Control"] = "no-store, must-revalidate"
+    return response
 
 
 def custom_generate_unique_id(route: APIRoute) -> str:
@@ -63,6 +80,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    application.middleware("http")(cache_control_headers)
 
     application.include_router(api_router, prefix=settings.API_V1_STR)
     if settings.FASTAPI_ENV == "development":
