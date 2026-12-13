@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { Workbench } from "@/components/Enterprise/Workbench"
+import { Home } from "@/components/Enterprise/Home"
+
 export const Route = createFileRoute("/_layout/")({
-  component: () => <Workbench home />,
+  component: Home,
 })
