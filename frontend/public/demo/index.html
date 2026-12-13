@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>绍兴演示 · 企业协同业务系统</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">协</div>
+      <div>
+        <h1>企业协同业务系统</h1>
+        <p>销售 · 生产 · 仓库 · 财务 · 技术服务 · 实验室 · 职能部门</p>
+      </div>
+    </div>
+    <div class="login-note">演示环境：选择一个部门角色登录，系统将按该角色的权限矩阵展示数据与操作。<br>顶部可随时切换角色，用于逐部门验收。</div>
+    <div class="login-label">账号登录（或点下方角色卡一键进入）</div>
+    <div id="login-roles" class="login-roles"></div>
+    <div class="login-foot">数据保存在本机浏览器（localStorage），可随时在「系统设置」中重置演示数据。</div>
+  </div>
+</div>
+
+<div id="app-shell" class="app-shell hidden">
+  <aside id="sidebar" class="sidebar">
+    <div class="side-head">
+      <div class="brand-mark small">协</div>
+      <div class="side-title"><b>企业协同系统</b><span>绍兴演示</span></div>
+      <button class="side-close" id="side-close" aria-label="关闭菜单">×</button>
+    </div>
+    <nav id="nav-list" class="nav-list"></nav>
+    <div class="side-foot">
+      <div class="side-user"><span class="avatar" id="side-avatar">销</span><div><b id="side-name">—</b><span id="side-role">—</span></div></div>
+    </div>
+  </aside>
+  <div class="side-mask" id="side-mask"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="菜单"><span></span><span></span><span></span></button>
+      <div class="crumb"><span id="crumb-dept">工作台</span><b>/</b><strong id="crumb-page">首页</strong></div>
+      <div class="top-actions">
+        <button class="ghost-btn" id="btn-global-search" title="分类调取">检索</button>
+        <button class="icon-btn bell" id="btn-notify" title="通知中心"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i id="notify-dot" class="dot hidden"></i></button>
+        <div class="role-switch"><label for="role-select">角色</label><select id="role-select"></select></div>
+        <button class="ghost-btn" id="btn-logout" title="退出登录">退出</button>
+        <span class="clock" id="clock"></span>
+      </div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="drawer-root"></div>
+<div id="toast-root" class="toast-root"></div>
+<div id="demo-nav" style="display:none;position:fixed;right:16px;bottom:16px;z-index:9999">
+  <a href="/" style="display:inline-block;padding:9px 15px;border-radius:999px;background:#111827;color:#fff;font-size:13px;text-decoration:none;box-shadow:0 8px 24px rgba(15,23,42,.25)">← 返回真实系统（M1）</a>
+</div>
+<script>if (location.protocol.indexOf('http') === 0) { document.getElementById('demo-nav').style.display = 'block'; }</script>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
