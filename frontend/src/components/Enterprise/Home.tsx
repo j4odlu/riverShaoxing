@@ -253,23 +253,6 @@ export function Home() {
         )}
       </section>
 
-      <section className="rounded-lg border border-primary/25 bg-primary/5 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-sm font-medium">演示原型 · 18 条需求全流程</div>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              客户→订单→生产→库存→发货→财务→技术服务→实验报告的交互演示；数据存本机浏览器，不代表正式业务数据。
-            </p>
-          </div>
-          <a
-            href="/demo/?as=root"
-            className="shrink-0 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            打开演示原型 →
-          </a>
-        </div>
-      </section>
-
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">最近业务</h2>

@@ -19,11 +19,10 @@ import { PasswordInput } from "@/components/ui/password-input"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
 
 const formSchema = z.object({
-  username: z.email({ message: "请输入有效邮箱" }),
-  password: z
+  username: z
     .string()
-    .min(1, { message: "请输入密码" })
-    .min(8, { message: "密码至少8位" }),
+    .min(1, { message: "请输入登录账号" }),
+  password: z.string().min(1, { message: "请输入密码" }),
 }) satisfies z.ZodType<AccessToken>
 
 type FormData = z.infer<typeof formSchema>
@@ -60,7 +59,10 @@ function Login() {
 
   const onSubmit = (data: FormData) => {
     if (loginMutation.isPending) return
-    loginMutation.mutate(data)
+    loginMutation.mutate({
+      username: data.username.trim(),
+      password: data.password,
+    })
   }
 
   return (
@@ -73,7 +75,8 @@ function Login() {
           <div className="flex flex-col items-center gap-2 text-center">
             <h1 className="text-2xl font-bold">登录企业经营管理系统</h1>
             <p className="text-sm text-muted-foreground">
-              请使用管理员发放的邮箱账号登录
+              演示账号 <span className="font-medium text-foreground">demo</span>{" "}
+              / 密码 <span className="font-medium text-foreground">demo</span>
             </p>
           </div>
 
@@ -83,12 +86,12 @@ function Login() {
               name="username"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>登录邮箱</FormLabel>
+                  <FormLabel>登录账号</FormLabel>
                   <FormControl>
                     <Input
                       data-testid="email-input"
-                      placeholder="user@example.com"
-                      type="email"
+                      placeholder="demo"
+                      type="text"
                       {...field}
                     />
                   </FormControl>
@@ -126,12 +129,6 @@ function Login() {
             如需切换岗位查看权限差异，请退出后使用对应岗位账号登录。
           </div>
 
-          <a
-            href="/demo/?as=root"
-            className="block rounded-md border px-3 py-2 text-center text-sm hover:bg-accent"
-          >
-            无需登录 · 进入演示原型（18 条需求全流程）→
-          </a>
         </form>
       </Form>
     </AuthLayout>

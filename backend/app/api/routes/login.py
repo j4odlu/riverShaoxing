@@ -34,8 +34,13 @@ def login_access_token(
     guard(session, request, "login", form_data.username)
     if len(form_data.username) > 255 or len(form_data.password) > 128:
         raise HTTPException(400, "Incorrect email or password")
+    # 支持「用户名」或「邮箱」登录：先按用户名查，查不到再按邮箱查
+    identifier = form_data.username.strip()
+    by_username = crud.get_user_by_username(session=session, username=identifier)
     user = crud.authenticate(
-        session=session, email=form_data.username, password=form_data.password
+        session=session,
+        email=by_username.email if by_username else identifier,
+        password=form_data.password,
     )
     if not user:
         raise HTTPException(status_code=400, detail="Incorrect email or password")
