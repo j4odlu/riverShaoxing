@@ -153,7 +153,7 @@ export function Customers() {
                 ))}
               </dl>
             </section>
-            <section className="rounded-lg border p-4">
+            <section className="rounded-xl border bg-card p-4 shadow-sm">
               <h2 className="font-semibold">负责人员</h2>
               <p>销售：{ownerName(c.sales_employee_id)}</p>
               <p>技术服务：{ownerName(c.technical_employee_id)}</p>
@@ -215,7 +215,7 @@ export function Customers() {
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               {unopened.map((name) => (
-                <section key={name} className="rounded-lg border p-4">
+                <section key={name} className="rounded-xl border bg-card p-4 shadow-sm">
                   <h2>{name}</h2>
                   <p className="text-sm text-muted-foreground">尚未开放</p>
                 </section>
@@ -254,7 +254,7 @@ export function Customers() {
       </div>
       {list.error && <p role="alert">{errorText(list.error)}</p>}
       <p data-testid="customer-total">共 {list.data?.count || 0} 位授权客户</p>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         <table className="w-full text-sm">
           <thead className="bg-muted/60 text-xs text-muted-foreground">
             <tr>

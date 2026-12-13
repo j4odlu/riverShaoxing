@@ -348,7 +348,7 @@ export function Inventory() {
                 </Button>
               )}
               {docs.error && <p role="alert">{errorText(docs.error)}</p>}
-              <div className="overflow-x-auto rounded-lg border">
+              <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/60 text-xs text-muted-foreground">
                     <tr>

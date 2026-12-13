@@ -147,9 +147,9 @@ const MODULES: ModuleCard[] = [
 
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border p-4">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-semibold">{value}</div>
+    <div className="rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
+      <div className="text-xs tracking-wide text-muted-foreground">{label}</div>
+      <div className="mt-1.5 text-2xl font-semibold tabular-nums">{value}</div>
     </div>
   )
 }
@@ -226,15 +226,20 @@ export function Home() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">业务入口</h2>
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-lg font-semibold">业务入口</h2>
+          <span className="text-xs text-muted-foreground">
+            当前账号可用 {visible.length} 个模块
+          </span>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {visible.map((m) => (
             <Link
               key={m.to}
               to={m.to}
-              className="group flex items-start gap-3 rounded-lg border p-4 transition-colors hover:border-primary/40 hover:bg-accent/40"
+              className="group flex items-start gap-3 rounded-xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <m.icon className="h-4 w-4" />
               </span>
               <span className="min-w-0">

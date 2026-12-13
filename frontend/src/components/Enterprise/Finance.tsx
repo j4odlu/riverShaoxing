@@ -275,7 +275,7 @@ export function Finance() {
               </Field>
               {records.error && <p role="alert">{errorText(records.error)}</p>}
               <p>共 {records.data?.count || 0} 条授权业务记录</p>
-              <div className="overflow-x-auto rounded-lg border">
+              <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/60 text-xs text-muted-foreground">
                     <tr>

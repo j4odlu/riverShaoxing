@@ -278,7 +278,7 @@ export function Shipping() {
       />
       {list.error && <p role="alert">{errorText(list.error)}</p>}
       <p>共 {list.data?.count || 0} 张授权发货单</p>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         <table className="w-full text-sm">
           <thead className="bg-muted/60 text-xs text-muted-foreground">
             <tr>

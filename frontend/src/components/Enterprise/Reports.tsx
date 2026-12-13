@@ -23,7 +23,7 @@ function Stat({
           ? "border bg-muted/60"
           : "bg-card"
   return (
-    <div className={`rounded-lg border p-4 ${toneClass}`}>
+    <div className={`rounded-xl border bg-card p-4 shadow-sm ${toneClass}`}>
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-2 text-2xl font-semibold">{value}</div>
       {hint ? (
@@ -105,7 +105,7 @@ export function Reports() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border bg-card p-5">
+      <div className="rounded-xl border bg-card p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">经营看板</h2>
@@ -146,7 +146,7 @@ export function Reports() {
         />
       </div>
 
-      <div className="rounded-lg border bg-card p-5">
+      <div className="rounded-xl border bg-card p-5 shadow-sm">
         <h3 className="text-sm font-semibold">业务财务汇总</h3>
         {!canFinance ? (
           <p className="mt-3 text-sm text-muted-foreground">
@@ -181,7 +181,7 @@ export function Reports() {
         </p>
       </div>
 
-      <div className="rounded-lg border bg-card p-5">
+      <div className="rounded-xl border bg-card p-5 shadow-sm">
         <h3 className="text-sm font-semibold">最近业务</h3>
         <div className="mt-3 overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">

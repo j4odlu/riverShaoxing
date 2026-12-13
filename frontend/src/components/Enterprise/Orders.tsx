@@ -363,7 +363,7 @@ export function Orders() {
       {list.error && <p role="alert">{errorText(list.error)}</p>}
       <p data-testid="orders-count">共 {list.data?.count || 0} 张授权订单</p>
       {/* 列表统一为可扫读的数据表格（需求文档 十一 · PC 端数据表格/筛选/分页） */}
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
         <table className="w-full text-sm">
           <thead className="bg-muted/60 text-xs text-muted-foreground">
             <tr>

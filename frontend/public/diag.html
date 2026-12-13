@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>诊断 · 企业经营管理系统</title>
+<style>
+  body{font-family:system-ui,"Microsoft YaHei",sans-serif;margin:0;padding:24px;background:#f7f8fa;color:#111}
+  h1{font-size:18px;margin:0 0 12px}
+  table{border-collapse:collapse;width:100%;max-width:920px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+  td{border-bottom:1px solid #f0f1f3;padding:8px 12px;font-size:13px;vertical-align:top}
+  td:first-child{width:190px;color:#6b7280}
+  .ok{color:#0f7a56;font-weight:600}
+  .bad{color:#b93a3a;font-weight:600}
+  code{background:#f3f4f6;padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>环境诊断</h1>
+<table id="t">
+  <tr><td>页面地址</td><td id="href">…</td></tr>
+  <tr><td>浏览器</td><td id="ua">…</td></tr>
+  <tr><td>视口</td><td id="vp">…</td></tr>
+  <tr><td>ES Module 支持</td><td id="esm">…</td></tr>
+  <tr><td>访问 / （HTML）</td><td id="f-home">…</td></tr>
+  <tr><td>访问 /api/v1/utils/health-check/</td><td id="f-api">…</td></tr>
+  <tr><td>已保存登录令牌</td><td id="tok">…</td></tr>
+  <tr><td>判断</td><td id="verdict">…</td></tr>
+</table>
+<p style="max-width:920px;font-size:12px;color:#6b7280;margin-top:14px">
+  把这个页面的结果截图发给开发即可。若"ES Module 支持"显示不支持，说明浏览器版本过旧，需要换 Chrome/Edge 最新版。
+</p>
+<script>
+  document.getElementById("href").textContent = location.href;
+  document.getElementById("ua").textContent = navigator.userAgent;
+  document.getElementById("vp").textContent = innerWidth + " × " + innerHeight + " @ " + (devicePixelRatio || 1) + "x";
+  var esm = "script" in document.createElement("script");
+  document.getElementById("esm").innerHTML = esm
+    ? '<span class="ok">支持</span>'
+    : '<span class="bad">不支持（浏览器过旧）</span>';
+  var tok = null;
+  try {
+    tok = localStorage.getItem("access_token") || localStorage.getItem("ds_access_token");
+  } catch (e) { tok = "读取失败：" + e.message; }
+  document.getElementById("tok").innerHTML = tok
+    ? '<span class="ok">有</span> <code>' + String(tok).slice(0, 18) + '…</code>'
+    : '<span class="bad">无</span>（尚未登录，或登录状态被清空）';
+  function probe(url, el) {
+    fetch(url, { method: "GET", cache: "no-store" })
+      .then(function (r) {
+        document.getElementById(el).innerHTML = r.ok
+          ? '<span class="ok">HTTP ' + r.status + '</span>'
+          : '<span class="bad">HTTP ' + r.status + '</span>';
+      })
+      .catch(function (e) {
+        document.getElementById(el).innerHTML = '<span class="bad">失败：' + e.message + '</span>';
+      });
+  }
+  probe("/", "f-home");
+  probe("/api/v1/utils/health-check/", "f-api");
+  setTimeout(function () {
+    var bad = document.querySelectorAll("#f-home .bad, #f-api .bad").length;
+    document.getElementById("verdict").innerHTML = !esm
+      ? '<span class="bad">浏览器版本过旧，无法运行本系统（需 Chrome/Edge 新版本）</span>'
+      : bad
+        ? '<span class="bad">无法访问后端：可能不是通过 http://127.0.0.1:8000 打开的，或后端已停止</span>'
+        : '<span class="ok">环境正常。若主页面仍为空白，请按 Ctrl+F5 强制刷新，或检查浏览器控制台报错</span>';
+  }, 1500);
+</script>
+</body>
+</html>
